@@ -1,0 +1,269 @@
+[
+  {
+    "id": "elegir",
+    "name": "Elegir Raza y Poder",
+    "alias": "Choosing race power tokens",
+    "kind": "rule",
+    "sourcePage": 3,
+    "printedPage": "4",
+    "text": "El jugador elige una combinación de Raza y Poder especial de entre las seis que hay visibles en la mesa, incluida la combinación formada por el marcador de Raza y el marcador de Poder especial en la parte superior de las pilas situadas al final de la columna. El precio de cada combinación se determina por su posición en la columna. La primera combinación, situada en la parte superior de la columna, es gratuita. Cada una de las demás combinaciones, a medida que se desciende en orden por la columna, cuesta 1 Moneda de Victoria adicional. El jugador paga este coste colocando 1 Moneda de Victoria de su propiedad en cada una de las combinaciones situadas por encima de la combinación que desea elegir. Si la combinación elegida contiene Monedas de Victoria (colocadas allí por los jugadores que quisieron una combinación más allá de esa), el jugador se llevará esas monedas; aun así, deberá dejar 1 Moneda de Victoria de su propia reserva en cada una de las combinaciones situadas por encima de la que ha seleccionado. El jugador sitúa la combinación elegida boca arriba delante de él, y toma tantas fichas de Raza de la bandeja de almacenaje como la suma de los valores indicados en el marcador de Raza y su marcador de Poder especial asociado. A no ser que se mencione lo contrario (por ejemplo, en los Renegados) esas fichas de Raza serán las únicas que el jugador tendrá a su disposición para esa raza durante el transcurso de la partida. Sin embargo, si un Poder especial (o un poder de Raza) te permite obtener fichas de Raza adicionales durante el transcurso de la partida, estarás limitado por el total de fichas disponibles en la caja. Así, un jugador con 20 fichas de Renegados en los tableros no podrá utilizar el poder de sus Renegados de nuevo hasta que alguna de sus fichas esté disponible. Finalmente, el jugador debe rellenar la columna de combinaciones disponibles para los demás; para ello, desplaza las combinaciones existentes (y las Monedas de Victoria que haya sobre ellas) hacia arriba, una posición en la columna, para rellenar el hueco dejado. Así revelará una nueva combinación en las pilas. Los jugadores deberían tener siempre 6 combinaciones visibles en la mesa. Si se agotan los marcadores de Raza o de Poder especial, mezcla los marcadores descartados para crear una nueva pila.",
+    "summary": "Elige una de las 6 combinaciones visibles. Recibe tantas fichas como la suma de Raza + Poder.",
+    "related": [
+      "coste-mercado",
+      "renegados"
+    ]
+  },
+  {
+    "id": "coste-mercado",
+    "name": "Coste del mercado",
+    "alias": "Market cost coins",
+    "kind": "rule",
+    "sourcePage": 3,
+    "printedPage": "4",
+    "text": "El precio de cada combinación se determina por su posición en la columna. La primera combinación, situada en la parte superior de la columna, es gratuita. Cada una de las demás combinaciones, a medida que se desciende en orden por la columna, cuesta 1 Moneda de Victoria adicional. El jugador paga este coste colocando 1 Moneda de Victoria de su propiedad en cada una de las combinaciones situadas por encima de la combinación que desea elegir. Si la combinación elegida contiene Monedas de Victoria (colocadas allí por los jugadores que quisieron una combinación más allá de esa), el jugador se llevará esas monedas; aun así, deberá dejar 1 Moneda de Victoria de su propia reserva en cada una de las combinaciones situadas por encima de la que ha seleccionado. Finalmente, el jugador debe rellenar la columna de combinaciones disponibles para los demás; para ello, desplaza las combinaciones existentes (y las Monedas de Victoria que haya sobre ellas) hacia arriba, una posición en la columna, para rellenar el hueco dejado. Así revelará una nueva combinación en las pilas. Los jugadores deberían tener siempre 6 combinaciones visibles en la mesa. Si se agotan los marcadores de Raza o de Poder especial, mezcla los marcadores descartados para crear una nueva pila.",
+    "summary": "La primera es gratis. Deja 1 moneda en cada combinación superior y recoge las monedas de la elegida.",
+    "related": [
+      "elegir"
+    ]
+  },
+  {
+    "id": "primera-conquista",
+    "name": "Primera conquista",
+    "alias": "First conquest entry island",
+    "kind": "rule",
+    "sourcePage": 3,
+    "printedPage": "5",
+    "text": "El primer despliegue en el mapa de la Raza de un jugador puede comenzar en cualquiera de las Islas, pero deberá acceder a ella por una de sus Regiones de entrada Regiones de entrada (aquellas con el símbolo de un ancla). Para conquistar una Región de entrada, el jugador tiene que viajar por mar y, por tanto, desplegar al menos 3 fichas de Raza (ver más abajo).",
+    "summary": "Entra por una región con ancla en cualquier isla: normalmente 2 fichas + 1 por viaje, más defensas.",
+    "related": [
+      "nagas",
+      "kobolds",
+      "navegantes",
+      "conquista"
+    ]
+  },
+  {
+    "id": "conquista",
+    "name": "Coste de conquista",
+    "alias": "Conquest cost defense occupied region",
+    "kind": "rule",
+    "sourcePage": 3,
+    "printedPage": "5",
+    "text": "Para conquistar una Región, un jugador debe tener disponibles para desplegar: ◆ 2 fichas de Raza. ◆ +1 ficha de Raza adicional por cada Muro de fuegos fatuos, Fuerte, o Montaña. ◆ +1 ficha de Raza adicional por el coste de viaje si la Región es una Región de entrada que no se encuentra adyacente a otra Región ya ocupada por la misma Raza (esto refleja la dificultad de navegar entre tierras lejanas). ◆ +1 ficha de Raza adicional por cada ficha de Múrloc, o por cada ficha de Raza perteneciente a otro jugador que esté presente en esa Región. Los Mares y los Lagos no se pueden conquistar normalmente, pero en los casos en los que sí se puede (por ejemplo, con los Nagas), se necesitan 2 fichas de Raza y proporcionan a su conquistador 1 Moneda de Victoria. Tras conquistar una Región, el jugador debe colocar las fichas de Raza que ha usado para conquistarla dentro de las fronteras de dicha Región en el mapa. Esas fichas deberán permanecer en esa Región hasta que el jugador reorganice sus tropas al final de su turno (ver Redistribución de tropas, p. 6). Nota importante: independientemente del beneficio de Raza y/o su Poder especial, un jugador debe tener siempre, al menos, 1 ficha de Raza disponible para iniciar una nueva conquista.",
+    "summary": "2 fichas + defensores + Montaña, Fuerte o Muro; +1 por entrada no adyacente. Siempre al menos 1 ficha.",
+    "related": [
+      "montana",
+      "enanos",
+      "herreros",
+      "tauren",
+      "trols"
+    ]
+  },
+  {
+    "id": "perdidas",
+    "name": "Pérdidas enemigas y retiradas",
+    "alias": "Enemy losses retreat",
+    "kind": "rule",
+    "sourcePage": 3,
+    "printedPage": "5",
+    "text": "Si las fichas de Raza de otro jugador ocupan una Región antes de su conquista, ese jugador debe recoger inmediatamente todas sus fichas de Raza y: ◆ Retirar permanentemente 1 ficha de Raza, Retirar permanentemente 1 ficha de Raza, devolviéndola a la bandeja de almacenaje; ◆ Guardar las otras fichas de Raza Guardar las otras fichas de Raza en su mano, y redistribuirlas en cualquier otra Región o Regiones que todavía estén ocupadas por su raza, si queda alguna, como acción final del turno del jugador actual. Las Regiones en las que deben redistribuirse las fichas de Raza restantes no tienen que estar adyacentes o contiguas a la Región de la que han huido. Si todas las Regiones de ese jugador han sido atacadas en el mismo turno, dejándole con algunas fichas de Raza en la mano, pero ninguna en los tableros, podrá redistribuirlas como si estuviera realizando una Primera Conquista, en su siguiente turno. Cuando una Región defendida por 1 ficha es capturada, la ficha defensora se descarta. Lo normal es que esto suceda cuando la ficha defensora sea un Múrloc o cuando la ficha defensora pertenezca a una Raza en Declive (ver Entrar en Declive, p. 8).",
+    "summary": "El defensor descarta 1 ficha y guarda las demás para redistribuirlas al final del turno del atacante.",
+    "related": [
+      "draenei",
+      "capilla-luz",
+      "redistribucion"
+    ]
+  },
+  {
+    "id": "siguientes",
+    "name": "Siguientes conquistas",
+    "alias": "Subsequent conquest adjacency",
+    "kind": "rule",
+    "sourcePage": 4,
+    "printedPage": "6",
+    "text": "El jugador activo puede repetir el proceso para conquistar tantas regiones como desee durante su turno, siempre y cuando tenga fichas de Raza suficientes para cumplir con las sucesivas conquistas. Cada una de las Regiones que vaya a conquistar debe, a menos que su combinación de Raza y Poder especial le permita otra cosa: ◆ ser adyacente a (es decir, compartir frontera con) una Región ya ocupada por sus fichas de Raza O ◆ ser una Región de entrada, por la que pagará la ficha adicional por coste de viaje si no es una Región adyacente a otra Región ya controlada por su Raza.",
+    "summary": "Conquista una región adyacente o una entrada; esta última cuesta +1 ficha si no es adyacente.",
+    "related": [
+      "primera-conquista",
+      "cenizas-alar"
+    ]
+  },
+  {
+    "id": "final",
+    "name": "Conquista final y dado de Refuerzos",
+    "alias": "Final conquest reinforcement die",
+    "kind": "rule",
+    "sourcePage": 4,
+    "printedPage": "6",
+    "text": "Durante el intento final final de conquista de su turno, un jugador puede encontrarse sin suficientes fichas de Raza para conquistar otra Región. Mientras tenga al menos 1 ficha de Raza sin usar, Mientras tenga al menos 1 ficha de Raza sin usar, podrá intentar una última conquista para su turno, eligiendo una Región para la que normalmente le faltarían 3 (o menos) fichas de Raza. Una vez que elija la Región, el jugador tira el dado de Refuerzos. Es preciso que el jugador elija la Región en la que quiere realizar su conquista final antes de tirar el dado. Esta Región no tiene por qué ser necesariamente la más débil de entre todas las disponibles para atacar, siempre y cuando pueda ser conquistada con una tirada afortunada del dado. Si la suma del dado y de la(s) ficha(s) de Raza que quedan en su posesión es lo suficientemente alta como para conquistar la Región, el jugador situará su(s) ficha(s) restante(s) allí. De lo contrario, deberá distribuir su(s) ficha(s) restante(s) en una de las Regiones que estén ocupadas por sus fichas de Raza Activa. Sea cual sea el resultado, sus conquistas para ese turno terminan inmediatamente.",
+    "summary": "Elige una región antes de tirar. Debes tener al menos 1 ficha y necesitar como máximo 3 más. El intento termina tus conquistas.",
+    "related": [
+      "gnomos",
+      "redistribucion"
+    ]
+  },
+  {
+    "id": "redistribucion",
+    "name": "Redistribución de Tropas",
+    "alias": "Redistribution redeployment",
+    "kind": "rule",
+    "sourcePage": 4,
+    "printedPage": "6",
+    "text": "Una vez que las conquistas del jugador hayan terminado para ese turno, podrá redistribuir libremente las fichas de Raza que tenga en el tablero, moviéndolas de una Región a otra que esté ocupada por su Raza (no necesariamente a Regiones adyacentes o contiguas), siempre y cuando deje al menos 1 ficha de Raza en cada Región bajo su control.",
+    "summary": "Al terminar las conquistas, redistribuye entre tus regiones, dejando al menos 1 ficha en cada una (2 para Tauren).",
+    "related": [
+      "perdidas",
+      "tauren",
+      "renegados",
+      "angel-resurreccion"
+    ]
+  },
+  {
+    "id": "puntuacion",
+    "name": "Ganar Monedas de Victoria",
+    "alias": "Scoring victory points",
+    "kind": "rule",
+    "sourcePage": 4,
+    "printedPage": "7",
+    "text": "Al final de su turno, el jugador recibe 1 Moneda de Victoria por cada Región que sus fichas de Raza ocupen en el mapa. El jugador podrá recibir Monedas de Victoria adicionales como resultado de los beneficios que le otorguen su Raza, Poder especial, o los Lugares legendarios y Artefactos que controle.",
+    "summary": "Gana 1 moneda por región ocupada, más los beneficios aplicables de raza, poder, artefactos, lugares y Facción.",
+    "related": [
+      "faccion",
+      "puntuacion-declive"
+    ]
+  },
+  {
+    "id": "faccion",
+    "name": "Bonificación por Facción",
+    "alias": "Faction alliance horde bonus",
+    "kind": "rule",
+    "sourcePage": 4,
+    "printedPage": "7",
+    "text": "La mayoría de las Razas pertenecen a la Alianza o a la Horda, dos Facciones que luchan entre sí desde tiempos inmemoriales. Atacar a una Raza de una Facción con una Raza de otra diferente proporciona una Bonificación por Facción: al final de su turno, el jugador obtiene 1 Moneda de Victoria por cada Raza a la que haya derrotado que pertenezca a la Facción contraria. ◆ Conquistar dos o más Regiones de una misma Raza solo proporciona 1 Moneda de Victoria, a no ser que se indique lo contrario (por ejemplo, los Campos de batalla, p. 14). ◆ Una Raza Activa y una Raza en Declive cuentan como dos Razas diferentes, incluso si pertenecen al mismo jugador. Algunas Razas no pertenecen ni a la Alianza ni a la Horda. Esas Razas son Neutrales, por lo que conquistar Regiones ocupadas por Razas de la Alianza o de la Horda no les proporciona ninguna bonificación en Monedas de Victoria. Conquistar una Región ocupada por una Raza Neutral con una Raza de la Alianza o de la Horda tampoco proporciona bonificación alguna.",
+    "summary": "+1 moneda por cada raza distinta de la Facción contraria derrotada. Las Neutrales no dan ni reciben este bono.",
+    "related": [
+      "orcos",
+      "campo-batalla"
+    ]
+  },
+  {
+    "id": "declive",
+    "name": "Entrar en Declive",
+    "alias": "Decline declined race",
+    "kind": "rule",
+    "sourcePage": 5,
+    "printedPage": "8–9",
+    "text": "En el momento en el que un jugador considera que su Raza Activa está demasiado expandida y no posee el ímpetu necesario para continuar expandiéndose o para defenderse de sus amenazantes vecinos, que no paran de crecer, puede elegir entrar en Declive y seleccionar una nueva combinación de Raza y Poder especial de entre las disponibles en la mesa al inicio de su siguiente turno. Para ello, el jugador da la vuelta a su marcador de Raza Activa, de tal manera que su lado apagado quede a la vista de todo el mundo, y descarta el marcador de Poder especial que estuviera asociado a esa Raza, ya que ese Poder especial no seguirá teniendo efecto, a no ser que se indique lo contrario (por ejemplo, el Poder especial de los Pantanos o Acuartelados). El jugador dará la vuelta a 1 ficha de Raza de cada Región que esté ocupando con esa Raza, mostrando su lado en Declive, y deberá retirar las fichas restantes de esa Raza del mapa, guardándolas de nuevo en la bandeja de almacenaje. Cada jugador solo puede tener una única Raza en Declive en el mapa al mismo tiempo. Si el jugador aún posee en el mapa fichas de una Raza anterior en Declive, esas fichas deben retirarse inmediatamente y guardarse de nuevo en la bandeja de almacenaje, antes de dar la vuelta a las nuevas fichas para que muestren su lado en Declive. El marcador de esa Raza extinguida se sitúa en la parte inferior de la pila de marcadores de Raza, o en el primer hueco disponible empezando por abajo de la columna de marcadores de Raza, si hay alguno. Se debe hacer lo mismo cuando la última ficha de una Raza en Declive es eliminada del mapa como resultado de una conquista. El jugador no podrá realizar conquistas durante el turno en el que su Raza entre en Declive, ¡su turno termina de inmediato tras ganar las Monedas de Victoria! Obtiene 1 Moneda de Victoria por cada Región que ocupen las fichas de su nueva Raza en Declive; no gana Monedas de Victoria adicionales por los beneficios que le otorgaba su marcador de Raza, ahora en Declive, ni por el marcador de Poder especial descartado. En su siguiente turno, el jugador seleccionará una nueva combinación de Raza y Poder especial de entre aquellos que estén disponibles. Deberá seguir las mismas reglas que se usaron durante el primer turno de la partida. La única diferencia, pero de gran importancia, es que ahora el jugador recibirá Monedas de Victoria tanto de su nueva Raza como de aquellas fichas de su Raza en Declive que aún se encuentren en el mapa durante el paso Ganar Monedas de Victoria de su turno. Nota: se considera que los Múrlocs son una Raza en Declive que no pertenece a ningún jugador.",
+    "summary": "Reemplaza tu anterior raza en Declive, descarta el poder salvo excepción y deja 1 ficha por región. No conquistas ese turno.",
+    "related": [
+      "puntuacion-declive",
+      "acuartelados",
+      "pantanos",
+      "elfos-noche",
+      "tauren",
+      "goblins",
+      "nagas"
+    ]
+  },
+  {
+    "id": "puntuacion-declive",
+    "name": "Puntuación en Declive",
+    "alias": "Declined scoring",
+    "kind": "rule",
+    "sourcePage": 5,
+    "printedPage": "8",
+    "text": "A medida que progrese la partida, es probable que un jugador tenga algunas fichas de otra Raza en el mapa. Estas fichas serán los restos de una Raza anterior que decidió poner en Declive (ver Entrar en Declive, p. 8). Las Regiones ocupadas por esas fichas de Raza en Declive también contribuyen con 1 Moneda de Victoria a su dueño al final del turno; pero ten en cuenta que ni su Marcador de Raza ni su Poder especial ni ningún otro beneficio de su Poder proporcionan Monedas adicionales, a no ser que se especifique lo contrario. Los jugadores deberán mantener sus Monedas de Victoria apiladas, ocultando su valor al resto de jugadores en todo momento; la puntuación final no se revela hasta el final de la partida. Cuando lo necesiten, los jugadores pueden pedir cambio del montón de Monedas de Victoria en cualquier momento.",
+    "summary": "Cada región de tu raza en Declive da 1 moneda. Solo se aplican los beneficios que indiquen expresamente que sobreviven.",
+    "related": [
+      "declive",
+      "pozo-eternidad"
+    ]
+  },
+  {
+    "id": "preparar",
+    "name": "Preparar Tropas y abandonar regiones",
+    "alias": "Ready troops abandon region",
+    "kind": "rule",
+    "sourcePage": 5,
+    "printedPage": "8",
+    "text": "Siempre y cuando deje 1 ficha de Raza en cada Región que ocupe, el jugador puede recuperar todas las demás fichas de su Raza Activa del mapa y usarlas para conquistar nuevas Regiones. Solo aquellas fichas de Raza que hayan vuelto a la mano del jugador podrán usarse para conquistar nuevas Regiones. Si un jugador desea recuperar más fichas de Raza, puede optar por dejar alguna de sus Regiones vacías (o todas ellas). En ese caso, las Regiones abandonadas ya no se considerarán de su propiedad, ni le reportarán Monedas de Victoria. Si el jugador elige abandonar todas las Regiones que ocupaba anteriormente, su siguiente conquista deberá seguir las mismas reglas de Primera Conquista (ver Primera Conquista, p. 5).",
+    "summary": "Recoge tus fichas dejando 1 por región, o abandona regiones. Si abandonas todas, vuelve a aplicar Primera conquista.",
+    "related": [
+      "primera-conquista",
+      "tauren"
+    ]
+  },
+  {
+    "id": "artefactos",
+    "name": "Artefactos",
+    "alias": "Artifact control",
+    "kind": "rule",
+    "sourcePage": 8,
+    "printedPage": "14",
+    "text": "Hay 5 Artefactos y 7 Lugares legendarios en Small World of Warcraft. Cada uno de ellos viene identificado por un marcador único. Cuando un jugador entre en una Región con un marcador de Artefacto o de Lugar bocabajo, revélalo. Una vez revelado, el marcador permanece boca arriba durante toda la partida. Un jugador que ocupe una Región con un Lugar o un Artefacto puede utilizar su efecto de forma inmediata. Los marcadores con este símbolo son Artefactos. Un Artefacto permanece en la Región en la que ha sido usado por última vez. Cuando se conquista una Región que contiene un marcador de Artefacto o un marcador de Lugar legendario, el marcador cambia de dueño y puede ser utilizado inmediatamente por su nuevo propietario. Cuando una Región que contiene un Artefacto es abandonada, el Artefacto permanece en esa Región. Nota: las Razas en Declive no pueden beneficiarse de los efectos y bonificaciones de Artefactos y Lugares, a menos que se indique lo contrario.",
+    "summary": "Se revelan al conquistar su región, se usan inmediatamente y quedan donde se usaron por última vez. No benefician al Declive salvo excepción.",
+    "related": [
+      "etereos",
+      "agonia-escarcha",
+      "arqueologos"
+    ]
+  },
+  {
+    "id": "lugares",
+    "name": "Lugares legendarios",
+    "alias": "Legendary places control",
+    "kind": "rule",
+    "sourcePage": 8,
+    "printedPage": "14",
+    "text": "Hay 5 Artefactos y 7 Lugares legendarios en Small World of Warcraft. Cada uno de ellos viene identificado por un marcador único. Cuando un jugador entre en una Región con un marcador de Artefacto o de Lugar bocabajo, revélalo. Una vez revelado, el marcador permanece boca arriba durante toda la partida. Un jugador que ocupe una Región con un Lugar o un Artefacto puede utilizar su efecto de forma inmediata. Los marcadores con este símbolo son Lugares legendarios. Los marcadores de Lugar no pueden moverse (exceptuando el Pozo de la Eternidad, que debe ponerse en una Región de Mar o de Lago en cuanto se revela). Cuando se conquista una Región que contiene un marcador de Artefacto o un marcador de Lugar legendario, el marcador cambia de dueño y puede ser utilizado inmediatamente por su nuevo propietario. Cuando una Región que contiene un Artefacto es abandonada, el Artefacto permanece en esa Región. Nota: las Razas en Declive no pueden beneficiarse de los efectos y bonificaciones de Artefactos y Lugares, a menos que se indique lo contrario.",
+    "summary": "Permanecen en su región y cambian de controlador al conquistarla. El Pozo de la Eternidad tiene reglas propias.",
+    "related": [
+      "pozo-eternidad",
+      "portal-oscuro",
+      "arqueologos"
+    ]
+  },
+  {
+    "id": "fin",
+    "name": "Fin de la partida",
+    "alias": "End game rounds tie",
+    "kind": "rule",
+    "sourcePage": 5,
+    "printedPage": "9",
+    "text": "Una vez que el marcador de turno alcance la última posición de la pista de turnos de juego (que depende del número de jugadores en la partida), y que todos los jugadores hayan tenido la oportunidad de jugar un último turno, se muestran y contabilizan las Monedas de Victoria acumuladas por cada jugador. El jugador con la puntuación de Monedas de Victoria más alta es el ganador. En caso de empate, el jugador que tenga más fichas de Raza (Activas + en Declive) en el mapa es el ganador.",
+    "summary": "Jugad la última ronda completa: 10 rondas con 2–3 jugadores, 9 con 4 o 8 con 5. Gana quien tenga más monedas; empate: más fichas en el mapa.",
+    "related": [
+      "puntuacion"
+    ]
+  },
+  {
+    "id": "montana",
+    "name": "Montañas y defensa",
+    "alias": "Mountain defense",
+    "kind": "rule",
+    "sourcePage": 3,
+    "printedPage": "5",
+    "text": "Para conquistar una Región, un jugador debe tener disponibles para desplegar: ◆ 2 fichas de Raza. ◆ +1 ficha de Raza adicional por cada Muro de fuegos fatuos, Fuerte, o Montaña.",
+    "summary": "Cada Montaña añade 1 ficha al coste de conquista y permanece en su región.",
+    "related": [
+      "conquista",
+      "enanos",
+      "montaraces"
+    ]
+  },
+  {
+    "id": "ocupada",
+    "name": "¿Qué es una región ocupada?",
+    "alias": "Occupied region empty murloc",
+    "kind": "rule",
+    "sourcePage": 6,
+    "printedPage": "10",
+    "text": "Una Región solo se considera ocupada ocupada si contiene al menos 1 ficha de Múrloc o 1 ficha de Raza (Activa o en Declive). Una Región con 1 ficha de Montaña, Artefacto o Lugar legendario, pero sin ficha de Múrloc o fichas de Raza enemiga sobre ella, se considera vacía.",
+    "summary": "Contiene al menos una ficha de Raza o Múrloc. Una Montaña, Artefacto o Lugar por sí solo no hace que esté ocupada.",
+    "related": [
+      "trols",
+      "maestros-batalla",
+      "conquista"
+    ]
+  }
+]

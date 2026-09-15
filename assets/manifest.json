@@ -1,0 +1,312 @@
+[
+  {
+    "file": "races/draenei.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 412
+  },
+  {
+    "file": "races/gnomos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 422
+  },
+  {
+    "file": "races/enanos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 425
+  },
+  {
+    "file": "races/elfos-sangre.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 427
+  },
+  {
+    "file": "races/etereos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 424
+  },
+  {
+    "file": "races/goblins.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 396
+  },
+  {
+    "file": "races/humanos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 400
+  },
+  {
+    "file": "races/elfos-noche.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 397
+  },
+  {
+    "file": "races/huargen.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 395
+  },
+  {
+    "file": "races/renegados.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 423
+  },
+  {
+    "file": "races/kobolds.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 399
+  },
+  {
+    "file": "races/nagas.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 398
+  },
+  {
+    "file": "races/orcos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 426
+  },
+  {
+    "file": "races/pandaren.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 392
+  },
+  {
+    "file": "races/trols.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 394
+  },
+  {
+    "file": "races/tauren.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 393
+  },
+  {
+    "file": "powers/acuartelados.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 409
+  },
+  {
+    "file": "powers/arqueologos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 408
+  },
+  {
+    "file": "powers/caminalodos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 421
+  },
+  {
+    "file": "powers/campeones.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 401
+  },
+  {
+    "file": "powers/pantanos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 419
+  },
+  {
+    "file": "powers/defensivos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 410
+  },
+  {
+    "file": "powers/enfurecidos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 407
+  },
+  {
+    "file": "powers/exploradores.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 420
+  },
+  {
+    "file": "powers/forestales.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 418
+  },
+  {
+    "file": "powers/granjeros.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 415
+  },
+  {
+    "file": "powers/herboristas.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 416
+  },
+  {
+    "file": "powers/herreros.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 404
+  },
+  {
+    "file": "powers/intimidadores.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 413
+  },
+  {
+    "file": "powers/maestros-batalla.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 406
+  },
+  {
+    "file": "powers/maestros-bestias.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 402
+  },
+  {
+    "file": "powers/magos-portal.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 414
+  },
+  {
+    "file": "powers/mineros.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 417
+  },
+  {
+    "file": "powers/montaraces.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 403
+  },
+  {
+    "file": "powers/navegantes.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 411
+  },
+  {
+    "file": "powers/pescadores.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 2,
+    "xref": 405
+  },
+  {
+    "file": "artifacts/agonia-escarcha.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9400
+  },
+  {
+    "file": "artifacts/cenizas-alar.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9398
+  },
+  {
+    "file": "artifacts/corazon-azeroth.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9434
+  },
+  {
+    "file": "artifacts/egida-aggramar.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9438
+  },
+  {
+    "file": "artifacts/martillo-maldito.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9399
+  },
+  {
+    "file": "places/angel-resurreccion.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9396
+  },
+  {
+    "file": "places/campo-batalla.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9435
+  },
+  {
+    "file": "places/capilla-luz.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9394
+  },
+  {
+    "file": "places/karazhan.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9437
+  },
+  {
+    "file": "places/portal-oscuro.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9436
+  },
+  {
+    "file": "places/pozo-eternidad.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9397
+  },
+  {
+    "file": "places/roca-encuentro.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 8,
+    "xref": 9395
+  },
+  {
+    "file": "branding/hero.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 1,
+    "crop": [
+      0,
+      420,
+      595,
+      735
+    ]
+  },
+  {
+    "file": "branding/logo.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 1,
+    "crop": [
+      25,
+      38,
+      557,
+      252
+    ]
+  }
+]
