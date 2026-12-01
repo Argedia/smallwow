@@ -91,3 +91,28 @@ test("stored tables are validated and stripped of unknown data", () => {
   ])
     assert.throws(() => validateTable(broken, entities), /inválida/);
 });
+
+test("races and powers that reached the market stay seen, except mistakes", () => {
+  let table = fillMarket(emptyTable(2), 0, orcs);
+  table = fillMarket(table, 1, elves);
+  table = retire(take(table, 0), pairKey(orcs));
+  assert.deepEqual(table.seen.sort(), [
+    "acuartelados",
+    "elfos-noche",
+    "forestales",
+    "orcos",
+  ]);
+  // A row added by mistake and removed does not count as seen.
+  table = removeFromMarket(table, 0);
+  assert.deepEqual(table.seen.sort(), ["forestales", "orcos"]);
+  // Tables saved before `seen` existed get it from what is on the table.
+  const { seen, ...old } = fillMarket(emptyTable(2), 0, elves);
+  assert.deepEqual(validateTable(old, entities).seen.sort(), [
+    "acuartelados",
+    "elfos-noche",
+  ]);
+  assert.throws(
+    () => validateTable({ ...old, seen: ["portal-oscuro"] }, entities),
+    /inválida/,
+  );
+});

@@ -37,34 +37,52 @@ test("a market pair's consultation shows effects, rules and Decline", async ({
   await expect(page.locator("dialog h2")).toHaveText(
     "Elfos de la noche + Acuartelados",
   );
+  // Tokens and faction once, for the pair; names only in the title and rows.
+  await expect(page.locator("dialog .pair-meta .token-chip")).toHaveText(
+    "7 fichas",
+  );
+  await expect(page.locator("dialog .pair-meta .faction-chip")).toHaveText(
+    "Alianza",
+  );
   await expect(page.locator("dialog .pair-half")).toHaveCount(2);
-  const fontSize = await page
-    .locator("dialog .pair-half p")
+  const halves = page.locator("dialog .pair-half");
+  const fontSize = await halves
+    .locator(".pair-half-effect")
     .first()
     .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
   expect(fontSize).toBeGreaterThanOrEqual(16);
   // Summaries carry game symbols (the forest tile next to "Bosques").
-  await expect(
-    page.locator('dialog .pair-half img.glyph[src$="bosques.webp"]'),
-  ).toHaveCount(1);
-  await page.getByText("¿Qué pasa en Declive?", { exact: true }).click();
-  await expect(page.locator(".decline-info")).toContainText(
+  await expect(halves.locator('img.glyph[src$="bosques.webp"]')).toHaveCount(1);
+  // Decline, visible under the half it belongs to.
+  await expect(halves.nth(0).locator(".pair-half-decline")).toContainText(
     "Muros de fuegos fatuos",
   );
-  await expect(page.locator(".decline-info")).toContainText(
+  await expect(halves.nth(1).locator(".pair-half-decline")).toContainText(
     "Fuertes existentes",
   );
+  await expect(page.locator("dialog .decline-none")).toHaveCount(0);
+  // Removing is a correction: a text button, not a second big button.
+  await expect(page.locator('dialog [data-action="unmarket"]')).toHaveClass(
+    /text-button/,
+  );
 
-  // Full rule text from the rulebook.
-  await page
-    .locator("dialog .pair-half")
-    .first()
-    .getByRole("button", { name: "Regla completa" })
-    .click();
+  // Each row opens the full rule text from the rulebook.
+  await halves.first().click();
   await expect(page.locator("dialog h2")).toHaveText("Elfos de la noche");
   expect(
     await page.locator(".source-link").evaluate((link) => link.href),
   ).toMatch(/\/sb_rules_es\.pdf#page=6$/);
+  // A related rule opens on top; "Volver" walks back one step at a time.
+  const back = page.locator('dialog [data-action="dialog-back"]');
+  await page.locator('dialog .related [data-action="detail"]').first().click();
+  await back.click();
+  await expect(page.locator("dialog h2")).toHaveText("Elfos de la noche");
+  await back.click();
+  await expect(page.locator("dialog h2")).toHaveText(
+    "Elfos de la noche + Acuartelados",
+  );
+  await expect(back).toHaveCount(0);
+  await halves.first().click();
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog")).not.toBeVisible();
 
@@ -99,12 +117,16 @@ test("the picker is a bottom sheet on phones and keeps its search in view", asyn
   } else {
     await expect(search).toBeFocused();
   }
-  // Search matches Spanish and English names and effects.
+  // From the power step, "Volver" returns to the races.
+  await page.locator('dialog [data-id="orcos"]').click();
+  await expect(page.locator("dialog h2")).toHaveText("Poder para Orcos");
+  await page.locator('dialog [data-action="dialog-back"]').click();
+  await expect(page.locator("dialog h2")).toHaveText("Elegir raza");
+  await expect(page.locator("dialog .pick-tile")).toHaveCount(16);
+  // Search matches Spanish and English names; tiles are art and name only.
   await search.fill("Orcs");
-  await expect(page.locator(".selector-card")).toHaveCount(1);
+  await expect(page.locator("dialog .pick-tile")).toHaveText(["Orcos"]);
   await search.fill("");
-  const kobolds = page.locator('.selector-card[data-id="kobolds"]');
-  await expect(kobolds.locator('img.glyph[src$="cavernas.webp"]')).toHaveCount(
-    1,
-  );
+  await expect(page.locator("dialog .pick-tile")).toHaveCount(16);
+  expect(await noHorizontalScroll(page)).toBeTruthy();
 });

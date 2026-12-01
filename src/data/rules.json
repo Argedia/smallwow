@@ -106,7 +106,7 @@
     "sourcePage": 4,
     "printedPage": "7",
     "text": "La mayoría de las Razas pertenecen a la Alianza o a la Horda, dos Facciones que luchan entre sí desde tiempos inmemoriales. Atacar a una Raza de una Facción con una Raza de otra diferente proporciona una Bonificación por Facción: al final de su turno, el jugador obtiene 1 Moneda de Victoria por cada Raza a la que haya derrotado que pertenezca a la Facción contraria. ◆ Conquistar dos o más Regiones de una misma Raza solo proporciona 1 Moneda de Victoria, a no ser que se indique lo contrario (por ejemplo, los Campos de batalla, p. 14). ◆ Una Raza Activa y una Raza en Declive cuentan como dos Razas diferentes, incluso si pertenecen al mismo jugador. Algunas Razas no pertenecen ni a la Alianza ni a la Horda. Esas Razas son Neutrales, por lo que conquistar Regiones ocupadas por Razas de la Alianza o de la Horda no les proporciona ninguna bonificación en Monedas de Victoria. Conquistar una Región ocupada por una Raza Neutral con una Raza de la Alianza o de la Horda tampoco proporciona bonificación alguna.",
-    "summary": "+1 moneda por cada raza distinta de la Facción contraria derrotada. Las Neutrales no dan ni reciben este bono.",
+    "summary": "+1 moneda por cada raza distinta de la Facción contraria derrotada; la Activa y la en Declive de un mismo jugador cuentan por separado. Las Neutrales no dan ni reciben este bono.",
     "related": ["orcos", "campo-batalla"]
   },
   {

@@ -1,6 +1,8 @@
 // What is on the table right now: the market, the pairs in play and the
 // artifacts/places revealed. No owners, no turns, no scores: only what a
-// player would otherwise have to read off the physical table.
+// player would otherwise have to read off the physical table. `seen` lists the
+// races and powers that have reached the market this game, so the picker can
+// put the ones still in the pile first.
 // Every function returns a new table and never mutates its input.
 
 export const TABLE_KEY = "smallwow.table.v1";
@@ -16,6 +18,7 @@ export function emptyTable(players = null) {
     market: Array(MARKET_SIZE).fill(null),
     inPlay: [],
     components: [],
+    seen: [],
   };
 }
 
@@ -54,19 +57,33 @@ export function validateTable(value, entities) {
       fail("pareja desconocida");
     return { raceId: pair.raceId, powerId: pair.powerId };
   };
+  if (value.seen !== undefined && !Array.isArray(value.seen)) fail("listas");
+  const market = value.market.map((pair) => (pair ? cleanPair(pair) : null));
+  const inPlay = value.inPlay.map(cleanPair);
+  const ids = [...market.filter(Boolean), ...inPlay].flatMap((pair) => [
+    pair.raceId,
+    pair.powerId,
+  ]);
   const table = {
     version: 1,
     players: value.players,
-    market: value.market.map((pair) => (pair ? cleanPair(pair) : null)),
-    inPlay: value.inPlay.map(cleanPair),
+    market,
+    inPlay,
     components: value.components.map((id) => {
       if (!["artifact", "place"].includes(kindOf.get(id))) fail("componente");
       return id;
     }),
+    // Tables saved before `seen` existed: what is on the table has been seen.
+    seen: [
+      ...new Set([
+        ...(value.seen ?? []).map((id) => {
+          if (!["race", "power"].includes(kindOf.get(id))) fail("ya salidas");
+          return id;
+        }),
+        ...ids,
+      ]),
+    ],
   };
-  const ids = [...table.market.filter(Boolean), ...table.inPlay].flatMap(
-    (pair) => [pair.raceId, pair.powerId],
-  );
   if (new Set(ids).size !== ids.length) fail("raza o poder repetido");
   if (new Set(table.components).size !== table.components.length)
     fail("componente repetido");
@@ -93,13 +110,28 @@ export function fillMarket(table, index, pair) {
   assertFree(table, pair);
   const market = [...table.market];
   market[index] = { raceId: pair.raceId, powerId: pair.powerId };
-  return { ...table, market };
+  const seen = new Set([...table.seen, pair.raceId, pair.powerId]);
+  return { ...table, market, seen: [...seen] };
 }
 
-/** Remove a market row (a mistake); the rows below move up, as in the game. */
-export function removeFromMarket(table, index) {
+/** Move the rows below `index` up and leave an empty row at the bottom. */
+function shiftMarket(table, index) {
   const market = table.market.filter((_, row) => row !== index);
   return { ...table, market: [...market, null] };
+}
+
+/**
+ * Remove a market row added by mistake: the rows below move up and its race
+ * and power count as not seen again.
+ */
+export function removeFromMarket(table, index) {
+  const pair = table.market[index];
+  const next = shiftMarket(table, index);
+  if (!pair) return next;
+  return {
+    ...next,
+    seen: table.seen.filter((id) => id !== pair.raceId && id !== pair.powerId),
+  };
 }
 
 /** Retire a pair from play (its race left the board). */
@@ -129,7 +161,7 @@ export function addToPlay(table, pair, retireKey) {
 export function take(table, index, retireKey) {
   const pair = table.market[index];
   if (!pair) throw new Error("Esa fila del mercado está vacía.");
-  return addToPlay(removeFromMarket(table, index), pair, retireKey);
+  return addToPlay(shiftMarket(table, index), pair, retireKey);
 }
 
 export function reveal(table, id) {

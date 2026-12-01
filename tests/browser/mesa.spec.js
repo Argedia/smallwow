@@ -58,8 +58,7 @@ test("market, pairs in play and components follow the table with undo and reload
     .locator('[data-action="pair"][data-from="market"][data-index="1"]')
     .click();
   await expect(page.locator("dialog .token-chip")).toHaveCount(1);
-  await expect(page.locator("dialog .pair-total")).toContainText("7 fichas");
-  await expect(page.locator("dialog .pair-total")).toContainText("4 + 3");
+  await expect(page.locator("dialog .pair-meta")).toContainText("7 fichas");
   await page.keyboard.press("Escape");
 
   // Marking row 2 as chosen moves it into play and shifts the rows below up,
@@ -121,14 +120,38 @@ test("market, pairs in play and components follow the table with undo and reload
     .click();
   await expect(page.locator("dialog h2")).toHaveText("Orcos + Forestales");
   await expect(page.locator("dialog .token-chip")).toHaveCount(0);
-  await expect(
-    page.locator("dialog .choice-effect, dialog .pair-half").first(),
-  ).toContainText("Alianza");
+  await expect(page.locator("dialog .pair-meta")).toContainText("Horda");
+  await expect(page.locator("dialog .decline-none")).toHaveText(
+    "Sin efecto especial en Declive.",
+  );
   await page
     .locator("dialog")
     .getByRole("button", { name: "Retirar de la mesa" })
     .click();
   await expect(tabCount(page, "en-juego")).toHaveText("3/4");
+
+  // Refilling the market: art and name only; what already came out goes last,
+  // folded, since a retired race can come back from the bottom of the pile.
+  await tab(page, "mercado").click();
+  await page.locator('main [data-action="fill-market"]').first().click();
+  const seen = page.locator("dialog .picker-seen");
+  await expect(seen).not.toHaveAttribute("open");
+  await expect(seen.locator(".tab-count")).toHaveText("2");
+  await expect(seen.locator('[data-id="orcos"]')).toBeAttached();
+  await expect(seen.locator('[data-id="elfos-noche"]')).toBeAttached();
+  await expect(
+    page.locator('dialog .pick-grid:not(.picker-seen *) [data-id="orcos"]'),
+  ).toHaveCount(0);
+  await expect(page.locator("dialog .pick-tile").first()).not.toContainText(
+    "fichas",
+  );
+  await page.locator("#selector-query").fill("orcos");
+  await expect(seen).toHaveAttribute("open");
+  await seen.locator('[data-id="orcos"]').click();
+  await expect(page.locator("dialog h2")).toHaveText("Poder para Orcos");
+  await expect(seen).not.toHaveAttribute("open");
+  await expect(seen.locator('[data-id="forestales"]')).toBeAttached();
+  await page.keyboard.press("Escape");
 
   // Artifacts and places in play.
   await tab(page, "componentes").click();
@@ -140,7 +163,7 @@ test("market, pairs in play and components follow the table with undo and reload
     "Lugares legendarios",
   ]);
   await page.locator("#selector-query").fill("portal");
-  await expect(page.locator(".selector-card")).toHaveCount(1);
+  await expect(page.locator("dialog .pick-tile")).toHaveCount(1);
   await page.locator('[data-action="select"][data-id="portal-oscuro"]').click();
   await expect(panel(page).locator(".mesa-row")).toHaveCount(1);
   await expect(tabCount(page, "componentes")).toHaveText("1");

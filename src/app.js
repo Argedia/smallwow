@@ -2,6 +2,7 @@ import { normalize } from "./text.js";
 import * as Table from "./table.js";
 import { createConsultationViews } from "./consultation.js";
 import { createAidViews } from "./aid.js";
+import { createEncyclopediaViews } from "./encyclopedia.js";
 import { createMesaViews } from "./mesa.js";
 import { createGlyphs } from "./glyphs.js";
 
@@ -30,7 +31,15 @@ const content = [...entities, ...rules];
 const byId = (id) => content.find((entity) => entity.id === id);
 const glyphs = createGlyphs(esc);
 const views = createConsultationViews({ byId, esc, glyphs });
-const aidViews = createAidViews({ aid, content, byId, esc, glyphs });
+const aidViews = createAidViews({ aid, byId, esc, glyphs });
+const encyclopedia = createEncyclopediaViews({
+  aid,
+  content,
+  byId,
+  esc,
+  glyphs,
+  views,
+});
 const mesaViews = createMesaViews({ byId, esc, glyphs, views });
 
 // Sections, addressed by URL hash so the back button and links work.
@@ -52,17 +61,21 @@ const SECTIONS = [
     ),
   },
   {
-    id: "tablero",
-    label: "Tablero",
+    id: "enciclopedia",
+    label: "Enciclopedia",
     icon: icon(
-      '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+      '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/>',
     ),
   },
 ];
+// "#tablero" was the encyclopedia's earlier name; old links still land there.
 const sectionFromHash = () =>
-  SECTIONS.find((item) => `#${item.id}` === location.hash)?.id ?? "mesa";
+  location.hash === "#tablero"
+    ? "enciclopedia"
+    : (SECTIONS.find((item) => `#${item.id}` === location.hash)?.id ?? "mesa");
 let section = sectionFromHash();
-let boardTab = aidViews.boardTabs[0];
+let boardTab = encyclopedia.tabs[0];
+let encyclopediaQuery = "";
 let mesaTab = "mercado";
 const labels = {
   race: "Raza",
@@ -83,7 +96,7 @@ try {
     "No se pudo recuperar la mesa guardada. Puedes empezar una nueva.";
 }
 let previousTable; // one-step undo
-// Open picker: { kinds, title, eyebrow, placeholder, exclude, onSelect }.
+// Open picker: { kinds, title, eyebrow, placeholder, exclude, seen?, onSelect }.
 let selector = null;
 // Action waiting for the player to choose which pair leaves a full table.
 let pending = null;
@@ -134,12 +147,29 @@ function render() {
       ${
         section === "turno"
           ? aidViews.turnView()
-          : section === "tablero"
-            ? aidViews.boardView(boardTab)
+          : section === "enciclopedia"
+            ? encyclopedia.encyclopediaView(boardTab, encyclopediaQuery)
             : mesaViews.mesaView(table, mesaTab)
       }
     </main>
     <footer><span title="Reglas e ilustraciones originales">© 2020 Days of Wonder / Blizzard</span><a href="sb_helper_es.pdf" target="_blank" rel="noopener">Hoja de ayuda ↗</a><a href="sb_rules_es.pdf" target="_blank" rel="noopener">Reglamento ↗</a></footer>`;
+  revealBoardTab();
+}
+
+// On phones the encyclopedia tabs scroll sideways. Keep the strip where it was
+// (`from`) and scroll only as much as needed to show the selected tab whole.
+function revealBoardTab(from = 0) {
+  const tab = app.querySelector('.encyclopedia-tabs [aria-pressed="true"]');
+  if (!tab) return;
+  const strip = tab.parentElement;
+  const pad = 4;
+  const left =
+    tab.getBoundingClientRect().left -
+    strip.getBoundingClientRect().left +
+    strip.scrollLeft;
+  const start = left - pad;
+  const end = left + tab.offsetWidth + pad - strip.clientWidth;
+  strip.scrollLeft = Math.min(Math.max(from, end), start);
 }
 
 function goTo(target) {
@@ -155,17 +185,42 @@ function goTo(target) {
   window.scrollTo(0, 0);
 }
 
+// What the dialog shows now, and the dialogs it was opened from (for "Volver").
+let dialogState = null;
+let dialogStack = [];
+
 function closeDialog() {
+  dialogStack = [];
   modal.close();
 }
 // variant: "detail-drawer" (side panel on desktop) or "selector-sheet"
 // (centered on desktop). Both become bottom sheets on phones.
 function openDialog(body, variant = "", eyebrow = "CONSULTA DE REGLAS") {
+  dialogState = { body, variant, eyebrow, selector };
   modal.className = variant;
   modal.style.transform = "";
-  modal.innerHTML = `<div class="dialog-top"><span class="eyebrow">${eyebrow}</span><button class="icon-button" data-action="close" aria-label="Cerrar">×</button></div>${body}`;
-  if (!modal.open) modal.showModal();
+  const back = dialogStack.length
+    ? '<button class="icon-button dialog-back" data-action="dialog-back" aria-label="Volver" title="Volver">‹</button>'
+    : "";
+  modal.innerHTML = `<div class="dialog-top">${back}<span class="eyebrow">${eyebrow}</span><button class="icon-button" data-action="close" aria-label="Cerrar">×</button></div>${body}`;
+  if (modal.open) modal.scrollTop = 0;
+  else modal.showModal();
 }
+/** Keep the current dialog to come back to before opening another over it. */
+function pushDialog() {
+  if (modal.open && dialogState)
+    dialogStack.push({ ...dialogState, scroll: modal.scrollTop });
+}
+function backDialog() {
+  const previous = dialogStack.pop();
+  if (!previous) return;
+  selector = previous.selector;
+  openDialog(previous.body, previous.variant, previous.eyebrow);
+  if (selector) renderSelector("");
+  modal.scrollTop = previous.scroll;
+}
+// Actions that open a dialog over the current one, with a way back.
+const NESTED = new Set(["detail", "aid"]);
 
 const SELECTOR_GROUPS = {
   race: "Razas",
@@ -180,7 +235,7 @@ function openSelector(config) {
   openDialog(
     `<h2>${config.title}</h2>
     <div class="selector-search">
-      <label class="search-label" for="selector-query">Busca por nombre o efecto</label>
+      <label class="visually-hidden" for="selector-query">Buscar por nombre</label>
       <input id="selector-query" type="search" enterkeyhint="search" placeholder="${config.placeholder}" autocomplete="off" autocapitalize="off" spellcheck="false">
     </div>
     <div id="selector-results"></div>`,
@@ -193,33 +248,49 @@ function openSelector(config) {
     modal.querySelector("input").focus();
 }
 
+// Picking is upkeep: art and name only, sorted by name. Races and powers that
+// already reached the market go last, folded away: a retired race returns to
+// the bottom of the pile, so it can still come out again.
 function renderSelector(query) {
   const terms = normalize(query).trim().split(/\s+/);
-  const matches = entities.filter(
-    (entity) =>
-      selector.kinds.includes(entity.kind) &&
-      !selector.exclude.has(entity.id) &&
-      terms.every((term) =>
-        normalize(`${entity.name} ${entity.alias} ${entity.summary}`).includes(
-          term,
+  const matches = entities
+    .filter(
+      (entity) =>
+        selector.kinds.includes(entity.kind) &&
+        !selector.exclude.has(entity.id) &&
+        terms.every((term) =>
+          normalize(`${entity.name} ${entity.alias}`).includes(term),
         ),
-      ),
-  );
-  const card = (entity) => `
-    <button class="selector-card" data-action="select" data-id="${entity.id}">
-      <img class="art-${entity.kind}" src="${entity.image}" alt="" loading="lazy" decoding="async"><span><strong>${esc(entity.name)}</strong>${["race", "power"].includes(entity.kind) ? `<small>${views.meta(entity)}</small>` : ""}<span>${glyphs(entity.summary)}</span></span>
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
+  const seen = selector.seen ?? new Set();
+  const fresh = matches.filter((entity) => !seen.has(entity.id));
+  const old = matches.filter((entity) => seen.has(entity.id));
+  const tile = (entity) => `
+    <button class="pick-tile" data-action="select" data-id="${entity.id}">
+      <img class="art-${entity.kind}" src="${entity.image}" alt="" loading="lazy" decoding="async"><span>${esc(entity.name)}</span>
     </button>`;
+  const tiles = (items) =>
+    `<div class="pick-grid">${items.map(tile).join("")}</div>`;
   const groups = selector.kinds
-    .map((kind) => ({ kind, items: matches.filter((e) => e.kind === kind) }))
-    .filter((group) => group.items.length);
-  modal.querySelector("#selector-results").innerHTML = groups.length
-    ? groups
-        .map(
-          (group) =>
-            `${selector.kinds.length > 1 ? `<h3 class="picker-group">${SELECTOR_GROUPS[group.kind]}</h3>` : ""}<div class="selector-grid">${group.items.map(card).join("")}</div>`,
-        )
-        .join("")
-    : '<p class="muted">No hay coincidencias. Prueba con otro nombre o efecto.</p>';
+    .map((kind) => ({ kind, items: fresh.filter((e) => e.kind === kind) }))
+    .filter((group) => group.items.length)
+    .map(
+      (group) =>
+        `${selector.kinds.length > 1 ? `<h3 class="picker-group">${SELECTOR_GROUPS[group.kind]}</h3>` : ""}${tiles(group.items)}`,
+    )
+    .join("");
+  const seenGroup = old.length
+    ? `<details class="picker-seen"${query.trim() && !fresh.length ? " open" : ""}>
+        <summary>Ya salieron <span class="tab-count">${old.length}</span></summary>
+        <p class="muted">Una raza extinguida vuelve al fondo de la pila y puede salir de nuevo.</p>
+        ${tiles(old)}
+      </details>`
+    : "";
+  modal.querySelector("#selector-results").innerHTML =
+    groups || seenGroup
+      ? groups + seenGroup
+      : '<p class="muted">No hay coincidencias. Prueba con otro nombre.</p>';
 }
 
 function showDetail(id) {
@@ -231,7 +302,16 @@ function showDetail(id) {
   openDialog(
     `
     <div class="detail-heading">${entity.image ? `<img src="${entity.image}" alt="${esc(entity.name)}">` : ""}<div><span class="eyebrow">${labels[entity.kind]}</span><h2>${esc(entity.name)}</h2></div></div>
-    ${entity.aid ? `<p class="detail-summary">${glyphs(entity.summary)}</p>` : ""}
+    ${
+      // Races and powers: chips, short answer and what remains in Decline.
+      ["race", "power"].includes(entity.kind)
+        ? `<p class="detail-meta">${views.meta(entity)}</p>
+    <p class="detail-summary">${glyphs(entity.summary)}</p>
+    <div class="decline-note"><h3>En Declive</h3><p>${entity.decline ? glyphs(entity.decline) : "Sin efecto especial."}</p></div>`
+        : entity.aid
+          ? `<p class="detail-summary">${glyphs(entity.summary)}</p>`
+          : ""
+    }
     ${
       // Artifacts and places: the aid's wording first; the rulebook's only if it differs.
       entity.aid && entity.aid !== entity.text
@@ -252,18 +332,20 @@ function pickForMarket(index) {
   const common = {
     eyebrow: mesaViews.pairEyebrow("market", index),
     exclude: Table.usedIds(table),
+    seen: new Set(table.seen),
   };
   openSelector({
     ...common,
     kinds: ["race"],
     title: "Elegir raza",
-    placeholder: "Orcos, Enanos, conquista…",
-    onSelect: (raceId) =>
+    placeholder: "Orcos, Enanos…",
+    onSelect: (raceId) => {
+      pushDialog(); // "Volver" returns to the races
       openSelector({
         ...common,
         kinds: ["power"],
         title: `Poder para ${esc(byId(raceId).name)}`,
-        placeholder: "Forestales, Herreros, montaña…",
+        placeholder: "Forestales, Herreros…",
         onSelect: (powerId) => {
           closeDialog();
           commit(
@@ -271,7 +353,8 @@ function pickForMarket(index) {
             "Pareja añadida al mercado",
           );
         },
-      }),
+      });
+    },
   });
 }
 /** Take a market row; on a full table, first ask which pair leaves. */
@@ -319,7 +402,7 @@ const actions = {
       kinds: ["artifact", "place"],
       title: "Artefacto o lugar revelado",
       eyebrow: "MESA",
-      placeholder: "Portal, Égida, monedas…",
+      placeholder: "Portal, Égida…",
       exclude: new Set(table.components),
       onSelect: (id) => {
         closeDialog();
@@ -384,14 +467,25 @@ const actions = {
       .querySelector(`[data-action="mesa-tab"][data-tab="${mesaTab}"]`)
       .focus({ preventScroll: true });
   },
+  // From the turn summary to one group of the encyclopedia.
+  browse: (element) => {
+    boardTab = element.dataset.tab;
+    encyclopediaQuery = "";
+    goTo("enciclopedia");
+  },
   "board-tab": (element) => {
+    const strip = element.parentElement.scrollLeft;
     boardTab = element.dataset.tab;
     render();
-    app
-      .querySelector(`[data-action="board-tab"][data-tab="${boardTab}"]`)
-      .focus({ preventScroll: true });
+    const tab = app.querySelector(
+      `[data-action="board-tab"][data-tab="${boardTab}"]`,
+    );
+    // The redrawn strip keeps where the player had scrolled it.
+    revealBoardTab(strip);
+    tab.focus({ preventScroll: true });
   },
   close: closeDialog,
+  "dialog-back": backDialog,
 };
 window.addEventListener("hashchange", () => {
   section = sectionFromHash();
@@ -403,11 +497,30 @@ document.addEventListener("click", (event) => {
   if (!element || element.disabled) return;
   const handler = actions[element.dataset.action];
   if (!handler) return;
+  const nested = NESTED.has(element.dataset.action) && modal.contains(element);
+  const shown = dialogState;
+  if (nested) pushDialog();
   try {
     handler(element);
   } catch (error) {
     notify(error.message);
   }
+  // Nothing new opened (unknown id, error): no step to go back to.
+  if (nested && dialogState === shown) dialogStack.pop();
+});
+// Search in the encyclopedia: redraw the results only, so the field keeps focus.
+app.addEventListener("input", (event) => {
+  if (event.target.id !== "encyclopedia-query") return;
+  encyclopediaQuery = event.target.value;
+  app.querySelector("#encyclopedia-body").innerHTML = encyclopedia.body(
+    boardTab,
+    encyclopediaQuery,
+  );
+  revealBoardTab();
+});
+app.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.id === "encyclopedia-query")
+    event.target.blur();
 });
 modal.addEventListener("input", (event) => {
   if (event.target.id === "selector-query") renderSelector(event.target.value);
@@ -484,6 +597,8 @@ modal.addEventListener("close", () => {
   if (modal.open) return;
   selector = null;
   pending = null;
+  dialogState = null;
+  dialogStack = [];
   modal.replaceChildren(); // no hidden copies of buttons left behind
 });
 render();

@@ -134,29 +134,38 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
   }
 
   // Full consultation of one pair, with the actions that make sense where it is.
+  // One tappable row per half: art, name, effect and, only when there is one,
+  // what remains in Decline. Tokens and faction belong to the pair: at the top.
   function pairDetail(pair, where, index) {
     const race = byId(pair.raceId),
       power = byId(pair.powerId);
-    const half = (entity) => `<div class="pair-half">
-      <div class="pair-half-head">
+    const half = (entity) => `
+      <button class="pair-half" data-action="detail" data-id="${entity.id}">
         <img class="art-${entity.kind}" src="${entity.image}" alt="" decoding="async">
-        <div><span class="eyebrow">${entity.kind === "race" ? "RAZA" : "PODER ESPECIAL"}</span><h3>${esc(entity.name)}</h3>${views.meta(entity, { tokens: false })}</div>
-      </div>
-      <p>${glyphs(entity.summary)}</p>
-      <button class="text-button small" data-action="detail" data-id="${entity.id}">Regla completa <span aria-hidden="true">↗</span></button>
-    </div>`;
+        <span class="pair-half-text">
+          <strong>${esc(entity.name)}</strong>
+          <span class="pair-half-effect">${glyphs(entity.summary)}</span>
+          ${entity.decline ? `<span class="pair-half-decline"><b>En Declive:</b> ${glyphs(entity.decline)}</span>` : ""}
+          <span class="visually-hidden">Regla completa</span>
+        </span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>`;
+    const tokens =
+      where === "market"
+        ? `<span class="token-chip" title="Raza ${race.value} + Poder ${power.value}"><img class="token-icon" src="assets/icons/ficha.webp" alt="" width="22" height="22"><strong>${race.value + power.value}</strong> fichas</span>`
+        : "";
     const actions =
       where === "market"
         ? `<button class="button primary" data-action="take" data-index="${index}">Marcar como elegida</button>
-           <button class="button" data-action="unmarket" data-index="${index}">Quitar del mercado</button>`
+           <button class="text-button" data-action="unmarket" data-index="${index}">Quitar del mercado</button>`
         : where === "play"
-          ? `<button class="button" data-action="retire" data-key="${pairKey(pair)}">Retirar de la mesa</button>`
+          ? `<button class="text-button" data-action="retire" data-key="${pairKey(pair)}">Retirar de la mesa</button>`
           : "";
     return `
       <h2>${esc(race.name)} + ${esc(power.name)}</h2>
-      ${where === "market" ? `<p class="pair-total"><span class="token-chip small"><img class="token-icon" src="assets/icons/ficha.webp" alt="" width="18" height="18"><strong>${race.value + power.value}</strong> fichas</span><span>${race.value} + ${power.value}</span></p>` : ""}
-      ${half(race)}${half(power)}
-      ${views.effects(pair)}
+      <p class="pair-meta">${tokens}${views.meta(race, { tokens: false })}</p>
+      <div class="pair-halves">${half(race)}${half(power)}</div>
+      ${race.decline || power.decline ? "" : '<p class="decline-none">Sin efecto especial en Declive.</p>'}
       ${actions ? `<div class="dialog-actions">${actions}</div>` : ""}`;
   }
 

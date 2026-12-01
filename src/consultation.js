@@ -11,10 +11,11 @@ const BLANK_TOKEN = "assets/icons/ficha.webp";
 export function createConsultationViews({ byId, esc, glyphs }) {
   // Token count and, for races, faction — shown as chips instead of a text line.
   // Same blue token disc for both; a power adds tokens, so it shows "+N".
-  // `tokens: false` keeps only the faction (tokens no longer matter once in play).
-  function meta(entity, { tokens = true } = {}) {
+  // `tokens: false` keeps only the faction (tokens no longer matter once in play);
+  // `faction: false` keeps only the tokens (under a faction heading).
+  function meta(entity, { tokens = true, faction: showFaction = true } = {}) {
     const isRace = entity.kind === "race";
-    const faction = isRace && entity.faction;
+    const faction = showFaction && isRace && entity.faction;
     const factionKey = faction ? normalize(faction) : "";
     const banner = FACTION_BANNERS[factionKey];
     const count = isRace ? entity.value : `+${entity.value}`;
@@ -27,21 +28,5 @@ export function createConsultationViews({ byId, esc, glyphs }) {
     </span>`;
   }
 
-  function effects(pair) {
-    const race = byId(pair.raceId),
-      power = byId(pair.powerId);
-    const decline = [race, power].filter((entity) => entity.decline);
-    return `<div class="effects" aria-label="Efectos de la combinación">
-      ${
-        decline.length
-          ? `<details class="decline-info"><summary>¿Qué pasa en Declive?</summary>
-        ${decline.map((entity) => `<p><strong>${esc(entity.name)}:</strong> ${glyphs(entity.decline)}</p>`).join("")}
-        <p class="muted">Los demás efectos de la combinación dejan de estar activos.</p>
-      </details>`
-          : '<p class="decline-none">Sin efecto especial en Declive.</p>'
-      }
-    </div>`;
-  }
-
-  return { meta, effects };
+  return { meta };
 }
