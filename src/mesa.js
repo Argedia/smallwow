@@ -1,0 +1,186 @@
+// Views for the "Mesa" screen: market, pairs in play, artifacts and places in
+// play. Rows are compact; tapping one opens the full consultation.
+import { PLAYERS, capacity, pairKey } from "./table.js";
+
+const FACTIONS = [
+  { name: "Alianza", banner: "assets/icons/alianza.webp" },
+  { name: "Horda", banner: "assets/icons/horda.webp" },
+  { name: "Neutral", banner: "" },
+];
+
+export function createMesaViews({ byId, esc, glyphs, views }) {
+  const cost = (index) =>
+    index === 0 ? "Gratis" : `${index} moneda${index > 1 ? "s" : ""}`;
+
+  function thumbs(pair) {
+    const race = byId(pair.raceId),
+      power = byId(pair.powerId);
+    return `<span class="pair-thumbs" aria-hidden="true">
+      <img class="art-race" src="${race.image}" alt="" width="64" height="34" decoding="async">
+      <img class="art-power" src="${power.image}" alt="" width="34" height="34" decoding="async">
+    </span>`;
+  }
+  function names(pair, extra = "") {
+    return `<span class="pair-names"><strong>${esc(byId(pair.raceId).name)}</strong><span>+ ${esc(byId(pair.powerId).name)}</span>${extra}</span>`;
+  }
+  const total = (pair) => byId(pair.raceId).value + byId(pair.powerId).value;
+
+  function setup(players) {
+    return `<div class="setup-card">
+      <h2>Nueva partida</h2>
+      <p>¿Cuántos jugadores? Sirve para saber cuántas parejas caben en juego: 2 por jugador (una activa y una en Declive).</p>
+      <div class="player-choices">${PLAYERS.map(
+        (count) =>
+          `<button class="player-choice" data-action="players" data-players="${count}" ${count === players ? 'aria-pressed="true"' : ""}>${count}</button>`,
+      ).join("")}</div>
+    </div>`;
+  }
+
+  function market(table) {
+    return `<p class="panel-note">Toca una pareja para consultarla.</p>
+      <ol class="mesa-list">${table.market
+        .map((pair, index) =>
+          pair
+            ? `<li class="mesa-row">
+          <span class="cost-badge ${index ? "" : "free"}">${cost(index)}</span>
+          <button class="pair-row" data-action="pair" data-from="market" data-index="${index}" aria-label="Consultar ${esc(byId(pair.raceId).name)} + ${esc(byId(pair.powerId).name)}">
+            ${thumbs(pair)}${names(
+              pair,
+              `<span class="token-chip small" title="${total(pair)} fichas de raza"><img class="token-icon" src="assets/icons/ficha.webp" alt="" width="18" height="18"><strong>${total(pair)}</strong> fichas</span>`,
+            )}
+          </button>
+          <button class="row-action take" data-action="take" data-index="${index}">Elegida</button>
+        </li>`
+            : `<li class="mesa-row empty">
+          <span class="cost-badge ${index ? "" : "free"}">${cost(index)}</span>
+          <button class="add-row" data-action="fill-market" data-index="${index}"><span aria-hidden="true">+</span> Nueva pareja</button>
+        </li>`,
+        )
+        .join("")}</ol>`;
+  }
+
+  function inPlay(table) {
+    const groups = FACTIONS.map((faction) => ({
+      ...faction,
+      pairs: table.inPlay.filter(
+        (pair) => byId(pair.raceId).faction === faction.name,
+      ),
+    })).filter((group) => group.pairs.length);
+    return `${groups
+      .map(
+        (
+          group,
+        ) => `<h3 class="faction-head faction-${group.name.toLowerCase()}">${group.banner ? `<img src="${group.banner}" alt="" width="14" height="18">` : ""}${group.name}</h3>
+        <ul class="mesa-list">${group.pairs
+          .map(
+            (pair) => `<li class="mesa-row">
+          <button class="pair-row" data-action="pair" data-from="play" data-key="${pairKey(pair)}" aria-label="Consultar ${esc(byId(pair.raceId).name)} + ${esc(byId(pair.powerId).name)}">${thumbs(pair)}${names(pair)}</button>
+          <button class="row-action" data-action="retire" data-key="${pairKey(pair)}">Retirar</button>
+        </li>`,
+          )
+          .join("")}</ul>`,
+      )
+      .join("")}
+      ${table.inPlay.length ? "" : '<p class="mesa-empty">Las parejas elegidas en el mercado aparecerán aquí, agrupadas por facción.</p>'}`;
+  }
+
+  function components(table) {
+    return `<ul class="mesa-list">${table.components
+      .map((id) => {
+        const entity = byId(id);
+        return `<li class="mesa-row">
+          <button class="pair-row component-row" data-action="detail" data-id="${id}">
+            <img src="${entity.image}" alt="" width="40" height="40" decoding="async">
+            <span class="pair-names"><strong>${esc(entity.name)}</strong><span>${glyphs(entity.summary)}</span></span>
+          </button>
+          <button class="icon-button" data-action="conceal" data-id="${id}" aria-label="Quitar ${esc(entity.name)} de la mesa">×</button>
+        </li>`;
+      })
+      .join("")}</ul>
+      ${table.components.length ? "" : '<p class="mesa-empty">Añade los artefactos y lugares legendarios a medida que se revelen.</p>'}
+      <button class="add-row wide" data-action="add-component"><span aria-hidden="true">+</span> Añadir artefacto o lugar</button>`;
+  }
+
+  // One part of the table at a time, picked with tabs that also show counts.
+  const MESA_TABS = [
+    { id: "mercado", label: "Mercado", panel: market },
+    { id: "en-juego", label: "En juego", panel: inPlay },
+    { id: "componentes", label: "Artefactos y lugares", panel: components },
+  ];
+  const mesaTabs = MESA_TABS.map((tab) => tab.id);
+  const tabCount = (id, table) =>
+    id === "mercado"
+      ? `${table.market.filter(Boolean).length}/${table.market.length}`
+      : id === "en-juego"
+        ? `${table.inPlay.length}/${capacity(table)}`
+        : `${table.components.length}`;
+
+  function mesaView(table, selected) {
+    const tab = MESA_TABS.find((item) => item.id === selected) ?? MESA_TABS[0];
+    if (table.players === null)
+      return `<div class="page-heading"><span class="eyebrow">PARTIDA</span><h1>Mesa</h1></div>
+        <div class="aid-main">${setup(null)}</div>`;
+    return `<div class="page-heading mesa-heading">
+        <div><span class="eyebrow">PARTIDA · ${table.players} JUGADORES</span><h1>Mesa</h1></div>
+        <button class="icon-button settings" data-action="setup" aria-label="Ajustes de la partida: jugadores y vaciar la mesa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      </div>
+      <div class="aid-main mesa">
+        <div class="board-tabs mesa-tabs" role="group" aria-label="Partes de la mesa">${MESA_TABS.map(
+          (item) =>
+            `<button class="board-tab" data-action="mesa-tab" data-tab="${item.id}" aria-pressed="${item.id === tab.id}"><span>${item.label}</span><span class="tab-count">${tabCount(item.id, table)}</span></button>`,
+        ).join("")}</div>
+        <section class="board-panel mesa-panel" data-panel="${tab.id}" aria-label="${tab.label}">${tab.panel(table)}</section>
+      </div>`;
+  }
+
+  // Full consultation of one pair, with the actions that make sense where it is.
+  function pairDetail(pair, where, index) {
+    const race = byId(pair.raceId),
+      power = byId(pair.powerId);
+    const half = (entity) => `<div class="pair-half">
+      <div class="pair-half-head">
+        <img class="art-${entity.kind}" src="${entity.image}" alt="" decoding="async">
+        <div><span class="eyebrow">${entity.kind === "race" ? "RAZA" : "PODER ESPECIAL"}</span><h3>${esc(entity.name)}</h3>${views.meta(entity, { tokens: false })}</div>
+      </div>
+      <p>${glyphs(entity.summary)}</p>
+      <button class="text-button small" data-action="detail" data-id="${entity.id}">Regla completa <span aria-hidden="true">↗</span></button>
+    </div>`;
+    const actions =
+      where === "market"
+        ? `<button class="button primary" data-action="take" data-index="${index}">Marcar como elegida</button>
+           <button class="button" data-action="unmarket" data-index="${index}">Quitar del mercado</button>`
+        : where === "play"
+          ? `<button class="button" data-action="retire" data-key="${pairKey(pair)}">Retirar de la mesa</button>`
+          : "";
+    return `
+      <h2>${esc(race.name)} + ${esc(power.name)}</h2>
+      ${where === "market" ? `<p class="pair-total"><span class="token-chip small"><img class="token-icon" src="assets/icons/ficha.webp" alt="" width="18" height="18"><strong>${race.value + power.value}</strong> fichas</span><span>${race.value} + ${power.value}</span></p>` : ""}
+      ${half(race)}${half(power)}
+      ${views.effects(pair)}
+      ${actions ? `<div class="dialog-actions">${actions}</div>` : ""}`;
+  }
+
+  const pairEyebrow = (where, index) =>
+    where === "market" ? `MERCADO · ${cost(index).toUpperCase()}` : "EN JUEGO";
+
+  // Which pair leaves when the table is full.
+  function retireChoice(table) {
+    return `<h2>Mesa completa</h2>
+      <p class="muted">Hay ${capacity(table)} parejas en juego. ¿Cuál sale de la mesa?</p>
+      <ul class="mesa-list">${table.inPlay
+        .map(
+          (pair) =>
+            `<li class="mesa-row"><button class="pair-row" data-action="retire-and-continue" data-key="${pairKey(pair)}">${thumbs(pair)}${names(pair)}</button></li>`,
+        )
+        .join("")}</ul>`;
+  }
+
+  return {
+    mesaView,
+    mesaTabs,
+    setup,
+    pairDetail,
+    pairEyebrow,
+    retireChoice,
+  };
+}

@@ -1,14 +1,11 @@
-import {
-  HISTORY_KEY,
-  pairKey,
-  validateHistory,
-  rememberPair,
-  forgetPair,
-  normalize,
-} from "./history.js";
+import { normalize } from "./text.js";
+import * as Table from "./table.js";
 import { createConsultationViews } from "./consultation.js";
 import { createAidViews } from "./aid.js";
+import { createMesaViews } from "./mesa.js";
 import { createGlyphs } from "./glyphs.js";
+
+const { pairKey } = Table;
 
 const app = document.querySelector("#app");
 const modal = document.querySelector("#modal");
@@ -34,14 +31,15 @@ const byId = (id) => content.find((entity) => entity.id === id);
 const glyphs = createGlyphs(esc);
 const views = createConsultationViews({ byId, esc, glyphs });
 const aidViews = createAidViews({ aid, content, byId, esc, glyphs });
+const mesaViews = createMesaViews({ byId, esc, glyphs, views });
 
 // Sections, addressed by URL hash so the back button and links work.
 const icon = (paths) =>
   `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 const SECTIONS = [
   {
-    id: "combinar",
-    label: "Combinar",
+    id: "mesa",
+    label: "Mesa",
     icon: icon(
       '<rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/>',
     ),
@@ -62,10 +60,10 @@ const SECTIONS = [
   },
 ];
 const sectionFromHash = () =>
-  SECTIONS.find((section) => `#${section.id}` === location.hash)?.id ??
-  "combinar";
+  SECTIONS.find((item) => `#${item.id}` === location.hash)?.id ?? "mesa";
 let section = sectionFromHash();
 let boardTab = aidViews.boardTabs[0];
+let mesaTab = "mercado";
 const labels = {
   race: "Raza",
   power: "Poder especial",
@@ -74,36 +72,52 @@ const labels = {
   place: "Lugar legendario",
 };
 
-let history = { version: 1, pairs: [] };
+let table = Table.emptyTable();
 let storageWarning = "";
 try {
-  const raw = localStorage.getItem(HISTORY_KEY);
-  if (raw) history = validateHistory(JSON.parse(raw), entities);
+  const raw = localStorage.getItem(Table.TABLE_KEY);
+  if (raw) table = Table.validateTable(JSON.parse(raw), entities);
 } catch {
+  // The unreadable copy stays in storage until the next change overwrites it.
   storageWarning =
-    "No se pudo recuperar el historial. Puedes seguir consultando combinaciones.";
+    "No se pudo recuperar la mesa guardada. Puedes empezar una nueva.";
 }
-let draft = { ...history.pairs[0] };
-let consulted = history.pairs[0];
-let selectorKind = "race";
+let previousTable; // one-step undo
+// Open picker: { kinds, title, eyebrow, placeholder, exclude, onSelect }.
+let selector = null;
+// Action waiting for the player to choose which pair leaves a full table.
+let pending = null;
 let toastTimer;
 
-function saveHistory() {
+function saveTable() {
   try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    localStorage.setItem(Table.TABLE_KEY, JSON.stringify(table));
     storageWarning = "";
   } catch {
     storageWarning =
-      "Este navegador no permite guardar las consultas. Estarán disponibles mientras mantengas esta pestaña abierta.";
+      "Este navegador no permite guardar la mesa. Se conservará mientras mantengas esta pestaña abierta.";
   }
 }
 
-function notify(message) {
+/** Apply a table change, save it and offer to undo it. */
+function commit(next, message) {
+  previousTable = table;
+  table = next;
+  saveTable();
+  render();
+  notify(message, true);
+}
+
+function notify(message, undoable = false) {
   const toast = document.querySelector("#toast");
   clearTimeout(toastTimer);
-  toast.textContent = message;
+  toast.innerHTML = `<span>${esc(message)}</span>${undoable ? '<button class="toast-undo" data-action="undo">Deshacer</button>' : ""}`;
+  toast.classList.toggle("actionable", undoable);
   toast.classList.add("visible");
-  toastTimer = setTimeout(() => toast.classList.remove("visible"), 3500);
+  toastTimer = setTimeout(
+    () => toast.classList.remove("visible", "actionable"),
+    undoable ? 6000 : 3500,
+  );
 }
 
 function render() {
@@ -114,53 +128,18 @@ function render() {
         (item) =>
           `<button class="section-tab" data-action="view" data-view="${item.id}" ${item.id === section ? 'aria-current="page"' : ""}>${item.icon}<span>${item.label}</span></button>`,
       ).join("")}</nav>
-      <button class="history-shortcut" data-action="history" aria-label="Consultas anteriores (${history.pairs.length})">
-        <svg class="history-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="shortcut-label">Consultas anteriores</span>
-        <span class="count">${history.pairs.length}</span>
-      </button>
     </div></header>
     <main data-section="${section}">
+      ${storageWarning ? `<p class="warning" role="alert">${esc(storageWarning)}</p>` : ""}
       ${
         section === "turno"
           ? aidViews.turnView()
           : section === "tablero"
             ? aidViews.boardView(boardTab)
-            : combinationView()
+            : mesaViews.mesaView(table, mesaTab)
       }
     </main>
-    <footer><span>Reglas e ilustraciones originales · Days of Wonder / Blizzard, 2020</span><span class="footer-links"><a href="sb_helper_es.pdf" target="_blank" rel="noopener">Hoja de ayuda ↗</a><a href="sb_rules_es.pdf" target="_blank" rel="noopener">Reglamento ↗</a></span></footer>`;
-}
-
-function combinationView() {
-  const complete = draft.raceId && draft.powerId;
-  const current = consulted && pairKey(consulted) === pairKey(draft);
-  return `
-      <div class="page-heading"><span class="eyebrow">AYUDA DE REGLAS</span><h1>¿Qué hace esta combinación?</h1></div>
-      ${storageWarning ? `<p class="warning" role="alert">${esc(storageWarning)}</p>` : ""}
-      <div class="consultation-main">
-        <section class="chooser ${current ? "consulted" : ""}" aria-label="Elegir combinación">
-          <div class="pair-choices">${views.choice("race", draft.raceId, current)}<span class="pair-plus" aria-hidden="true">+${current ? views.totalBadge(consulted) : ""}</span>${views.choice("power", draft.powerId, current)}</div>
-          ${
-            current
-              ? ""
-              : `<div class="consult-actions">
-            <button class="button primary" data-action="consult" ${complete ? "" : "disabled"}>Ver efectos <span aria-hidden="true">→</span></button>
-            ${!draft.raceId && !draft.powerId ? '<span class="selection-hint">Selecciona ambos componentes para empezar.</span>' : ""}
-          </div>`
-          }
-          ${current ? views.effects(consulted) : ""}
-          ${
-            current
-              ? `<div class="new-consultation">
-            <button class="button primary" data-action="new">Nueva consulta</button>
-            ${history.pairs.length ? '<button class="button" data-action="history">Ver consulta pasada</button>' : ""}
-          </div>`
-              : ""
-          }
-        </section>
-        ${current ? "" : '<div class="consultation-empty"><span aria-hidden="true">✧</span><p>Consulta una pareja para ver las fichas, los efectos de raza y poder y qué se conserva en Declive.</p></div>'}
-      </div>`;
+    <footer><span title="Reglas e ilustraciones originales">© 2020 Days of Wonder / Blizzard</span><a href="sb_helper_es.pdf" target="_blank" rel="noopener">Hoja de ayuda ↗</a><a href="sb_rules_es.pdf" target="_blank" rel="noopener">Reglamento ↗</a></footer>`;
 }
 
 function goTo(target) {
@@ -181,35 +160,32 @@ function closeDialog() {
 }
 // variant: "detail-drawer" (side panel on desktop) or "selector-sheet"
 // (centered on desktop). Both become bottom sheets on phones.
-function openDialog(body, variant = "") {
+function openDialog(body, variant = "", eyebrow = "CONSULTA DE REGLAS") {
   modal.className = variant;
   modal.style.transform = "";
-  modal.innerHTML = `<div class="dialog-top"><span class="eyebrow">CONSULTA DE REGLAS</span><button class="icon-button" data-action="close" aria-label="Cerrar">×</button></div>${body}`;
+  modal.innerHTML = `<div class="dialog-top"><span class="eyebrow">${eyebrow}</span><button class="icon-button" data-action="close" aria-label="Cerrar">×</button></div>${body}`;
   if (!modal.open) modal.showModal();
 }
 
-function showHistory() {
-  const current = consulted && pairKey(consulted) === pairKey(draft);
-  openDialog(
-    `<h2>Consultas anteriores</h2><p class="muted">Vuelve a una pareja con un toque.</p>${views.previous(history, current ? pairKey(consulted) : "")}${
-      history.pairs.length
-        ? '<button class="text-button danger" data-action="clear-history">Borrar historial</button>'
-        : ""
-    }`,
-    "detail-drawer",
-  );
-}
+const SELECTOR_GROUPS = {
+  race: "Razas",
+  power: "Poderes especiales",
+  artifact: "Artefactos",
+  place: "Lugares legendarios",
+};
 
-function showSelector(kind) {
-  selectorKind = kind;
+/** One picker for everything: search box, cards, groups by kind, exclusions. */
+function openSelector(config) {
+  selector = config;
   openDialog(
-    `<h2>Elegir ${kind === "race" ? "raza" : "poder"}</h2>
+    `<h2>${config.title}</h2>
     <div class="selector-search">
       <label class="search-label" for="selector-query">Busca por nombre o efecto</label>
-      <input id="selector-query" type="search" enterkeyhint="search" placeholder="${kind === "race" ? "Orcos, Enanos, conquista…" : "Forestales, Herreros, montaña…"}" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="selector-query" type="search" enterkeyhint="search" placeholder="${config.placeholder}" autocomplete="off" autocapitalize="off" spellcheck="false">
     </div>
-    <div class="selector-grid" id="selector-results"></div>`,
+    <div id="selector-results"></div>`,
     "selector-sheet",
+    config.eyebrow,
   );
   renderSelector("");
   // On touch screens, opening the keyboard would hide half of the list.
@@ -221,23 +197,29 @@ function renderSelector(query) {
   const terms = normalize(query).trim().split(/\s+/);
   const matches = entities.filter(
     (entity) =>
-      entity.kind === selectorKind &&
+      selector.kinds.includes(entity.kind) &&
+      !selector.exclude.has(entity.id) &&
       terms.every((term) =>
         normalize(`${entity.name} ${entity.alias} ${entity.summary}`).includes(
           term,
         ),
       ),
   );
-  modal.querySelector("#selector-results").innerHTML =
-    matches
-      .map(
-        (entity) => `
+  const card = (entity) => `
     <button class="selector-card" data-action="select" data-id="${entity.id}">
-      <img class="art-${selectorKind}" src="${entity.image}" alt="" loading="lazy" decoding="async"><span><strong>${esc(entity.name)}</strong><small>${views.meta(entity)}</small><span>${glyphs(entity.summary)}</span></span>
-    </button>`,
-      )
-      .join("") ||
-    '<p class="muted">No hay coincidencias. Prueba con otro nombre o efecto.</p>';
+      <img class="art-${entity.kind}" src="${entity.image}" alt="" loading="lazy" decoding="async"><span><strong>${esc(entity.name)}</strong>${["race", "power"].includes(entity.kind) ? `<small>${views.meta(entity)}</small>` : ""}<span>${glyphs(entity.summary)}</span></span>
+    </button>`;
+  const groups = selector.kinds
+    .map((kind) => ({ kind, items: matches.filter((e) => e.kind === kind) }))
+    .filter((group) => group.items.length);
+  modal.querySelector("#selector-results").innerHTML = groups.length
+    ? groups
+        .map(
+          (group) =>
+            `${selector.kinds.length > 1 ? `<h3 class="picker-group">${SELECTOR_GROUPS[group.kind]}</h3>` : ""}<div class="selector-grid">${group.items.map(card).join("")}</div>`,
+        )
+        .join("")
+    : '<p class="muted">No hay coincidencias. Prueba con otro nombre o efecto.</p>';
 }
 
 function showDetail(id) {
@@ -265,66 +247,128 @@ function showDetail(id) {
   );
 }
 
-function consult(pair) {
-  const checked = validateHistory({ version: 1, pairs: [pair] }, entities)
-    .pairs[0];
-  draft = { ...checked };
-  consulted = checked;
-  history = rememberPair(history, checked);
-  saveHistory();
-  render();
+/** Fill an empty market row: race first, then power. Pieces on the table are hidden. */
+function pickForMarket(index) {
+  const common = {
+    eyebrow: mesaViews.pairEyebrow("market", index),
+    exclude: Table.usedIds(table),
+  };
+  openSelector({
+    ...common,
+    kinds: ["race"],
+    title: "Elegir raza",
+    placeholder: "Orcos, Enanos, conquista…",
+    onSelect: (raceId) =>
+      openSelector({
+        ...common,
+        kinds: ["power"],
+        title: `Poder para ${esc(byId(raceId).name)}`,
+        placeholder: "Forestales, Herreros, montaña…",
+        onSelect: (powerId) => {
+          closeDialog();
+          commit(
+            Table.fillMarket(table, index, { raceId, powerId }),
+            "Pareja añadida al mercado",
+          );
+        },
+      }),
+  });
+}
+/** Take a market row; on a full table, first ask which pair leaves. */
+function takeRow(index, retireKey) {
+  if (!retireKey && Table.isFull(table)) {
+    openDialog(mesaViews.retireChoice(table), "detail-drawer", "MESA");
+    pending = { index }; // after openDialog: its close handler clears pending
+    return;
+  }
+  commit(
+    Table.take(table, index, retireKey),
+    retireKey
+      ? "Pareja en juego; la otra sale de la mesa"
+      : "Pareja elegida: ya está en juego",
+  );
+  // The emptied bottom row stays as "+ Nueva pareja", to refill whenever suits.
 }
 
 // Each UI action has one handler; consultation and storage stay separate.
 const actions = {
-  choose: (element) => showSelector(element.dataset.kind),
-  select: (element) => {
-    draft[selectorKind === "race" ? "raceId" : "powerId"] = element.dataset.id;
+  select: (element) => selector?.onSelect(element.dataset.id),
+  // Mesa
+  setup: () =>
+    openDialog(
+      `${mesaViews.setup(table.players)}<button class="text-button danger" data-action="clear-table">Vaciar la mesa</button>`,
+      "detail-drawer",
+      "PARTIDA",
+    ),
+  players: (element) => {
+    const players = Number(element.dataset.players);
+    if (table.inPlay.length > players * 2)
+      throw new Error(
+        `Hay ${table.inPlay.length} parejas en juego: retira algunas antes.`,
+      );
     closeDialog();
-    render();
-    app
-      .querySelector(`[data-action="choose"][data-kind="${selectorKind}"]`)
-      .focus({ preventScroll: true });
+    commit(Table.setPlayers(table, players), `Partida de ${players} jugadores`);
   },
-  consult: () => consult(draft),
-  history: () => showHistory(),
-  recall: (element) => {
-    const pair = history.pairs.find(
-      (pair) => pairKey(pair) === element.dataset.key,
+  "clear-table": () => {
+    closeDialog();
+    commit(Table.emptyTable(table.players), "Mesa vaciada");
+  },
+  "fill-market": (element) => pickForMarket(Number(element.dataset.index)),
+  "add-component": () =>
+    openSelector({
+      kinds: ["artifact", "place"],
+      title: "Artefacto o lugar revelado",
+      eyebrow: "MESA",
+      placeholder: "Portal, Égida, monedas…",
+      exclude: new Set(table.components),
+      onSelect: (id) => {
+        closeDialog();
+        commit(Table.reveal(table, id), "Añadido a la mesa");
+      },
+    }),
+  pair: (element) => {
+    const { from } = element.dataset;
+    const index = Number(element.dataset.index);
+    const pair =
+      from === "market"
+        ? table.market[index]
+        : table.inPlay.find((item) => pairKey(item) === element.dataset.key);
+    if (pair)
+      openDialog(
+        mesaViews.pairDetail(pair, from, index),
+        "detail-drawer",
+        mesaViews.pairEyebrow(from, index),
+      );
+  },
+  take: (element) => {
+    closeDialog();
+    takeRow(Number(element.dataset.index));
+  },
+  unmarket: (element) => {
+    closeDialog();
+    commit(
+      Table.removeFromMarket(table, Number(element.dataset.index)),
+      "Pareja quitada del mercado",
     );
-    if (!pair) return;
-    consult(pair);
+  },
+  retire: (element) => {
     closeDialog();
-    goTo("combinar");
-    const chooser = app.querySelector(".chooser");
-    chooser.scrollIntoView({ block: "start" });
-    chooser.querySelector('[data-action="new"]').focus({ preventScroll: true });
+    commit(Table.retire(table, element.dataset.key), "Pareja retirada");
   },
-  forget: (element) => {
-    history = forgetPair(history, element.dataset.key);
-    saveHistory();
-    render();
-    if (modal.open) showHistory();
-    notify("Consulta quitada del historial");
-  },
-  "clear-history": () => {
-    if (
-      !confirm(
-        "¿Borrar todo el historial de consultas? Esta acción no se puede deshacer.",
-      )
-    )
-      return;
-    history = { version: 1, pairs: [] };
-    saveHistory();
-    render();
+  "retire-and-continue": (element) => {
+    const action = pending;
     closeDialog();
-    notify("Historial borrado");
+    if (action) takeRow(action.index, element.dataset.key);
   },
-  new: () => {
-    draft = {};
-    consulted = undefined;
+  conceal: (element) =>
+    commit(Table.conceal(table, element.dataset.id), "Quitado de la mesa"),
+  undo: () => {
+    if (!previousTable) return;
+    table = previousTable;
+    previousTable = undefined;
+    saveTable();
     render();
-    app.querySelector('[data-action="choose"]').focus({ preventScroll: true });
+    notify("Cambio deshecho");
   },
   detail: (element) => showDetail(element.dataset.id),
   aid: (element) =>
@@ -332,6 +376,13 @@ const actions = {
   view: (element) => {
     closeDialog();
     goTo(element.dataset.view);
+  },
+  "mesa-tab": (element) => {
+    mesaTab = element.dataset.tab;
+    render();
+    app
+      .querySelector(`[data-action="mesa-tab"][data-tab="${mesaTab}"]`)
+      .focus({ preventScroll: true });
   },
   "board-tab": (element) => {
     boardTab = element.dataset.tab;
@@ -417,14 +468,22 @@ modal.addEventListener("click", (event) => {
     closeDialog();
 });
 window.addEventListener("storage", (event) => {
-  if (event.key !== HISTORY_KEY) return;
+  if (event.key !== Table.TABLE_KEY) return;
   try {
-    history = event.newValue
-      ? validateHistory(JSON.parse(event.newValue), entities)
-      : { version: 1, pairs: [] };
+    table = event.newValue
+      ? Table.validateTable(JSON.parse(event.newValue), entities)
+      : Table.emptyTable();
     render();
   } catch {
-    notify("No se pudo leer el historial de otra pestaña.");
+    notify("No se pudo leer la mesa de otra pestaña.");
   }
+});
+// Closing a dialog abandons any half-finished pick or retire choice. The event
+// is asynchronous: skip it if another dialog was opened in the meantime.
+modal.addEventListener("close", () => {
+  if (modal.open) return;
+  selector = null;
+  pending = null;
+  modal.replaceChildren(); // no hidden copies of buttons left behind
 });
 render();

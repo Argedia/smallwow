@@ -1,7 +1,7 @@
 // Views for the player aid's first page: turn summary and board components.
 // Screens show short summaries; each point opens the aid's original wording and
 // the rulebook topic it expands on.
-import { normalize } from "./history.js";
+import { normalize } from "./text.js";
 
 export function createAidViews({ aid, content, byId, esc, glyphs }) {
   const { turn, board } = aid;
