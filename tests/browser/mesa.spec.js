@@ -10,6 +10,20 @@ const tab = (page, id) =>
 const tabCount = (page, id) => tab(page, id).locator(".tab-count");
 const panel = (page) => page.locator(".mesa-panel");
 
+/** Close the refill picker that follows taking a pair. */
+async function later(page) {
+  await page
+    .locator("dialog")
+    .getByRole("button", { name: "Más tarde" })
+    .click();
+  await expect(page.locator("dialog")).not.toBeVisible();
+}
+/** Take the first market row when no question is needed. */
+async function takeFirst(page) {
+  await page.locator('main [data-action="take"][data-index="0"]').click();
+  await later(page);
+}
+
 async function fillMarket(page, index, race, power) {
   await page
     .locator(`[data-action="fill-market"][data-index="${index}"]`)
@@ -61,16 +75,20 @@ test("market, pairs in play and components follow the table with undo and reload
   await expect(page.locator("dialog .pair-meta")).toContainText("7 fichas");
   await page.keyboard.press("Escape");
 
-  // Marking row 2 as chosen moves it into play and shifts the rows below up,
-  // without asking for the replacement (the empty row waits for later).
+  // Marking row 2 as chosen moves it into play, shifts the rows below up and
+  // offers to refill the market, which can wait.
   await expect(
     page.locator('main [data-action="take"][data-index="1"]'),
   ).toHaveText("Elegida");
   await page.locator('main [data-action="take"][data-index="1"]').click();
-  await expect(page.locator("dialog")).not.toBeVisible();
+  await expect(page.locator("dialog h2")).toHaveText("Reponer el mercado");
+  await expect(page.locator("dialog .eyebrow")).toHaveText(
+    "MERCADO · 4 MONEDAS",
+  );
+  await later(page);
   let table = await stored(page);
   expect(table.inPlay).toEqual([
-    { raceId: "elfos-noche", powerId: "acuartelados" },
+    { raceId: "elfos-noche", powerId: "acuartelados", declined: false },
   ]);
   expect(table.market[1]).toEqual({ raceId: "enanos", powerId: "montaraces" });
   expect(table.market[5]).toBeNull();
@@ -84,34 +102,88 @@ test("market, pairs in play and components follow the table with undo and reload
     powerId: "acuartelados",
   });
 
-  for (let n = 0; n < 4; n++)
-    await page.locator('main [data-action="take"][data-index="0"]').click();
-  await expect(tabCount(page, "en-juego")).toHaveText("4/4");
-  await expect(tabCount(page, "mercado")).toHaveText("1/6");
-  // In play: grouped by faction, without token totals or a manual add.
-  await tab(page, "en-juego").click();
-  await expect(page.locator(".faction-head")).toHaveText(["Alianza", "Horda"]);
-  await expect(panel(page).locator(".token-chip")).toHaveCount(0);
-  await expect(page.locator('[data-action="add-play"]')).toHaveCount(0);
-  await tab(page, "mercado").click();
-
-  // A full table asks which pair leaves.
+  // First round: one pair per player, no questions.
+  await takeFirst(page);
+  await takeFirst(page);
+  // After that, the player taking a pair puts their active race into Decline.
   await page.locator('main [data-action="take"][data-index="0"]').click();
-  await expect(page.locator("dialog h2")).toHaveText("Mesa completa");
+  await expect(page.locator("dialog h2")).toHaveText(
+    "¿Qué raza entra en Declive?",
+  );
+  await expect(page.locator('dialog [data-action="take-decline"]')).toHaveCount(
+    2,
+  );
+  await page
+    .locator('[data-action="take-decline"][data-key="orcos:forestales"]')
+    .click();
+  await later(page);
+  await page.locator('main [data-action="take"][data-index="0"]').click();
   await page
     .locator(
-      '[data-action="retire-and-continue"][data-key="elfos-noche:acuartelados"]',
+      '[data-action="take-decline"][data-key="elfos-noche:acuartelados"]',
     )
     .click();
+  await later(page);
+  await expect(tabCount(page, "en-juego")).toHaveText("4/4");
+  await expect(tabCount(page, "mercado")).toHaveText("1/6");
+
+  // In play: active pairs, then those in Decline, in grey; "!" on
+  // the ones that still do something in Decline. No token totals.
+  await tab(page, "en-juego").click();
+  await expect(panel(page).locator(".play-head")).toHaveText([
+    "Activas 2",
+    "En Declive 2",
+  ]);
+  // Every row keeps its faction banner, active or in Decline.
+  await expect(panel(page).locator(".row-banner")).toHaveCount(4);
+  const declinedRows = panel(page).locator(".mesa-row.declined");
+  await expect(declinedRows).toHaveCount(2);
+  await expect(declinedRows.last()).toContainText("Elfos de la noche");
+  expect(
+    await declinedRows
+      .first()
+      .locator(".pair-thumbs img")
+      .first()
+      .evaluate((img) => getComputedStyle(img).filter),
+  ).toContain("grayscale");
+  await expect(declinedRows.locator(".decline-flag")).toHaveCount(1);
+  // Same height as the active rows: banner and "!" sit beside the name.
+  const heights = await panel(page)
+    .locator(".mesa-row")
+    .evaluateAll((rows) =>
+      rows.map((row) => Math.round(row.getBoundingClientRect().height)),
+    );
+  expect(heights, heights.join()).toEqual(heights.map(() => heights[0]));
+  await expect(
+    declinedRows.filter({ hasText: "Elfos" }).locator(".decline-flag"),
+  ).toHaveCount(1);
+  await expect(panel(page).locator(".token-chip")).toHaveCount(0);
+  await tab(page, "mercado").click();
+
+  // A full table also asks which race in Decline leaves the map.
+  await page.locator('main [data-action="take"][data-index="0"]').click();
+  await page
+    .locator('[data-action="take-decline"][data-key="enanos:montaraces"]')
+    .click();
+  await expect(page.locator("dialog h2")).toHaveText(
+    "¿Qué raza en Declive sale?",
+  );
+  await expect(page.locator('dialog [data-action="take-retire"]')).toHaveCount(
+    2,
+  );
+  await page
+    .locator('[data-action="take-retire"][data-key="elfos-noche:acuartelados"]')
+    .click();
+  await later(page);
   table = await stored(page);
-  expect(table.inPlay.map((pair) => pair.raceId)).toEqual([
-    "orcos",
-    "enanos",
-    "tauren",
-    "pandaren",
+  expect(table.inPlay.map((pair) => [pair.raceId, pair.declined])).toEqual([
+    ["orcos", true],
+    ["enanos", true],
+    ["tauren", false],
+    ["pandaren", false],
   ]);
 
-  // Consulting a pair in play, then retiring it from its dialog.
+  // Consulting a pair in Decline, then retiring it from its dialog.
   await tab(page, "en-juego").click();
   await page
     .locator(
@@ -119,6 +191,9 @@ test("market, pairs in play and components follow the table with undo and reload
     )
     .click();
   await expect(page.locator("dialog h2")).toHaveText("Orcos + Forestales");
+  await expect(page.locator("dialog .eyebrow")).toHaveText(
+    "EN JUEGO · EN DECLIVE",
+  );
   await expect(page.locator("dialog .token-chip")).toHaveCount(0);
   await expect(page.locator("dialog .pair-meta")).toContainText("Horda");
   await expect(page.locator("dialog .decline-none")).toHaveText(
@@ -129,6 +204,17 @@ test("market, pairs in play and components follow the table with undo and reload
     .getByRole("button", { name: "Retirar de la mesa" })
     .click();
   await expect(tabCount(page, "en-juego")).toHaveText("3/4");
+  // An active pair can go into Decline before its player takes a new one.
+  await page
+    .locator(
+      '[data-action="pair"][data-from="play"][data-key="tauren:herreros"]',
+    )
+    .click();
+  await page
+    .locator("dialog")
+    .getByRole("button", { name: "Entrar en Declive", exact: true })
+    .click();
+  await expect(panel(page).locator(".mesa-row.declined")).toHaveCount(2);
 
   // Refilling the market: art and name only; what already came out goes last,
   // folded, since a retired race can come back from the bottom of the pile.
@@ -176,6 +262,8 @@ test("market, pairs in play and components follow the table with undo and reload
   // Everything survives a reload.
   await page.reload();
   await expect(tabCount(page, "en-juego")).toHaveText("3/4");
+  await tab(page, "en-juego").click();
+  await expect(panel(page).locator(".mesa-row.declined")).toHaveCount(2);
   await tab(page, "componentes").click();
   await expect(panel(page)).toContainText("Portal Oscuro");
   expect(await noHorizontalScroll(page)).toBeTruthy();
@@ -205,4 +293,52 @@ test("unreadable saved tables are reported and left untouched until a change", a
       localStorage.getItem("smallwow.consultations.v1"),
     ),
   ).toBe("old history stays");
+});
+
+test("a shared link opens the table it carries, asking before replacing one", async ({
+  page,
+  context,
+}, info) => {
+  const link =
+    "/?v=2&p=2&m=orcos.forestales*_*_*_*_*_&a=enanos.montaraces&d=tauren.herreros&c=portal-oscuro&x=";
+  // Empty table here: the shared one opens directly, and the address is cleaned.
+  await page.goto(link);
+  await expect(page.locator("#toast")).toContainText("Mesa compartida abierta");
+  await expect(page).toHaveURL(/\/#mesa$/);
+  await expect(tabCount(page, "mercado")).toHaveText("1/6");
+  await expect(tabCount(page, "en-juego")).toHaveText("2/4");
+  await expect(tabCount(page, "componentes")).toHaveText("1");
+  await tab(page, "en-juego").click();
+  await expect(panel(page).locator(".mesa-row.declined")).toContainText(
+    "Tauren",
+  );
+
+  // With a table already here, it asks first; keeping it changes nothing.
+  await page.goto(link.replace("orcos.forestales", "gnomos.navegantes"));
+  await expect(page.locator("dialog h2")).toHaveText(
+    "Abrir la mesa compartida",
+  );
+  await page.getByRole("button", { name: "Mantener la mía" }).click();
+  expect((await stored(page)).market[0].raceId).toBe("orcos");
+  await page.goto(link.replace("orcos.forestales", "gnomos.navegantes"));
+  await page.getByRole("button", { name: "Abrir la mesa compartida" }).click();
+  expect((await stored(page)).market[0].raceId).toBe("gnomos");
+
+  // A broken link is reported and leaves the table alone.
+  await page.goto("/?v=2&p=2&m=nada");
+  await expect(page.locator("#toast")).toContainText("no es válido");
+  expect((await stored(page)).market[0].raceId).toBe("gnomos");
+
+  // The share button copies a link that rebuilds this table (desktop: clipboard).
+  if (info.project.name !== "desktop") return;
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.locator('[data-action="share"]').click();
+  await expect(page.locator("#toast")).toContainText("Enlace copiado");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^http:\/\/127\.0\.0\.1:5173\/\?v=2&.*#mesa$/);
+  const before = await stored(page);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(copied);
+  await expect(page.locator("#toast")).toContainText("Mesa compartida abierta");
+  expect(await stored(page)).toEqual(before);
 });

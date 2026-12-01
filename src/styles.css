@@ -1323,30 +1323,6 @@ input:focus {
   border: 1px dashed #4a574f;
   border-radius: 10px;
 }
-.faction-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0 6px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.faction-head img {
-  width: 14px;
-  height: 18px;
-  border-radius: 2px;
-}
-.faction-head.faction-alianza {
-  color: #9dbdf0;
-}
-.faction-head.faction-horda {
-  color: #eb9a8a;
-}
-.faction-head.faction-neutral {
-  color: #c3cbbf;
-}
 .mesa-empty {
   color: var(--muted);
   font-size: 15px;
@@ -1703,4 +1679,90 @@ input:focus {
 }
 .picker-seen .pick-tile {
   opacity: 0.75;
+}
+
+/* ---- Decline in play, sharing, refill prompt. ---- */
+/* Pairs in Decline: below the active ones and in grey. */
+.play-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 8px;
+  color: #e5dfc8;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.play-head.decline-head {
+  margin-top: 22px;
+  color: var(--muted);
+}
+.mesa-row.declined .pair-thumbs img {
+  filter: grayscale(1) brightness(0.75);
+}
+.mesa-row.declined .pair-names strong,
+.mesa-row.declined .pair-names > span {
+  color: #8f9a94;
+}
+.row-banner {
+  width: 12px;
+  height: 16px;
+  margin-left: 8px;
+  vertical-align: -2px;
+  border-radius: 2px;
+  object-fit: cover;
+  filter: grayscale(0.4);
+}
+/* Name, banner and "!" on one line: the row is as tall as an active one. */
+.play-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.play-name > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.play-name > img,
+.play-name > .decline-flag {
+  flex-shrink: 0;
+}
+@media (max-width: 420px) {
+  .mesa-row.declined .pair-thumbs {
+    display: none;
+  }
+}
+/* Still does something in Decline. */
+.decline-flag {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: 1px;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #24342b;
+  font-weight: 800;
+  font-size: 12px;
+}
+.mesa-tools {
+  display: flex;
+  gap: 8px;
+}
+.selector-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.selector-title .text-button {
+  flex-shrink: 0;
+}
+#share-link {
+  margin-top: 12px;
+  font-size: 14px;
 }

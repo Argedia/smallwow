@@ -233,7 +233,7 @@ const SELECTOR_GROUPS = {
 function openSelector(config) {
   selector = config;
   openDialog(
-    `<h2>${config.title}</h2>
+    `<div class="selector-title"><h2>${config.title}</h2>${config.skip ? '<button class="text-button small" data-action="close">Más tarde</button>' : ""}</div>
     <div class="selector-search">
       <label class="visually-hidden" for="selector-query">Buscar por nombre</label>
       <input id="selector-query" type="search" enterkeyhint="search" placeholder="${config.placeholder}" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -327,17 +327,21 @@ function showDetail(id) {
   );
 }
 
-/** Fill an empty market row: race first, then power. Pieces on the table are hidden. */
-function pickForMarket(index) {
+/**
+ * Fill an empty market row: race first, then power. Pieces on the table are
+ * hidden. `refill`: right after a pair went into play, with "Más tarde".
+ */
+function pickForMarket(index, refill = false) {
   const common = {
     eyebrow: mesaViews.pairEyebrow("market", index),
     exclude: Table.usedIds(table),
     seen: new Set(table.seen),
+    skip: refill,
   };
   openSelector({
     ...common,
     kinds: ["race"],
-    title: "Elegir raza",
+    title: refill ? "Reponer el mercado" : "Elegir raza",
     placeholder: "Orcos, Enanos…",
     onSelect: (raceId) => {
       pushDialog(); // "Volver" returns to the races
@@ -357,20 +361,94 @@ function pickForMarket(index) {
     },
   });
 }
-/** Take a market row; on a full table, first ask which pair leaves. */
-function takeRow(index, retireKey) {
-  if (!retireKey && Table.isFull(table)) {
-    openDialog(mesaViews.retireChoice(table), "detail-drawer", "MESA");
-    pending = { index }; // after openDialog: its close handler clears pending
+/**
+ * Take a market row. Before it goes into play, ask what the rules need: which
+ * active race goes into Decline (after the first round) and, on a full table,
+ * which race in Decline leaves. Then offer to refill the market.
+ */
+function takeRow(step) {
+  const needs = Table.takeNeeds(table);
+  const chosen = table.market[step.index];
+  if (needs.decline && !step.declineKey) {
+    openDialog(mesaViews.declineChoice(table, chosen), "detail-drawer", "MESA");
+    pending = step; // after openDialog: its close handler clears pending
     return;
   }
-  commit(
-    Table.take(table, index, retireKey),
-    retireKey
-      ? "Pareja en juego; la otra sale de la mesa"
-      : "Pareja elegida: ya está en juego",
+  if (needs.retire && !step.retireKey) {
+    openDialog(mesaViews.retireChoice(table), "detail-drawer", "MESA");
+    pending = step;
+    return;
+  }
+  const next = Table.take(table, step.index, step);
+  pending = null;
+  closeDialog();
+  commit(next, "Pareja elegida: ya está en juego");
+  const empty = table.market.indexOf(null);
+  if (empty >= 0) pickForMarket(empty, true);
+}
+
+// A shared link carries a whole table; opening it replaces this one.
+let sharedTable = null;
+function tableIsEmpty(value) {
+  return (
+    !value.market.some(Boolean) &&
+    !value.inPlay.length &&
+    !value.components.length
   );
-  // The emptied bottom row stays as "+ Nueva pareja", to refill whenever suits.
+}
+function openShared() {
+  const params = new URLSearchParams(location.search);
+  if (!params.has("v")) return;
+  let shared = null;
+  try {
+    shared = Table.decodeShare(location.search, entities);
+  } catch {
+    notify("El enlace compartido no es válido.");
+  }
+  // Clean the address: reloading must not ask again.
+  window.history.replaceState(null, "", `${location.pathname}#mesa`);
+  if (!shared) return;
+  section = "mesa";
+  if (tableIsEmpty(table)) {
+    commit(shared, "Mesa compartida abierta");
+    return;
+  }
+  sharedTable = shared;
+  const pairs = shared.inPlay.length;
+  openDialog(
+    `<h2>Abrir la mesa compartida</h2>
+    <p class="muted">${shared.players ? `${shared.players} jugadores · ` : ""}${shared.market.filter(Boolean).length} parejas en el mercado · ${pairs} en juego · ${shared.components.length} artefactos y lugares.</p>
+    <p>Reemplaza la mesa de este dispositivo. Podrás deshacerlo.</p>
+    <div class="dialog-actions"><button class="button primary" data-action="load-shared">Abrir la mesa compartida</button><button class="text-button" data-action="close">Mantener la mía</button></div>`,
+    "detail-drawer",
+    "MESA COMPARTIDA",
+  );
+}
+
+async function shareTable() {
+  const url = `${location.origin}${location.pathname}?${Table.encodeShare(table)}#mesa`;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try {
+      await navigator.share({ title: "Mesa · Small World of Warcraft", url });
+    } catch {
+      // Cancelled by the player.
+    }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    notify("Enlace copiado: muestra la mesa tal como está ahora.");
+  } catch {
+    openDialog(
+      `<h2>Compartir la mesa</h2>
+      <p class="muted">Copia este enlace. Muestra la mesa tal como está ahora; no se actualiza sola.</p>
+      <label class="visually-hidden" for="share-link">Enlace</label>
+      <input id="share-link" readonly value="${esc(url)}">`,
+      "detail-drawer",
+      "MESA",
+    );
+    modal.querySelector("#share-link").select();
+  }
 }
 
 // Each UI action has one handler; consultation and storage stay separate.
@@ -420,12 +498,25 @@ const actions = {
       openDialog(
         mesaViews.pairDetail(pair, from, index),
         "detail-drawer",
-        mesaViews.pairEyebrow(from, index),
+        mesaViews.pairEyebrow(from, index, pair),
       );
   },
-  take: (element) => {
+  take: (element) => takeRow({ index: Number(element.dataset.index) }),
+  "take-decline": (element) =>
+    pending && takeRow({ ...pending, declineKey: element.dataset.key }),
+  "take-retire": (element) =>
+    pending && takeRow({ ...pending, retireKey: element.dataset.key }),
+  decline: (element) => {
     closeDialog();
-    takeRow(Number(element.dataset.index));
+    commit(Table.decline(table, element.dataset.key), "Pareja en Declive");
+  },
+  share: shareTable,
+  "load-shared": () => {
+    if (!sharedTable) return;
+    const shared = sharedTable;
+    sharedTable = null;
+    closeDialog();
+    commit(shared, "Mesa compartida abierta");
   },
   unmarket: (element) => {
     closeDialog();
@@ -437,11 +528,6 @@ const actions = {
   retire: (element) => {
     closeDialog();
     commit(Table.retire(table, element.dataset.key), "Pareja retirada");
-  },
-  "retire-and-continue": (element) => {
-    const action = pending;
-    closeDialog();
-    if (action) takeRow(action.index, element.dataset.key);
   },
   conceal: (element) =>
     commit(Table.conceal(table, element.dataset.id), "Quitado de la mesa"),
@@ -602,3 +688,4 @@ modal.addEventListener("close", () => {
   modal.replaceChildren(); // no hidden copies of buttons left behind
 });
 render();
+openShared();

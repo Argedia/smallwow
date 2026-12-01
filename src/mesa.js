@@ -1,6 +1,12 @@
 // Views for the "Mesa" screen: market, pairs in play, artifacts and places in
 // play. Rows are compact; tapping one opens the full consultation.
-import { PLAYERS, capacity, pairKey } from "./table.js";
+import {
+  PLAYERS,
+  capacity,
+  pairKey,
+  activePairs,
+  declinedPairs,
+} from "./table.js";
 
 const FACTIONS = [
   { name: "Alianza", banner: "assets/icons/alianza.webp" },
@@ -59,29 +65,45 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
         .join("")}</ol>`;
   }
 
+  // Two parts: active pairs, then pairs in Decline (in grey). Every row has
+  // its faction banner next to the name, since a race keeps its faction in
+  // Decline; a "!" marks pairs that still do something in Decline.
+  const hasDeclineEffect = (pair) =>
+    Boolean(byId(pair.raceId).decline || byId(pair.powerId).decline);
+  const factionBanner = (pair) => {
+    const faction = FACTIONS.find(
+      (item) => item.name === byId(pair.raceId).faction,
+    );
+    return faction?.banner
+      ? `<img class="row-banner" src="${faction.banner}" alt="" title="${faction.name}" width="12" height="16">`
+      : "";
+  };
+  const playRow = (pair) => {
+    const race = byId(pair.raceId),
+      power = byId(pair.powerId);
+    const effect = pair.declined && hasDeclineEffect(pair);
+    const label = [
+      `Consultar ${esc(race.name)} + ${esc(power.name)}`,
+      race.faction && race.faction !== "Neutral" ? esc(race.faction) : "",
+      pair.declined ? "en Declive" : "",
+      effect ? "con efecto en Declive" : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+    return `<li class="mesa-row${pair.declined ? " declined" : ""}">
+      <button class="pair-row" data-action="pair" data-from="play" data-key="${pairKey(pair)}" aria-label="${label}">${thumbs(pair)}<span class="pair-names"><strong class="play-name"><span>${esc(race.name)}</span>${factionBanner(pair)}${effect ? '<span class="decline-flag" title="Tiene efecto en Declive">!</span>' : ""}</strong><span>+ ${esc(power.name)}</span></span></button>
+      ${pair.declined ? `<button class="row-action" data-action="retire" data-key="${pairKey(pair)}">Retirar</button>` : ""}
+    </li>`;
+  };
+
   function inPlay(table) {
-    const groups = FACTIONS.map((faction) => ({
-      ...faction,
-      pairs: table.inPlay.filter(
-        (pair) => byId(pair.raceId).faction === faction.name,
-      ),
-    })).filter((group) => group.pairs.length);
-    return `${groups
-      .map(
-        (
-          group,
-        ) => `<h3 class="faction-head faction-${group.name.toLowerCase()}">${group.banner ? `<img src="${group.banner}" alt="" width="14" height="18">` : ""}${group.name}</h3>
-        <ul class="mesa-list">${group.pairs
-          .map(
-            (pair) => `<li class="mesa-row">
-          <button class="pair-row" data-action="pair" data-from="play" data-key="${pairKey(pair)}" aria-label="Consultar ${esc(byId(pair.raceId).name)} + ${esc(byId(pair.powerId).name)}">${thumbs(pair)}${names(pair)}</button>
-          <button class="row-action" data-action="retire" data-key="${pairKey(pair)}">Retirar</button>
-        </li>`,
-          )
-          .join("")}</ul>`,
-      )
-      .join("")}
-      ${table.inPlay.length ? "" : '<p class="mesa-empty">Las parejas elegidas en el mercado aparecerán aquí, agrupadas por facción.</p>'}`;
+    const section = (title, pairs, extra = "") =>
+      pairs.length
+        ? `<h3 class="play-head${extra}">${title} <span class="tab-count">${pairs.length}</span></h3><ul class="mesa-list">${pairs.map(playRow).join("")}</ul>`
+        : "";
+    return `${section("Activas", activePairs(table))}
+      ${section("En Declive", declinedPairs(table), " decline-head")}
+      ${table.inPlay.length ? "" : '<p class="mesa-empty">Las parejas elegidas en el mercado aparecerán aquí.</p>'}`;
   }
 
   function components(table) {
@@ -122,7 +144,10 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
         <div class="aid-main">${setup(null)}</div>`;
     return `<div class="page-heading mesa-heading">
         <div><span class="eyebrow">PARTIDA · ${table.players} JUGADORES</span><h1>Mesa</h1></div>
+        <div class="mesa-tools">
+        <button class="icon-button settings" data-action="share" aria-label="Compartir la mesa" title="Compartir la mesa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
         <button class="icon-button settings" data-action="setup" aria-label="Ajustes de la partida: jugadores y vaciar la mesa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+        </div>
       </div>
       <div class="aid-main mesa">
         <div class="board-tabs mesa-tabs" role="group" aria-label="Partes de la mesa">${MESA_TABS.map(
@@ -158,9 +183,12 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
       where === "market"
         ? `<button class="button primary" data-action="take" data-index="${index}">Marcar como elegida</button>
            <button class="text-button" data-action="unmarket" data-index="${index}">Quitar del mercado</button>`
-        : where === "play"
-          ? `<button class="text-button" data-action="retire" data-key="${pairKey(pair)}">Retirar de la mesa</button>`
-          : "";
+        : where === "play" && !pair.declined
+          ? `<button class="button" data-action="decline" data-key="${pairKey(pair)}">Entrar en Declive</button>
+             <button class="text-button" data-action="retire" data-key="${pairKey(pair)}">Retirar de la mesa</button>`
+          : where === "play"
+            ? `<button class="text-button" data-action="retire" data-key="${pairKey(pair)}">Retirar de la mesa</button>`
+            : "";
     return `
       <h2>${esc(race.name)} + ${esc(power.name)}</h2>
       <p class="pair-meta">${tokens}${views.meta(race, { tokens: false })}</p>
@@ -169,19 +197,30 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
       ${actions ? `<div class="dialog-actions">${actions}</div>` : ""}`;
   }
 
-  const pairEyebrow = (where, index) =>
-    where === "market" ? `MERCADO · ${cost(index).toUpperCase()}` : "EN JUEGO";
+  const pairEyebrow = (where, index, pair) =>
+    where === "market"
+      ? `MERCADO · ${cost(index).toUpperCase()}`
+      : pair?.declined
+        ? "EN JUEGO · EN DECLIVE"
+        : "EN JUEGO";
 
-  // Which pair leaves when the table is full.
+  // Questions before a market pair goes into play.
+  const choiceList = (pairs, action) =>
+    `<ul class="mesa-list">${pairs
+      .map(
+        (pair) =>
+          `<li class="mesa-row"><button class="pair-row" data-action="${action}" data-key="${pairKey(pair)}">${thumbs(pair)}${names(pair)}</button></li>`,
+      )
+      .join("")}</ul>`;
+  function declineChoice(table, chosen) {
+    return `<h2>¿Qué raza entra en Declive?</h2>
+      <p class="muted">Quien elige ${esc(byId(chosen.raceId).name)} + ${esc(byId(chosen.powerId).name)} pone su raza activa en Declive.</p>
+      ${choiceList(activePairs(table), "take-decline")}`;
+  }
   function retireChoice(table) {
-    return `<h2>Mesa completa</h2>
-      <p class="muted">Hay ${capacity(table)} parejas en juego. ¿Cuál sale de la mesa?</p>
-      <ul class="mesa-list">${table.inPlay
-        .map(
-          (pair) =>
-            `<li class="mesa-row"><button class="pair-row" data-action="retire-and-continue" data-key="${pairKey(pair)}">${thumbs(pair)}${names(pair)}</button></li>`,
-        )
-        .join("")}</ul>`;
+    return `<h2>¿Qué raza en Declive sale?</h2>
+      <p class="muted">La mesa está completa (${capacity(table)} parejas): la raza que ese jugador tenía en Declive deja el mapa.</p>
+      ${choiceList(declinedPairs(table), "take-retire")}`;
   }
 
   return {
@@ -190,6 +229,7 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
     setup,
     pairDetail,
     pairEyebrow,
+    declineChoice,
     retireChoice,
   };
 }
