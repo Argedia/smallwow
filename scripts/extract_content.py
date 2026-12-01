@@ -29,14 +29,15 @@ helper_art = {
     'pescadores': 405, 'pantanos': 419, 'forestales': 418, 'maestros-bestias': 402,
 }
 
-# id, Spanish name, English alias, token value, faction, artwork xref,
+# id, Spanish name, English alias, token value, faction, round race token xref
+# (rules PDF, matched by position next to each race's text and checked visually),
 # PDF page, exact text blocks, short answer, explicit Decline exception.
 races = [
- ('draenei','Draenei','Draenei',7,'Alianza',6190,6,[2],'Conserva la primera baja de cada turno enemigo para redistribuirla.',''),
- ('gnomos','Gnomos','Gnomes',5,'Alianza',6186,6,[5,37],'Un asalto aéreo por turno a cualquier región, con dado de Refuerzos.',''),
+ ('draenei','Draenei','Draenei',7,'Alianza',6194,6,[2],'Conserva la primera baja de cada turno enemigo para redistribuirla.',''),
+ ('gnomos','Gnomos','Gnomes',5,'Alianza',6232,6,[5,37],'Un asalto aéreo por turno a cualquier región, con dado de Refuerzos.',''),
  ('enanos','Enanos','Dwarves',5,'Alianza',6178,6,[8],'Conquista Montañas con 2 fichas menos; mínimo 1.',''),
- ('elfos-sangre','Elfos de sangre','Blood Elves',5,'Horda',6194,6,[11],'+1 moneda por cada Región Mágica al final del turno.',''),
- ('etereos','Etéreos','Ethereals',5,'Neutral',6232,6,[30],'Roba un Artefacto adyacente o conquista un Lugar adyacente con 2 fichas menos.',''),
+ ('elfos-sangre','Elfos de sangre','Blood Elves',5,'Horda',6186,6,[11],'+1 moneda por cada Región Mágica al final del turno.',''),
+ ('etereos','Etéreos','Ethereals',5,'Neutral',6190,6,[30],'Roba un Artefacto adyacente o conquista un Lugar adyacente con 2 fichas menos.',''),
  ('goblins','Goblins','Goblins',6,'Horda',6198,6,[33],'Coloca Bombas en regiones adyacentes ocupadas por Razas Activas enemigas.','Al entrar en Declive, revela las Bombas colocadas el turno anterior y aplica su efecto. No coloca nuevas Bombas.'),
  ('humanos','Humanos','Humans',5,'Alianza',6203,6,[36],'Coloca 2 Objetivos militares que recompensan las conquistas de razas ajenas a la Horda.',''),
  ('elfos-noche','Elfos de la noche','Night Elves',4,'Alianza',6220,6,[48],'Bosques: conquista con 1 ficha menos y coloca un Muro de fuegos fatuos.','Los Muros de fuegos fatuos ya colocados dan +1 defensa. Se retiran si su región se conquista o queda vacía.'),
@@ -88,14 +89,26 @@ items = [
 
 entities = []
 asset_manifest = []
+def image(art_doc, art_xref):
+    """Embedded image with its soft mask applied, so transparency is preserved."""
+    pix = fitz.Pixmap(art_doc,art_xref)
+    image_info = next((x for p in art_doc for x in p.get_images() if x[0]==art_xref),None)
+    if image_info and image_info[1]: pix = fitz.Pixmap(pix,fitz.Pixmap(art_doc,image_info[1]))
+    return pix
+def save_icon(art_doc, art_xref, folder, name, source, page, size):
+    """Small UI icon: downscaled to fit `size` px (2x of its largest display size)."""
+    pic = image(art_doc, art_xref).pil_image()
+    pic.thumbnail((size, size))
+    (ROOT/'assets'/folder).mkdir(exist_ok=True)
+    pic.save(ROOT/'assets'/folder/f'{name}.webp', quality=90)
+    asset_manifest.append(dict(file=f'{folder}/{name}.webp',source=source,pdfPage=page,xref=art_xref))
+    return f'assets/{folder}/{name}.webp'
 def add(id,name,alias,kind,value,faction,xref,page,indices,summary,decline=''):
     if id in helper_art:
         art_doc, art_xref, art_source, art_page = helper, helper_art[id], 'sb_helper_es.pdf', 2
     else:
         art_doc, art_xref, art_source, art_page = doc, xref, 'sb_rules_es.pdf', page
-    pix = fitz.Pixmap(art_doc,art_xref)
-    image_info = next((x for p in art_doc for x in p.get_images() if x[0]==art_xref),None)
-    if image_info and image_info[1]: pix = fitz.Pixmap(pix,fitz.Pixmap(art_doc,image_info[1]))
+    pix = image(art_doc,art_xref)
     folder={'race':'races','power':'powers','artifact':'artifacts','place':'places'}[kind]
     target=ROOT/'assets'/folder
     target.mkdir(exist_ok=True)
@@ -112,14 +125,123 @@ for id,n,a,v,f,x,p,b,s,d in races: add(id,n,a,'race',v,f,x,p,b,s,d)
 for id,n,a,v,x,b,s,d in powers: add(id,n,a,'power',v,'',x,7,b,s,d)
 for id,n,a,k,x,b,s in items: add(id,n,a,k,None,'',x,8,[b],s,'Puede ganar las 2 monedas por mayoría de regiones adyacentes, también en Declive.' if id=='pozo-eternidad' else '')
 
-(ROOT/'src/data/entities.json').write_text(json.dumps(entities,ensure_ascii=False,indent=2),encoding='utf-8')
+# --- Player aid, page 1 (sb_helper_es.pdf): turn summary, artifacts, places, terrain.
+aid_blocks = helper[0].get_text('blocks')
+def aid(*indices):
+    text = ' '.join(aid_blocks[i][4] for i in indices)
+    text = text.replace('\x07', '').replace('\xa0', ' ')
+    return re.sub(r'\s+', ' ', re.sub(r'[◆●]', ' ', text)).strip()
+def after_label(text):
+    """Drop a leading 'Label:' (the label is stored separately)."""
+    return re.sub(r'^[^:]{1,40}:\s*', '', text).strip()
+
+# Artifact and place cards use the aid's shorter wording; the full rule stays in `text`.
+aid_titles = {
+    'agonia-escarcha': 'Agonía de Escarcha', 'cenizas-alar': "Cenizas de Al'ar",
+    'corazon-azeroth': 'Corazón de Azeroth', 'egida-aggramar': 'Égida de Aggramar',
+    'martillo-maldito': 'Martillo Maldito', 'angel-resurreccion': 'Ángel de la Resurrección',
+    'campo-batalla': 'Campo de batalla', 'capilla-luz': 'Capilla de la Esperanza de la Luz',
+    'karazhan': 'Karazhan', 'portal-oscuro': 'Portal Oscuro',
+    'pozo-eternidad': 'Pozo de la Eternidad', 'roca-encuentro': 'Roca de encuentro',
+}
+cards = aid(*range(42, 52))
+starts = sorted((cards.index(title), id, title) for id, title in aid_titles.items())
+for n, (start, id, title) in enumerate(starts):
+    end = starts[n + 1][0] if n + 1 < len(starts) else len(cards)
+    next(e for e in entities if e['id'] == id)['aid'] = cards[start + len(title):end].strip()
+
+conquest_final, minimum = aid(11).split('1 ficha como mínimo:')
+# Each point: short answer written for the table (`summary`), the aid's original
+# wording (`text`, shown in its detail) and the rulebook topic it expands on (`rule`).
+def point(id, summary, text, rule, label=None):
+    return dict(id=id, **({'label': label} if label else {}), summary=summary, text=text, rule=rule)
+turn = dict(
+    source='sb_helper_es.pdf', pdfPage=1,
+    intro=point('partida',
+        'Empieza quien jugó a un videojuego más recientemente; se sigue en el sentido del reloj. '
+        'Al llegar el marcador a la última casilla de turnos, gana quien tenga más monedas (empate: más fichas de Raza).',
+        aid(0).split('I. EL PRIMER TURNO')[0].strip(), 'fin', 'Partida'),
+    first=dict(title='El primer turno', steps=[
+        dict(title='Elige una combinación', page='4', rule='elegir', points=[
+            point('pagar', 'Paga 1 moneda por cada combinación por encima de la elegida.', aid(1, 2), 'coste-mercado'),
+            point('recoger', 'Llévate la combinación y las monedas que tenga encima.', aid(3, 4), 'coste-mercado'),
+            point('fichas', 'Recibes tantas fichas como Raza + Poder.', aid(5, 6), 'elegir'),
+        ]),
+        dict(title='Conquista Regiones', page='5', rule='conquista', points=[
+            point('primera-conquista', 'Entra por una Región de entrada (ancla) de cualquier isla, salvo que tu raza o poder diga otra cosa.',
+                  after_label(aid(8)), 'primera-conquista', 'Primera conquista'),
+            point('siguientes', 'Adyacente a tus regiones o una entrada. Coste: 2 fichas + 1 por cada ficha o defensa en la región; +1 si es una entrada no adyacente.',
+                  after_label(aid(9, 10)), 'siguientes', 'Siguientes conquistas'),
+            point('perdidas', 'El defensor pierde 1 ficha y recupera las demás al final de tu turno.',
+                  after_label(aid(9, 10)), 'perdidas', 'Defensor'),
+            point('final', 'Elige la región y, si hace falta, tira el dado de Refuerzos: cada punto vale 1 ficha.',
+                  after_label(conquest_final), 'final', 'Conquista final'),
+            point('minimo', 'Siempre usas al menos 1 ficha, aunque te descuenten fichas.',
+                  minimum.strip(), 'conquista', '1 ficha como mínimo'),
+            point('redistribucion', 'Reparte tus fichas dejando al menos 1 por región. Los rivales recolocan las que tengan en mano.',
+                  after_label(aid(12)), 'redistribucion', 'Redistribución de Tropas'),
+        ]),
+        dict(title='Gana Monedas de Victoria', page='7', rule='puntuacion', lead='Al final del turno', points=[
+            point('regiones', '+1 por cada región ocupada, Activa o en Declive.', aid(14, 15), 'puntuacion'),
+            point('bonos', 'Suma lo que den tu raza (normalmente solo la Activa), poder, artefactos y lugares.', aid(16, 17), 'puntuacion'),
+            point('faccion', '+1 por cada raza de la Facción contraria que hayas derrotado este turno.', aid(18, 19), 'faccion'),
+            point('secreto', 'Tus monedas son secretas.', aid(20), 'puntuacion'),
+        ]),
+    ]),
+    next=dict(title='Siguientes turnos', lead='Elige una opción', options=[
+        dict(title='Expandir tus dominios', page='8', rule='preparar', points=[
+            point('preparar', 'Deja 1 ficha por región y recoge el resto. Puedes abandonar regiones, pero dejan de puntuar.',
+                  after_label(aid(22)), 'preparar', 'Preparar Tropas'),
+            point('conquistar', 'Conquista como en el primer turno.', after_label(aid(23)), 'siguientes', 'Conquista'),
+        ]),
+        dict(title='Entrar en Declive', page='8', rule='declive', points=[
+            point('girar', 'Gira el marcador de Raza y descarta el Poder, salvo que funcione en Declive.', aid(25), 'declive'),
+            point('fichas-declive', 'Deja 1 ficha girada por región y descarta las demás.', aid(26), 'declive'),
+            point('anterior', 'Si ya tenías una raza en Declive, retírala; su marcador va al fondo de la pila.', aid(27), 'declive'),
+            point('siguiente', 'En tu siguiente turno eliges combinación como en el primero.', aid(28), 'elegir'),
+        ]),
+    ], outro=point('puntuar', 'Hagas lo que hagas, al final del turno ganas monedas.', aid(29), 'puntuacion')),
+)
+# Terrain tiles and map symbols. `match` is a regular expression run against the
+# accent-free, lower-case name, summary and aid text of each entity to list what uses it.
+terrains = [
+    ('labranza', 'Tierras de labranza', 1164, r'labranza'),
+    ('bosques', 'Bosques', 1170, r'bosque'),
+    ('colinas', 'Colinas', 1172, r'colina'),
+    ('pantanos', 'Pantanos', 1174, r'pantano'),
+    ('montanas', 'Montañas', 1195, r'montana'),
+    ('mares', 'Mares y Lagos', 1176, r'\b(mar|mares|lagos?)\b'),
+]
+# Map symbols also carry a short explanation written for the table.
+symbols = [
+    ('cavernas', 'Cavernas', 1193, r'caverna', 'Región con Caverna.'),
+    ('magia', 'Magia', 1189, r'magic', 'Región Mágica.'),
+    ('entrada', 'Región de entrada', 1185, r'entrada', 'El ancla marca por dónde se entra a cada isla. Conquistar una entrada no adyacente cuesta +1 ficha.'),
+]
+board = dict(
+    terrains=[dict(id=id, name=name, image=save_icon(helper, xref, 'terrain', id, 'sb_helper_es.pdf', 1, 240), match=match)
+              for id, name, xref, match in terrains],
+    symbols=[dict(id=id, name=name, summary=summary, image=save_icon(helper, xref, 'icons', id, 'sb_helper_es.pdf', 1, 64), match=match)
+             for id, name, xref, match, summary in symbols],
+    artifactIcon=save_icon(helper, 1177, 'icons', 'artefacto', 'sb_helper_es.pdf', 1, 64),
+    placeIcon=save_icon(helper, 1212, 'icons', 'lugar', 'sb_helper_es.pdf', 1, 64),
+    # Reinforcement die (rules p. 2), shown inline next to "dado de Refuerzos".
+    dieIcon=save_icon(doc, 1821, 'icons', 'dado', 'sb_rules_es.pdf', 2, 64),
+)
+(ROOT/'src/data/aid.json').write_text(json.dumps(dict(turn=turn, board=board),ensure_ascii=False,indent=2),encoding='utf-8',newline='\n')
+
+(ROOT/'src/data/entities.json').write_text(json.dumps(entities,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n')
 # Cover illustration and logo are crops of the supplied cover, without generated imagery.
 cover=doc[0]
 (ROOT/'assets/branding').mkdir(exist_ok=True)
 cover.get_pixmap(matrix=fitz.Matrix(1.6,1.6),clip=fitz.Rect(0,420,595,735)).pil_save(ROOT/'assets/branding/hero.webp')
 cover.get_pixmap(matrix=fitz.Matrix(1,1),clip=fitz.Rect(25,38,557,252)).pil_save(ROOT/'assets/branding/logo.webp')
 asset_manifest.extend([dict(file='branding/hero.webp',source='sb_rules_es.pdf',pdfPage=1,crop=[0,420,595,735]),dict(file='branding/logo.webp',source='sb_rules_es.pdf',pdfPage=1,crop=[25,38,557,252])])
-(ROOT/'assets/manifest.json').write_text(json.dumps(asset_manifest,ensure_ascii=False,indent=2),encoding='utf-8')
+# Faction banners (rules p. 4) and a blank token disc (helper p. 1) for the UI chips.
+save_icon(doc,2460,'icons','alianza','sb_rules_es.pdf',4,64)
+save_icon(doc,2466,'icons','horda','sb_rules_es.pdf',4,64)
+save_icon(helper,1158,'icons','ficha','sb_helper_es.pdf',1,64)
+(ROOT/'assets/manifest.json').write_text(json.dumps(asset_manifest,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n')
 print(f'Extracted {len(entities)} canonical entities and original images.')
 
 topics = [
@@ -145,4 +267,4 @@ topics = [
 rules=[]
 for id,n,a,p,printed,b,s,related in topics:
     rules.append(dict(id=id,name=n,alias=a,kind='rule',sourcePage=p,printedPage=printed,text=blocks(p,b),summary=s,related=related))
-(ROOT/'src/data/rules.json').write_text(json.dumps(rules,ensure_ascii=False,indent=2),encoding='utf-8')
+(ROOT/'src/data/rules.json').write_text(json.dumps(rules,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n')

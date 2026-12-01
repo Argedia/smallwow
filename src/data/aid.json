@@ -1,0 +1,254 @@
+{
+  "turn": {
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "intro": {
+      "id": "partida",
+      "label": "Partida",
+      "summary": "Empieza quien jugó a un videojuego más recientemente; se sigue en el sentido del reloj. Al llegar el marcador a la última casilla de turnos, gana quien tenga más monedas (empate: más fichas de Raza).",
+      "text": "El jugador que haya terminado más recientemente un videojuego será el Jugador Inicial. La partida continuará en el sentido de las agujas del reloj. Cuando el marcador de turno alcanza la última casilla de la pista de turnos de juego, la partida termina. El jugador que haya acumulado más Monedas de Victoria (o más fichas de Raza, en caso de empate) será declarado ganador de la partida.",
+      "rule": "fin"
+    },
+    "first": {
+      "title": "El primer turno",
+      "steps": [
+        {
+          "title": "Elige una combinación",
+          "page": "4",
+          "rule": "elegir",
+          "points": [
+            {
+              "id": "pagar",
+              "summary": "Paga 1 moneda por cada combinación por encima de la elegida.",
+              "text": "Elige una combinación y paga 1 Moneda de Victoria por cada combinación que se encuentre por encima de la tuya.",
+              "rule": "coste-mercado"
+            },
+            {
+              "id": "recoger",
+              "summary": "Llévate la combinación y las monedas que tenga encima.",
+              "text": "Toma tu combinación y las Monedas de Victoria que dejaron sobre ella los jugadores anteriores.",
+              "rule": "coste-mercado"
+            },
+            {
+              "id": "fichas",
+              "summary": "Recibes tantas fichas como Raza + Poder.",
+              "text": "Toma un número de fichas de Raza igual a la suma de los números indicados por la Raza y el Poder especial elegidos.",
+              "rule": "elegir"
+            }
+          ]
+        },
+        {
+          "title": "Conquista Regiones",
+          "page": "5",
+          "rule": "conquista",
+          "points": [
+            {
+              "id": "primera-conquista",
+              "label": "Primera conquista",
+              "summary": "Entra por una Región de entrada (ancla) de cualquier isla, salvo que tu raza o poder diga otra cosa.",
+              "text": "el primer despliegue en el mapa de la Raza de un jugador puede comenzar en cualquiera de las Islas, pero deberá acceder a ella por una de sus Regiones de entrada (aquellas con el símbolo de un ancla) a no ser que se especifique lo contrario (Raza y/o Poder especial).",
+              "rule": "primera-conquista"
+            },
+            {
+              "id": "siguientes",
+              "label": "Siguientes conquistas",
+              "summary": "Adyacente a tus regiones o una entrada. Coste: 2 fichas + 1 por cada ficha o defensa en la región; +1 si es una entrada no adyacente.",
+              "text": "la Región debe encontrarse (normalmente) adyacente a una Región ya ocupada por el jugador, o ser una Región de entrada. Se necesitan: 2 fichas de Raza + 1 por cada otra ficha de Raza, Muro de fuegos fatuos, Campeón, Fuerte, Montaña o Bestia que se encuentre en la Región, y +1 si se trata de una Región de entrada que no es adyacente a otra ya ocupada por él. Si en esa Región hay fichas de Raza de un oponente, esa Raza pierde 1 ficha y devuelve el resto a su mano hasta el final del turno.",
+              "rule": "siguientes"
+            },
+            {
+              "id": "perdidas",
+              "label": "Defensor",
+              "summary": "El defensor pierde 1 ficha y recupera las demás al final de tu turno.",
+              "text": "la Región debe encontrarse (normalmente) adyacente a una Región ya ocupada por el jugador, o ser una Región de entrada. Se necesitan: 2 fichas de Raza + 1 por cada otra ficha de Raza, Muro de fuegos fatuos, Campeón, Fuerte, Montaña o Bestia que se encuentre en la Región, y +1 si se trata de una Región de entrada que no es adyacente a otra ya ocupada por él. Si en esa Región hay fichas de Raza de un oponente, esa Raza pierde 1 ficha y devuelve el resto a su mano hasta el final del turno.",
+              "rule": "perdidas"
+            },
+            {
+              "id": "final",
+              "label": "Conquista final",
+              "summary": "Elige la región y, si hace falta, tira el dado de Refuerzos: cada punto vale 1 ficha.",
+              "text": "durante el intento final de conquista de su turno, en caso de que sea necesario, el jugador puede tirar el dado de Refuerzos después de elegir la Región que quiere conquistar. Cada punto cuenta como 1 ficha.",
+              "rule": "final"
+            },
+            {
+              "id": "minimo",
+              "label": "1 ficha como mínimo",
+              "summary": "Siempre usas al menos 1 ficha, aunque te descuenten fichas.",
+              "text": "independientemente de la Raza, el Poder especial o la tirada, siempre hay que utilizar al menos una ficha de Raza para conquistar una Región.",
+              "rule": "conquista"
+            },
+            {
+              "id": "redistribucion",
+              "label": "Redistribución de Tropas",
+              "summary": "Reparte tus fichas dejando al menos 1 por región. Los rivales recolocan las que tengan en mano.",
+              "text": "al final del turno, el jugador redistribuye sus tropas para defenderse, dejando al menos 1 ficha en cada Región. Los oponentes pueden redistribuir las tropas que tengan en su mano en Regiones que todavía controlen.",
+              "rule": "redistribucion"
+            }
+          ]
+        },
+        {
+          "title": "Gana Monedas de Victoria",
+          "page": "7",
+          "rule": "puntuacion",
+          "lead": "Al final del turno",
+          "points": [
+            {
+              "id": "regiones",
+              "summary": "+1 por cada región ocupada, Activa o en Declive.",
+              "text": "El jugador gana 1 Moneda de Victoria por cada Región que ocupen sus fichas de Raza (Activa o en Declive).",
+              "rule": "puntuacion"
+            },
+            {
+              "id": "bonos",
+              "summary": "Suma lo que den tu raza (normalmente solo la Activa), poder, artefactos y lugares.",
+              "text": "El jugador recibe Monedas de Victoria por su capacidad racial (normalmente solo de la Raza Activa), Poder especial, Lugares legendarios y/o Artefactos.",
+              "rule": "puntuacion"
+            },
+            {
+              "id": "faccion",
+              "summary": "+1 por cada raza de la Facción contraria que hayas derrotado este turno.",
+              "text": "El jugador recibe Monedas de Victoria adicionales por la bonificación por Facción (normalmente 1 Moneda de Victoria por cada Raza de la Facción contraria a la que haya derrotado en ese turno).",
+              "rule": "faccion"
+            },
+            {
+              "id": "secreto",
+              "summary": "Tus monedas son secretas.",
+              "text": "Las Monedas de Victoria deben mantenerse en secreto en todo momento.",
+              "rule": "puntuacion"
+            }
+          ]
+        }
+      ]
+    },
+    "next": {
+      "title": "Siguientes turnos",
+      "lead": "Elige una opción",
+      "options": [
+        {
+          "title": "Expandir tus dominios",
+          "page": "8",
+          "rule": "preparar",
+          "points": [
+            {
+              "id": "preparar",
+              "label": "Preparar Tropas",
+              "summary": "Deja 1 ficha por región y recoge el resto. Puedes abandonar regiones, pero dejan de puntuar.",
+              "text": "el jugador deja 1 ficha de Raza en cada Región, y devuelve las demás a su mano. Si lo desea, puede abandonar alguna de sus Regiones (o todas) durante esta fase, pero dejará de ganar las Monedas de Victoria que le proporcionan y, seguramente, volverá a estar sujeto a las restricciones de la Primera conquista.",
+              "rule": "preparar"
+            },
+            {
+              "id": "conquistar",
+              "label": "Conquista",
+              "summary": "Conquista como en el primer turno.",
+              "text": "el jugador puede conquistar nuevas Regiones (normalmente adyacentes o de entrada) siguiendo las reglas de Conquistar Regiones (I.2 – más arriba).",
+              "rule": "siguientes"
+            }
+          ]
+        },
+        {
+          "title": "Entrar en Declive",
+          "page": "8",
+          "rule": "declive",
+          "points": [
+            {
+              "id": "girar",
+              "summary": "Gira el marcador de Raza y descarta el Poder, salvo que funcione en Declive.",
+              "text": "El jugador da la vuelta a su marcador de Raza para que se vea el lado apagado y descarta su Poder especial, a no ser que le proporcione sus beneficios estando en Declive.",
+              "rule": "declive"
+            },
+            {
+              "id": "fichas-declive",
+              "summary": "Deja 1 ficha girada por región y descarta las demás.",
+              "text": "El jugador le dará la vuelta a 1 ficha de esa Raza en cada Región para que muestre su lado en Declive, y descartará las demás.",
+              "rule": "declive"
+            },
+            {
+              "id": "anterior",
+              "summary": "Si ya tenías una raza en Declive, retírala; su marcador va al fondo de la pila.",
+              "text": "Si ya tenía una Raza en Declive, el jugador deberá retirar esas fichas de los tableros y devolver el marcador de Raza correspondiente a la parte inferior de la pila de marcadores de Raza.",
+              "rule": "declive"
+            },
+            {
+              "id": "siguiente",
+              "summary": "En tu siguiente turno eliges combinación como en el primero.",
+              "text": "El jugador deberá jugar su siguiente turno como si fuera el primero (I.1)",
+              "rule": "elegir"
+            }
+          ]
+        }
+      ],
+      "outro": {
+        "id": "puntuar",
+        "summary": "Hagas lo que hagas, al final del turno ganas monedas.",
+        "text": "Independientemente de la acción que decida realizar, el jugador vuelve a ganar Monedas de Victoria (I.3).",
+        "rule": "puntuacion"
+      }
+    }
+  },
+  "board": {
+    "terrains": [
+      {
+        "id": "labranza",
+        "name": "Tierras de labranza",
+        "image": "assets/terrain/labranza.webp",
+        "match": "labranza"
+      },
+      {
+        "id": "bosques",
+        "name": "Bosques",
+        "image": "assets/terrain/bosques.webp",
+        "match": "bosque"
+      },
+      {
+        "id": "colinas",
+        "name": "Colinas",
+        "image": "assets/terrain/colinas.webp",
+        "match": "colina"
+      },
+      {
+        "id": "pantanos",
+        "name": "Pantanos",
+        "image": "assets/terrain/pantanos.webp",
+        "match": "pantano"
+      },
+      {
+        "id": "montanas",
+        "name": "Montañas",
+        "image": "assets/terrain/montanas.webp",
+        "match": "montana"
+      },
+      {
+        "id": "mares",
+        "name": "Mares y Lagos",
+        "image": "assets/terrain/mares.webp",
+        "match": "\\b(mar|mares|lagos?)\\b"
+      }
+    ],
+    "symbols": [
+      {
+        "id": "cavernas",
+        "name": "Cavernas",
+        "summary": "Región con Caverna.",
+        "image": "assets/icons/cavernas.webp",
+        "match": "caverna"
+      },
+      {
+        "id": "magia",
+        "name": "Magia",
+        "summary": "Región Mágica.",
+        "image": "assets/icons/magia.webp",
+        "match": "magic"
+      },
+      {
+        "id": "entrada",
+        "name": "Región de entrada",
+        "summary": "El ancla marca por dónde se entra a cada isla. Conquistar una entrada no adyacente cuesta +1 ficha.",
+        "image": "assets/icons/entrada.webp",
+        "match": "entrada"
+      }
+    ],
+    "artifactIcon": "assets/icons/artefacto.webp",
+    "placeIcon": "assets/icons/lugar.webp",
+    "dieIcon": "assets/icons/dado.webp"
+  }
+}

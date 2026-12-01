@@ -515,7 +515,8 @@
     "printedPage": "14–15",
     "text": "Una vez por turno, el propietario de la Agonía de Escarcha puede hacer uso de ella para conquistar una Región utilizando 2 fichas de Raza menos de lo normal (aunque se sigue necesitando un mínimo de 1 ficha para la conquista).",
     "summary": "Una vez por turno, conquista una región con 2 fichas menos; mínimo 1.",
-    "decline": ""
+    "decline": "",
+    "aid": "Una vez por turno, el propietario de la Agonía de Escarcha puede hacer uso de ella para conquistar una Región utilizando 2 fichas de Raza menos de lo normal."
   },
   {
     "id": "cenizas-alar",
@@ -529,7 +530,8 @@
     "printedPage": "14–15",
     "text": "Una vez por turno, las Cenizas de Al’ar permiten a su propietario conquistar cualquier Región en cualquier tablero. El jugador debe pagar el coste normal de la conquista como si esta región fuera adyacente.",
     "summary": "Una vez por turno, conquista cualquier región como si fuera adyacente.",
-    "decline": ""
+    "decline": "",
+    "aid": "Una vez por turno su propietario puede conquistar cualquier Región en cualquier tablero como si esta fuera adyacente."
   },
   {
     "id": "corazon-azeroth",
@@ -543,7 +545,8 @@
     "printedPage": "14–15",
     "text": "Al final de su turno, el poseedor del Corazón de Azeroth lo coloca en una de las Regiones bajo su control. Todos los oponentes cuya Raza Activa esté ocupando al menos una Región adyacente al Corazón de Azeroth deberán pagarle 1 Moneda de Victoria.",
     "summary": "Cobra 1 moneda a cada rival con una Raza Activa junto al Corazón.",
-    "decline": ""
+    "decline": "",
+    "aid": "Al final de su turno, el poseedor del Corazón de Azeroth lo coloca en una de las Regiones bajo su control. Todos los oponentes cuya Raza Activa esté ocupando al menos una Región adyacente al Corazón de Azeroth deberán pagarle 1 Moneda de Victoria."
   },
   {
     "id": "egida-aggramar",
@@ -557,7 +560,8 @@
     "printedPage": "14–15",
     "text": "Al final de su turno, el propietario de la Égida la coloca en una de las Regiones bajo su control. Dicha Región es inmune a todos los Poderes especiales e intentos de conquista, a menos que el oponente pague al propietario de la Égida 2 Monedas de Victoria.",
     "summary": "Protege una región: el rival debe pagar 2 monedas para atacar o usar poderes.",
-    "decline": ""
+    "decline": "",
+    "aid": "Al final de su turno, el propietario de la Égida la coloca en una de las Regiones bajo su control. Dicha Región es inmune a todos los Poderes especiales e intentos de conquista, a menos que el oponente pague al propietario de la Égida 2 Monedas de Victoria."
   },
   {
     "id": "martillo-maldito",
@@ -571,7 +575,8 @@
     "printedPage": "14–15",
     "text": "Una vez por turno, el jugador que empuñe a Martillo Maldito puede conquistar cualquier Región con solo 1 ficha, pero antes debe pagar 2 Monedas de Victoria al propietario de dicha Región. Si la Región no tiene propietario, deberá devolver esas 2 Monedas a la reserva.",
     "summary": "Una vez por turno, conquista cualquier región con 1 ficha pagando 2 monedas.",
-    "decline": ""
+    "decline": "",
+    "aid": "Una vez por turno su propietario puede conquistar cualquier Región con solo 1 ficha, pero debe pagar 2 Monedas de Victoria al anterior propietario de esa Región."
   },
   {
     "id": "angel-resurreccion",
@@ -585,7 +590,8 @@
     "printedPage": "14–15",
     "text": "Durante la Redistribución de Tropas, la Raza Activa que está ocupando este Lugar legendario recibe 1 ficha de Raza adicional (siempre y cuando haya, al menos, una disponible en la bandeja).",
     "summary": "Recibe 1 ficha adicional durante la redistribución, si quedan en la bandeja.",
-    "decline": ""
+    "decline": "",
+    "aid": "Durante la Redistribución de Tropas, su controlador recibe 1 ficha de Raza adicional (siempre y cuando haya, al menos, una disponible en la bandeja)."
   },
   {
     "id": "campo-batalla",
@@ -599,7 +605,8 @@
     "printedPage": "14–15",
     "text": "Cuando una Raza ocupe el Campo de batalla, puede beneficiarse de la bonificación por Facción una segunda vez por cada Raza (es decir, si conquista 2 Regiones o más de la misma Raza de la Facción opuesta en el mismo turno, obtendrá 2 Monedas de Victoria adicionales). Una Raza neutral que ocupe el Campo de batalla puede elegir luchar junto a la Alianza o la Horda durante su turno, y beneficiarse temporalmente de la bonificación por Facción y de la bonificación por Campo de batalla descrita anteriormente. Al final de su turno, dicha Raza se considera nuevamente Neutral. En su siguiente turno, si la Región con este Lugar legendario sigue bajo su control, el propietario de la Raza Neutral puede elegir de nuevo entre las dos Facciones, independientemente de su elección anterior.",
     "summary": "Permite cobrar el bono de Facción una segunda vez por cada raza.",
-    "decline": ""
+    "decline": "",
+    "aid": "Su controlador puede beneficiarse de la bonificación por Facción una segunda vez por Raza. En el caso de que el controlador lleve una Raza Neutral podrá elegir combatir con la Alianza o con la Horda durante el resto del turno y beneficiarse temporalmente de la bonificación por Facción, así como de esta bonificación."
   },
   {
     "id": "capilla-luz",
@@ -613,7 +620,8 @@
     "printedPage": "14–15",
     "text": "La Raza que ocupa la Capilla de la Esperanza de la Luz no sufre ninguna pérdida de fichas de Raza cuando es atacada. Cuando la Región en la que se encuentra la Capilla de la Esperanza de la Luz es conquistada por otro jugador, el anterior propietario todavía se beneficiará de su efecto una última vez y, por tanto, no eliminará ninguna de sus fichas de Raza al devolverlas a su mano como resultado del ataque.",
     "summary": "Tu raza no pierde fichas al ser atacada, incluso cuando pierde la Capilla.",
-    "decline": ""
+    "decline": "",
+    "aid": "Su controlador no sufre ninguna pérdida de fichas de Raza cuando es atacado."
   },
   {
     "id": "karazhan",
@@ -627,7 +635,8 @@
     "printedPage": "14–15",
     "text": "La Raza que controle este Lugar legendario obtiene 1 Moneda de Victoria adicional al final del turno por todas las DEMÁS Regiones bajo su control que coincidan con el tipo de terreno en el que se encuentra Karazhan.",
     "summary": "+1 moneda por cada otra región del mismo terreno que Karazhan.",
-    "decline": ""
+    "decline": "",
+    "aid": "Su controlador obtiene 1 Moneda de Victoria adicional al final del turno por todas las DEMÁS Regiones que controle y coincidan con el tipo de terreno en el que se encuentra Karazhan."
   },
   {
     "id": "portal-oscuro",
@@ -641,7 +650,8 @@
     "printedPage": "14–15",
     "text": "La Raza que controle la Región en la que se encuentra el Portal Oscuro obtiene 2 Monedas de Victoria adicionales al final del turno.",
     "summary": "+2 monedas al final del turno.",
-    "decline": ""
+    "decline": "",
+    "aid": "Su controlador obtiene 2 Monedas de Victoria adicionales al final del turno."
   },
   {
     "id": "pozo-eternidad",
@@ -655,7 +665,8 @@
     "printedPage": "14–15",
     "text": "Cuando se revele, mueve la ficha del Pozo de la Eternidad a la Región de Mar o de Lago del mismo tablero (si hay alguna; de lo contrario, roba otra ficha de Lugar Legendario). La Raza que, al final de su turno, ocupe más Regiones adyacentes al Pozo que cualquier otra Raza, gana 2 Monedas de Victoria adicionales, aunque esa Raza se encuentre en Declive. En caso de empate, no se puede reclamar esta bonificación.",
     "summary": "+2 monedas para la raza con más regiones adyacentes; también en Declive. Empate: ninguna.",
-    "decline": "Puede ganar las 2 monedas por mayoría de regiones adyacentes, también en Declive."
+    "decline": "Puede ganar las 2 monedas por mayoría de regiones adyacentes, también en Declive.",
+    "aid": "Cuando se revele, mueve la ficha del Pozo de la Eternidad a la Región de Mar o de Lago del mismo tablero (si hay alguna; de lo contrario, roba otra ficha de Lugar Legendario). La Raza que, al final de su turno, ocupe más Regiones adyacentes al Pozo que cualquier otra Raza gana 2 Monedas de Victoria adicionales, aunque esa Raza se encuentre en Declive."
   },
   {
     "id": "roca-encuentro",
@@ -669,6 +680,7 @@
     "printedPage": "14–15",
     "text": "La Raza que controla la Roca de encuentro no paga la ficha de Raza adicional que supone el coste del viaje al conquistar una Región de entrada no adyacente de un tablero.",
     "summary": "No pagas la ficha adicional de viaje al conquistar entradas no adyacentes.",
-    "decline": ""
+    "decline": "",
+    "aid": "Su controlador no paga la ficha de Raza adicional que supone el coste del viaje al conquistar una Región de entrada no adyacente de un tablero."
   }
 ]

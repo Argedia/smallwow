@@ -288,6 +288,78 @@
     "xref": 9395
   },
   {
+    "file": "terrain/labranza.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1164
+  },
+  {
+    "file": "terrain/bosques.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1170
+  },
+  {
+    "file": "terrain/colinas.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1172
+  },
+  {
+    "file": "terrain/pantanos.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1174
+  },
+  {
+    "file": "terrain/montanas.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1195
+  },
+  {
+    "file": "terrain/mares.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1176
+  },
+  {
+    "file": "icons/cavernas.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1193
+  },
+  {
+    "file": "icons/magia.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1189
+  },
+  {
+    "file": "icons/entrada.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1185
+  },
+  {
+    "file": "icons/artefacto.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1177
+  },
+  {
+    "file": "icons/lugar.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1212
+  },
+  {
+    "file": "icons/dado.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 2,
+    "xref": 1821
+  },
+  {
     "file": "branding/hero.webp",
     "source": "sb_rules_es.pdf",
     "pdfPage": 1,
@@ -308,5 +380,23 @@
       557,
       252
     ]
+  },
+  {
+    "file": "icons/alianza.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 4,
+    "xref": 2460
+  },
+  {
+    "file": "icons/horda.webp",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 4,
+    "xref": 2466
+  },
+  {
+    "file": "icons/ficha.webp",
+    "source": "sb_helper_es.pdf",
+    "pdfPage": 1,
+    "xref": 1158
   }
 ]

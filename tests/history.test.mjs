@@ -78,7 +78,7 @@ test("every race and power has source artwork, original rules and correct token 
   for (const entity of [...races, ...powers]) {
     assert.ok(Number.isInteger(entity.value));
     assert.ok(entity.text.length > 40);
-    await access(new URL(`..${entity.image}`, import.meta.url));
+    await access(new URL(`../${entity.image}`, import.meta.url));
   }
   assert.equal(
     entities.find((entity) => entity.id === "orcos").value +

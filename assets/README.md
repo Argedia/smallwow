@@ -9,6 +9,7 @@ Cada carpeta contiene únicamente recursos utilizados por la aplicación:
 | `artifacts/` | 5 artefactos | Reglamento, PDF p. 8 |
 | `places/` | 7 lugares legendarios | Reglamento, PDF p. 8 |
 | `branding/` | Logotipo y escena de portada | Reglamento, PDF p. 1 |
+| `icons/` | Estandartes de Alianza y Horda; ficha azul en blanco | Reglamento, PDF p. 4; hoja de ayuda, PDF p. 1 |
 
 `manifest.json` relaciona cada archivo con su página PDF y su referencia interna de imagen (`xref`), o con el rectángulo usado para recortar la portada. Los números de página PDF difieren de los números impresos porque el archivo contiene páginas dobles.
 
