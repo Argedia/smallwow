@@ -48,7 +48,7 @@ test("market, pairs in play and components follow the table with undo and reload
   );
   await expect(tabCount(page, "mercado")).toHaveText("0/6");
   await expect(tabCount(page, "en-juego")).toHaveText("0/4");
-  await expect(tabCount(page, "componentes")).toHaveText("0");
+  await expect(tabCount(page, "componentes")).toHaveText("0/2");
 
   await fillMarket(page, 0, "orcos", "forestales");
   await fillMarket(page, 1, "elfos-noche", "acuartelados");
@@ -252,12 +252,16 @@ test("market, pairs in play and components follow the table with undo and reload
   await expect(page.locator("dialog .pick-tile")).toHaveCount(1);
   await page.locator('[data-action="select"][data-id="portal-oscuro"]').click();
   await expect(panel(page).locator(".mesa-row")).toHaveCount(1);
-  await expect(tabCount(page, "componentes")).toHaveText("1");
+  await expect(tabCount(page, "componentes")).toHaveText("1/2");
   await page.locator('[data-action="add-component"]').click();
   await expect(
     page.locator('[data-action="select"][data-id="portal-oscuro"]'),
   ).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  // One per board: with two players, the second one completes the set.
+  await page.locator('[data-action="select"][data-id="karazhan"]').click();
+  await expect(tabCount(page, "componentes")).toHaveText("2/2");
+  await expect(page.locator('[data-action="add-component"]')).toHaveCount(0);
+  await expect(panel(page)).toContainText("Todos revelados · 1 por tablero");
 
   // Everything survives a reload.
   await page.reload();
@@ -307,7 +311,7 @@ test("a shared link opens the table it carries, asking before replacing one", as
   await expect(page).toHaveURL(/\/#mesa$/);
   await expect(tabCount(page, "mercado")).toHaveText("1/6");
   await expect(tabCount(page, "en-juego")).toHaveText("2/4");
-  await expect(tabCount(page, "componentes")).toHaveText("1");
+  await expect(tabCount(page, "componentes")).toHaveText("1/2");
   await tab(page, "en-juego").click();
   await expect(panel(page).locator(".mesa-row.declined")).toContainText(
     "Tauren",

@@ -212,8 +212,14 @@ export function take(table, index, { declineKey, retireKey } = {}) {
   };
 }
 
+// Setup: as many artifacts and places as players, one face down per board.
+export const allRevealed = (table) =>
+  table.players !== null && table.components.length >= table.players;
+
 export function reveal(table, id) {
   if (table.components.includes(id)) return table;
+  if (allRevealed(table))
+    throw new Error("Ya están todos revelados: hay uno por tablero.");
   return { ...table, components: [...table.components, id] };
 }
 

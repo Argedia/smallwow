@@ -3,6 +3,7 @@
 import {
   PLAYERS,
   capacity,
+  allRevealed,
   pairKey,
   activePairs,
   declinedPairs,
@@ -120,7 +121,12 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
       })
       .join("")}</ul>
       ${table.components.length ? "" : '<p class="mesa-empty">Añade los artefactos y lugares legendarios a medida que se revelen.</p>'}
-      <button class="add-row wide" data-action="add-component"><span aria-hidden="true">+</span> Añadir artefacto o lugar</button>`;
+      ${
+        // One marker per board, one board per player.
+        allRevealed(table)
+          ? '<p class="panel-note all-revealed">Todos revelados · 1 por tablero</p>'
+          : '<button class="add-row wide" data-action="add-component"><span aria-hidden="true">+</span> Añadir artefacto o lugar</button>'
+      }`;
   }
 
   // One part of the table at a time, picked with tabs that also show counts.
@@ -135,7 +141,7 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
       ? `${table.market.filter(Boolean).length}/${table.market.length}`
       : id === "en-juego"
         ? `${table.inPlay.length}/${capacity(table)}`
-        : `${table.components.length}`;
+        : `${table.components.length}/${table.players}`;
 
   function mesaView(table, selected) {
     const tab = MESA_TABS.find((item) => item.id === selected) ?? MESA_TABS[0];

@@ -120,6 +120,10 @@ test("removing a market row keeps six rows; components toggle without duplicates
   table = reveal(reveal(table, "portal-oscuro"), "portal-oscuro");
   assert.deepEqual(table.components, ["portal-oscuro"]);
   assert.deepEqual(conceal(table, "portal-oscuro").components, []);
+  // One artifact or place per board, one board per player.
+  for (const id of ["agonia-escarcha", "pozo-eternidad", "karazhan"])
+    table = reveal(table, id);
+  assert.throws(() => reveal(table, "roca-encuentro"), /todos revelados/);
 });
 
 test("stored tables are validated, upgraded from version 1 and stripped of unknown data", () => {
