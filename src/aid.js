@@ -1,18 +1,22 @@
 // Views for the player aid's turn summary.
 // Screens show short summaries; each point opens the aid's original wording and
 // the rulebook topic it expands on.
-export function createAidViews({ aid, byId, esc, glyphs }) {
+export function createAidViews({ aid, byId, esc, glyphs, parts }) {
   const { turn } = aid;
 
-  // Every turn point by id, for the detail dialog.
+  // Every turn point by id, with the step it belongs to (dialog eyebrow).
   const points = new Map();
-  for (const point of [
-    turn.intro,
-    turn.next.outro,
-    ...turn.first.steps.flatMap((step) => step.points),
-    ...turn.next.options.flatMap((option) => option.points),
-  ])
-    points.set(point.id, point);
+  const add = (point, where) => points.set(point.id, { point, where });
+  add(turn.intro, "");
+  add(turn.next.outro, turn.next.title);
+  turn.first.steps.forEach((step, index) =>
+    step.points.forEach((point) => add(point, `${index + 1}. ${step.title}`)),
+  );
+  turn.next.options.forEach((option, index) =>
+    option.points.forEach((point) =>
+      add(point, `${String.fromCharCode(65 + index)}. ${option.title}`),
+    ),
+  );
 
   const chevron = '<span class="chevron" aria-hidden="true">›</span>';
   const pageLink = (rule, page) =>
@@ -56,7 +60,7 @@ export function createAidViews({ aid, byId, esc, glyphs }) {
       )
       .join("");
     return `
-      <div class="page-heading"><span class="eyebrow">HOJA DE AYUDA</span><h1>Turno de juego</h1></div>
+      <div class="page-heading"><span class="eyebrow">RESUMEN OFICIAL</span><h1>Turno de juego</h1></div>
       <div class="aid-main">
         <ul class="aid-points intro-points">${pointButton(turn.intro)}</ul>
         <section class="turn-section" aria-labelledby="first-turn">
@@ -72,18 +76,22 @@ export function createAidViews({ aid, byId, esc, glyphs }) {
       </div>`;
   }
 
-  // Dialog body for one turn point: short answer, aid wording, rulebook link.
+  // Dialog for one turn point, like every consultation: the topic, the
+  // official summary's wording and the full rulebook text folded (our short
+  // answer is the button that opened it).
+  const pointEyebrow = (id) => {
+    const where = points.get(id)?.where;
+    return where ? `TURNO · ${esc(where.toUpperCase())}` : "TURNO";
+  };
   function pointDetail(id) {
-    const point = points.get(id);
+    const { point } = points.get(id) ?? {};
     if (!point) return "";
     const rule = byId(point.rule);
     return `
-      <div class="detail-heading"><div><span class="eyebrow">TURNO DE JUEGO</span><h2>${esc(point.label || point.summary)}</h2></div></div>
-      ${point.label ? `<p class="detail-summary">${glyphs(point.summary)}</p>` : ""}
-      <h3 class="original-heading">Hoja de ayuda</h3><p class="original-rule">${esc(point.text)}</p>
-      <a class="source-link" href="sb_helper_es.pdf#page=${turn.pdfPage}" target="_blank" rel="noopener">Hoja de ayuda · p. ${turn.pdfPage} ↗</a>
-      ${rule ? `<div class="related"><h3>En el reglamento</h3><button class="text-button" data-action="detail" data-id="${rule.id}">${esc(rule.name)} →</button></div>` : ""}`;
+      <h2>${esc(point.label || rule?.name || point.summary)}</h2>
+      ${parts.official(point.text)}
+      ${rule ? parts.rulebook(rule) : ""}`;
   }
 
-  return { turnView, pointDetail };
+  return { turnView, pointDetail, pointEyebrow };
 }

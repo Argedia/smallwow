@@ -28,7 +28,7 @@
     "kind": "rule",
     "sourcePage": 3,
     "printedPage": "5",
-    "text": "El primer despliegue en el mapa de la Raza de un jugador puede comenzar en cualquiera de las Islas, pero deberá acceder a ella por una de sus Regiones de entrada Regiones de entrada (aquellas con el símbolo de un ancla). Para conquistar una Región de entrada, el jugador tiene que viajar por mar y, por tanto, desplegar al menos 3 fichas de Raza (ver más abajo).",
+    "text": "El primer despliegue en el mapa de la Raza de un jugador puede comenzar en cualquiera de las Islas, pero deberá acceder a ella por una de sus Regiones de entrada (aquellas con el símbolo de un ancla). Para conquistar una Región de entrada, el jugador tiene que viajar por mar y, por tanto, desplegar al menos 3 fichas de Raza (ver más abajo).",
     "summary": "Entra por una región con ancla en cualquier isla: normalmente 2 fichas + 1 por viaje, más defensas.",
     "related": ["nagas", "kobolds", "navegantes", "conquista"]
   },
@@ -50,7 +50,7 @@
     "kind": "rule",
     "sourcePage": 3,
     "printedPage": "5",
-    "text": "Si las fichas de Raza de otro jugador ocupan una Región antes de su conquista, ese jugador debe recoger inmediatamente todas sus fichas de Raza y: ◆ Retirar permanentemente 1 ficha de Raza, Retirar permanentemente 1 ficha de Raza, devolviéndola a la bandeja de almacenaje; ◆ Guardar las otras fichas de Raza Guardar las otras fichas de Raza en su mano, y redistribuirlas en cualquier otra Región o Regiones que todavía estén ocupadas por su raza, si queda alguna, como acción final del turno del jugador actual. Las Regiones en las que deben redistribuirse las fichas de Raza restantes no tienen que estar adyacentes o contiguas a la Región de la que han huido. Si todas las Regiones de ese jugador han sido atacadas en el mismo turno, dejándole con algunas fichas de Raza en la mano, pero ninguna en los tableros, podrá redistribuirlas como si estuviera realizando una Primera Conquista, en su siguiente turno. Cuando una Región defendida por 1 ficha es capturada, la ficha defensora se descarta. Lo normal es que esto suceda cuando la ficha defensora sea un Múrloc o cuando la ficha defensora pertenezca a una Raza en Declive (ver Entrar en Declive, p. 8).",
+    "text": "Si las fichas de Raza de otro jugador ocupan una Región antes de su conquista, ese jugador debe recoger inmediatamente todas sus fichas de Raza y: ◆ Retirar permanentemente 1 ficha de Raza, devolviéndola a la bandeja de almacenaje; ◆ Guardar las otras fichas de Raza en su mano, y redistribuirlas en cualquier otra Región o Regiones que todavía estén ocupadas por su raza, si queda alguna, como acción final del turno del jugador actual. Las Regiones en las que deben redistribuirse las fichas de Raza restantes no tienen que estar adyacentes o contiguas a la Región de la que han huido. Si todas las Regiones de ese jugador han sido atacadas en el mismo turno, dejándole con algunas fichas de Raza en la mano, pero ninguna en los tableros, podrá redistribuirlas como si estuviera realizando una Primera Conquista, en su siguiente turno. Cuando una Región defendida por 1 ficha es capturada, la ficha defensora se descarta. Lo normal es que esto suceda cuando la ficha defensora sea un Múrloc o cuando la ficha defensora pertenezca a una Raza en Declive (ver Entrar en Declive, p. 8).",
     "summary": "El defensor descarta 1 ficha y guarda las demás para redistribuirlas al final del turno del atacante.",
     "related": ["draenei", "capilla-luz", "redistribucion"]
   },
@@ -72,7 +72,7 @@
     "kind": "rule",
     "sourcePage": 4,
     "printedPage": "6",
-    "text": "Durante el intento final final de conquista de su turno, un jugador puede encontrarse sin suficientes fichas de Raza para conquistar otra Región. Mientras tenga al menos 1 ficha de Raza sin usar, Mientras tenga al menos 1 ficha de Raza sin usar, podrá intentar una última conquista para su turno, eligiendo una Región para la que normalmente le faltarían 3 (o menos) fichas de Raza. Una vez que elija la Región, el jugador tira el dado de Refuerzos. Es preciso que el jugador elija la Región en la que quiere realizar su conquista final antes de tirar el dado. Esta Región no tiene por qué ser necesariamente la más débil de entre todas las disponibles para atacar, siempre y cuando pueda ser conquistada con una tirada afortunada del dado. Si la suma del dado y de la(s) ficha(s) de Raza que quedan en su posesión es lo suficientemente alta como para conquistar la Región, el jugador situará su(s) ficha(s) restante(s) allí. De lo contrario, deberá distribuir su(s) ficha(s) restante(s) en una de las Regiones que estén ocupadas por sus fichas de Raza Activa. Sea cual sea el resultado, sus conquistas para ese turno terminan inmediatamente.",
+    "text": "Durante el intento final de conquista de su turno, un jugador puede encontrarse sin suficientes fichas de Raza para conquistar otra Región. Mientras tenga al menos 1 ficha de Raza sin usar, podrá intentar una última conquista para su turno, eligiendo una Región para la que normalmente le faltarían 3 (o menos) fichas de Raza. Una vez que elija la Región, el jugador tira el dado de Refuerzos. Es preciso que el jugador elija la Región en la que quiere realizar su conquista final antes de tirar el dado. Esta Región no tiene por qué ser necesariamente la más débil de entre todas las disponibles para atacar, siempre y cuando pueda ser conquistada con una tirada afortunada del dado. Si la suma del dado y de la(s) ficha(s) de Raza que quedan en su posesión es lo suficientemente alta como para conquistar la Región, el jugador situará su(s) ficha(s) restante(s) allí. De lo contrario, deberá distribuir su(s) ficha(s) restante(s) en una de las Regiones que estén ocupadas por sus fichas de Raza Activa. Sea cual sea el resultado, sus conquistas para ese turno terminan inmediatamente.",
     "summary": "Elige una región antes de tirar. Debes tener al menos 1 ficha y necesitar como máximo 3 más. El intento termina tus conquistas.",
     "related": ["gnomos", "redistribucion"]
   },
@@ -201,7 +201,7 @@
     "kind": "rule",
     "sourcePage": 6,
     "printedPage": "10",
-    "text": "Una Región solo se considera ocupada ocupada si contiene al menos 1 ficha de Múrloc o 1 ficha de Raza (Activa o en Declive). Una Región con 1 ficha de Montaña, Artefacto o Lugar legendario, pero sin ficha de Múrloc o fichas de Raza enemiga sobre ella, se considera vacía.",
+    "text": "Una Región solo se considera ocupada si contiene al menos 1 ficha de Múrloc o 1 ficha de Raza (Activa o en Declive). Una Región con 1 ficha de Montaña, Artefacto o Lugar legendario, pero sin ficha de Múrloc o fichas de Raza enemiga sobre ella, se considera vacía.",
     "summary": "Contiene al menos una ficha de Raza o Múrloc. Una Montaña, Artefacto o Lugar por sí solo no hace que esté ocupada.",
     "related": ["trols", "maestros-batalla", "conquista"]
   }

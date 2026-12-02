@@ -5,6 +5,7 @@ import { createAidViews } from "./aid.js";
 import { createEncyclopediaViews } from "./encyclopedia.js";
 import { createMesaViews } from "./mesa.js";
 import { createGlyphs } from "./glyphs.js";
+import { createDetailParts } from "./detail.js";
 
 const { pairKey } = Table;
 
@@ -31,7 +32,13 @@ const content = [...entities, ...rules];
 const byId = (id) => content.find((entity) => entity.id === id);
 const glyphs = createGlyphs(esc);
 const views = createConsultationViews({ byId, esc, glyphs });
-const aidViews = createAidViews({ aid, byId, esc, glyphs });
+const parts = createDetailParts({
+  esc,
+  glyphs,
+  byId,
+  aidPage: aid.turn.pdfPage,
+});
+const aidViews = createAidViews({ aid, byId, esc, glyphs, parts });
 const encyclopedia = createEncyclopediaViews({
   aid,
   content,
@@ -170,7 +177,7 @@ function render() {
             : mesaViews.mesaView(table, mesaTab)
       }
     </main>
-    <footer><span title="Reglas e ilustraciones originales">© 2020 Days of Wonder / Blizzard</span><a href="sb_helper_es.pdf" target="_blank" rel="noopener">Hoja de ayuda ↗</a><a href="sb_rules_es.pdf" target="_blank" rel="noopener">Reglamento ↗</a></footer>`;
+    <footer><span title="Reglas e ilustraciones originales">© 2020 Days of Wonder / Blizzard</span><a href="sb_helper_es.pdf" target="_blank" rel="noopener" title="La hoja de ayuda que viene en la caja del juego (PDF)">Resumen oficial ↗</a><a href="sb_rules_es.pdf" target="_blank" rel="noopener" title="El reglamento completo del juego (PDF)">Reglamento ↗</a></footer>`;
   revealBoardTab();
   measureHeader();
 }
@@ -210,10 +217,10 @@ function restoreScroll(fallback = () => window.scrollTo(0, 0)) {
  */
 function scrollToPanelStart() {
   const panel = app.querySelector(".board-panel, #encyclopedia-body");
-  const stuck = app.querySelector(".mesa-tabs, .encyclopedia-search");
+  const stuck = app.querySelector(".sticky-bar");
   if (!panel || !stuck) return;
   const below =
-    (parseFloat(getComputedStyle(stuck).top) || 0) + stuck.offsetHeight + 12;
+    (parseFloat(getComputedStyle(stuck).top) || 0) + stuck.offsetHeight + 4;
   const target = Math.max(
     0,
     panel.getBoundingClientRect().top + window.scrollY - below,
@@ -366,31 +373,24 @@ function showDetail(id) {
   const related =
     entity.related ||
     rules.filter((rule) => rule.related?.includes(id)).map((rule) => rule.id);
+  // Same structure as every consultation: what it is (eyebrow), title, chips,
+  // the official summary's wording, Decline, the full rulebook folded and
+  // related rules. Our short answer was on the card that opened it.
+  // Races and powers are on page 2 of the aid sheet; the rest on page 1.
+  const aidPage = ["race", "power"].includes(entity.kind)
+    ? 2
+    : aid.turn.pdfPage;
   openDialog(
     `
-    <div class="detail-heading">${entity.image ? `<img src="${entity.image}" alt="${esc(entity.name)}">` : ""}<div><span class="eyebrow">${labels[entity.kind]}</span><h2>${esc(entity.name)}</h2></div></div>
-    ${
-      // Races and powers: chips, short answer and what remains in Decline.
-      ["race", "power"].includes(entity.kind)
-        ? `<p class="detail-meta">${views.meta(entity)}</p>
-    <p class="detail-summary">${glyphs(entity.summary)}</p>
-    ${entity.decline ? `<div class="decline-note"><h3>En Declive</h3><p>${glyphs(entity.decline)}</p></div>` : ""}`
-        : entity.aid
-          ? `<p class="detail-summary">${glyphs(entity.summary)}</p>`
-          : ""
-    }
-    ${
-      // Artifacts and places: the aid's wording first; the rulebook's only if it differs.
-      entity.aid && entity.aid !== entity.text
-        ? `<h3 class="original-heading">Hoja de ayuda</h3><p class="original-rule">${esc(entity.aid)}</p>
-    <a class="source-link" href="sb_helper_es.pdf#page=${aid.turn.pdfPage}" target="_blank" rel="noopener">Hoja de ayuda · p. ${aid.turn.pdfPage} ↗</a>
-    <h3 class="original-heading">Reglamento</h3>`
-        : `<h3 class="original-heading">Texto original completo</h3>`
-    }<p class="original-rule">${esc(entity.text)}</p>
-    <a class="source-link" href="sb_rules_es.pdf#page=${entity.sourcePage}" target="_blank" rel="noopener">Reglamento · p. ${entity.printedPage} ↗</a>
-    ${related.length ? `<div class="related"><h3>Reglas relacionadas</h3>${related.map((relatedId) => `<button class="text-button" data-action="detail" data-id="${relatedId}">${esc(byId(relatedId).name)} →</button>`).join("")}</div>` : ""}
+    <div class="detail-heading">${entity.image ? `<img src="${entity.image}" alt="">` : ""}<h2>${esc(entity.name)}</h2></div>
+    ${["race", "power"].includes(entity.kind) ? `<p class="detail-meta">${views.meta(entity)}</p>` : ""}
+    ${entity.aid ? parts.official(entity.aid, aidPage) : ""}
+    ${parts.declineLine(entity.decline)}
+    ${parts.rulebook(entity, { open: !entity.aid })}
+    ${parts.related(related)}
   `,
     "detail-drawer",
+    labels[entity.kind].toUpperCase(),
   );
 }
 
@@ -606,7 +606,11 @@ const actions = {
   },
   detail: (element) => showDetail(element.dataset.id),
   aid: (element) =>
-    openDialog(aidViews.pointDetail(element.dataset.id), "detail-drawer"),
+    openDialog(
+      aidViews.pointDetail(element.dataset.id),
+      "detail-drawer",
+      aidViews.pointEyebrow(element.dataset.id),
+    ),
   view: (element) => {
     closeDialog();
     goTo(element.dataset.view);

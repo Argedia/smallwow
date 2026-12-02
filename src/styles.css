@@ -422,7 +422,7 @@ input:focus {
   align-items: center;
   gap: 18px;
   text-align: left;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
 }
 .detail-heading img {
   height: 76px;
@@ -432,36 +432,11 @@ input:focus {
   display: block;
   margin: 0;
 }
-.detail-heading .eyebrow {
-  margin-bottom: 10px;
-}
-.detail-summary {
-  font-size: 18px;
-  color: #e7e3ce;
-}
-.decline-note {
-  background: #bec0820a;
-  border: 1px solid #82966a4a;
-  border-radius: 7px;
-  padding: 16px;
-  margin: 24px 0;
-}
-.decline-note strong {
-  font-size: 15px;
-  color: #c7c29b;
-}
-.decline-note p {
-  font-size: 16px;
-  margin: 8px 0 0;
-}
-.original-heading {
-  font-size: 17px;
-  margin: 26px 0 14px;
-}
 .original-rule {
   color: #c4d0c9;
   font-size: 16px;
-  line-height: 1.8;
+  line-height: 1.65;
+  margin: 0;
 }
 .source-link {
   display: inline-flex;
@@ -1283,7 +1258,6 @@ input:focus {
 }
 .mesa-tabs {
   grid-template-columns: repeat(3, minmax(0, 1fr)) 44px;
-  margin-top: 14px;
 }
 /* "⋯": players, sharing and starting over. */
 .mesa-more {
@@ -1351,7 +1325,7 @@ input:focus {
   text-align: left;
 }
 .pair-half > img {
-  justify-self: center;
+  justify-self: start;
   object-fit: contain;
 }
 .pair-half > img.art-race {
@@ -1524,9 +1498,6 @@ input:focus {
 }
 
 /* ---- Encyclopedia: search, six groups, race and power details. ---- */
-.encyclopedia-search {
-  margin-bottom: 14px;
-}
 .encyclopedia-tabs {
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
@@ -1552,15 +1523,6 @@ input:focus {
 }
 .detail-meta {
   margin: 4px 0 10px;
-}
-.decline-note h3 {
-  margin: 0 0 6px;
-  font-size: 15px;
-  color: #c7c29b;
-}
-.decline-note p {
-  margin: 0;
-  font-size: 16px;
 }
 /* Phones: one row that scrolls sideways; the next tab peeks out at the edge. */
 @media (max-width: 560px) {
@@ -1746,14 +1708,16 @@ input:focus {
   font-size: 14px;
 }
 
-/* ---- Mesa tabs stay at the top while scrolling. ---- */
-/* The top bar scrolls away with the page and is back only at the top; the
-   tabs stick, with a ring of page colour hiding the rows underneath. */
-.mesa-tabs {
+/* ---- What stays at the top while scrolling (Mesa tabs, encyclopedia
+   search) sits in a solid bar that starts at the very top edge: no gap above
+   or beside it lets the scrolling rows show through. ---- */
+.sticky-bar {
   position: sticky;
   z-index: 5;
-  top: 8px;
-  box-shadow: 0 0 0 8px #111a1e;
+  top: 0;
+  margin-top: 6px;
+  padding: 8px 0 10px;
+  background: #111a1e;
 }
 
 /* Phones: navigation lives in the bottom bar, so there is no top bar. */
@@ -1770,33 +1734,24 @@ input:focus {
   }
 }
 
-/* Encyclopedia search stays at the top while scrolling the cards. */
-.encyclopedia-search {
-  position: sticky;
-  z-index: 5;
-  top: 8px;
-  box-shadow: 0 0 0 8px #111a1e;
-  border-radius: 6px;
-}
-
 /* Phones: no page titles (the bottom bar names the section). What sticks
    (Mesa tabs, encyclopedia search) is the first thing on the page, and its
    stuck position is its normal one, so it never moves. */
 @media (max-width: 760px) {
   main {
-    --stick-top: 12px;
-    padding-top: var(--stick-top);
+    padding-top: 12px;
+  }
+  /* Sections with a sticky bar: the bar itself starts at the top edge. */
+  main:has(.sticky-bar) {
+    padding-top: 0;
   }
   main .page-heading {
     display: none;
   }
-  .mesa-tabs {
-    margin-top: 0;
-  }
-  .mesa-tabs,
-  .encyclopedia-search {
-    top: var(--stick-top);
-    box-shadow: 0 0 0 var(--stick-top) #111a1e;
+  /* Full width, edge to edge, from the top of the screen. */
+  .sticky-bar {
+    margin: 0 -16px;
+    padding: 12px 16px 10px;
   }
   .setup-card {
     margin-top: 4px;
@@ -1811,9 +1766,8 @@ input:focus {
     top: 0;
     z-index: 9;
   }
-  .mesa-tabs,
-  .encyclopedia-search {
-    top: calc(var(--header-h, 0px) + 8px);
+  .sticky-bar {
+    top: var(--header-h, 0px);
   }
 }
 
@@ -1860,4 +1814,64 @@ input:focus {
 .encyclopedia-group-head + .selector-grid,
 .encyclopedia-group-head + .picker-group {
   margin-top: 0;
+}
+
+/* ---- Rules consultations: one structure for every dialog. ---- */
+.detail-heading h2 {
+  margin: 0;
+}
+/* What still works in Decline, right under the short answer. */
+.decline-line {
+  margin: 12px 0 0;
+  color: #b7bfae;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.decline-line b {
+  color: #c7c29b;
+  font-weight: 600;
+}
+/* Long texts in short paragraphs, with a small gap between them. */
+.official-text + .official-text,
+.original-rule + .original-rule {
+  margin-top: 10px;
+}
+/* A "◆" point of the printed rulebook. */
+.rule-point {
+  position: relative;
+  padding-left: 18px;
+}
+.rule-point::before {
+  content: "◆";
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-size: 11px;
+  line-height: inherit;
+}
+
+/* The official summary's wording: the main text of a consultation. */
+.official {
+  margin-top: 4px;
+}
+.official-text {
+  margin: 0;
+  color: #e7e3ce;
+  font-size: 17px;
+  line-height: 1.6;
+}
+/* The full rulebook text, folded underneath. */
+.rule-fold {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.rule-fold > summary {
+  font-weight: 600;
+}
+.rule-fold > summary .muted {
+  font-weight: 400;
+  font-size: 14px;
+}
+.rule-fold[open] > summary {
+  margin-bottom: 4px;
 }

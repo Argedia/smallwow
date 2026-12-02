@@ -166,12 +166,12 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
     // are the first thing on the page and never move when they stick.
     return `<div class="page-heading"><span class="eyebrow">PARTIDA · ${table.players} JUGADORES</span><h1>Mesa</h1></div>
       <div class="aid-main mesa">
-        <div class="board-tabs mesa-tabs" role="group" aria-label="Partes de la mesa">${MESA_TABS.map(
+        <div class="sticky-bar"><div class="board-tabs mesa-tabs" role="group" aria-label="Partes de la mesa">${MESA_TABS.map(
           (item) =>
             `<button class="board-tab" data-action="mesa-tab" data-tab="${item.id}" aria-pressed="${item.id === tab.id}"><span>${item.label}</span><span class="tab-count">${tabCount(item.id, table)}</span></button>`,
         ).join(
           "",
-        )}<button class="board-tab mesa-more" data-action="setup" aria-label="Partida: jugadores, compartir y vaciar la mesa" title="Partida"><span aria-hidden="true">⋯</span></button></div>
+        )}<button class="board-tab mesa-more" data-action="setup" aria-label="Partida: jugadores, compartir y vaciar la mesa" title="Partida"><span aria-hidden="true">⋯</span></button></div></div>
         <section class="board-panel mesa-panel" data-panel="${tab.id}" aria-label="${tab.label}">${tab.panel(table)}</section>
       </div>`;
   }

@@ -11,7 +11,8 @@
     "printedPage": "10–11",
     "text": "Durante el turno de cada oponente, los Draenei pueden invocar la Luz Sagrada para que la primera ficha de Raza que deban descartar (debido a conquistas o a cualquier tipo de poder) permanezca en la mano de su jugador hasta su redistribución. El resto de las bajas sí deberán descartarse.",
     "summary": "Conserva la primera baja de cada turno enemigo para redistribuirla.",
-    "decline": ""
+    "decline": "",
+    "aid": "Durante el turno de cada oponente, la primera ficha de Raza que deban descartar (por el motivo que sea) permanece en la mano de su jugador hasta su redistribución. El resto de bajas sí deberá descartarse."
   },
   {
     "id": "gnomos",
@@ -25,7 +26,8 @@
     "printedPage": "10–11",
     "text": "Gracias a sus Máquinas voladoras, los Gnomos pueden realizar, una vez por turno, un asalto aéreo a cualquier Región de cualquiera de los tableros. Esa Región se trata como si fuera adyacente. Además, después de elegir la Región, tiran el dado de Refuerzos antes del asalto para reducir el coste de la conquista. Si este asalto aéreo es su conquista final del turno, pueden beneficiarse del dado de Refuerzos dos veces: una por esta capacidad racial y otra para la conquista final.",
     "summary": "Un asalto aéreo por turno a cualquier región, con dado de Refuerzos.",
-    "decline": ""
+    "decline": "",
+    "aid": "Una vez por turno lanzan un asalto aéreo a cualquier Región de cualquiera de los tableros, y la conquistan como si fuera adyacente. Además, después de elegir la Región, tiran el dado de Refuerzos antes del asalto para reducir el coste de la conquista."
   },
   {
     "id": "enanos",
@@ -39,7 +41,8 @@
     "printedPage": "10–11",
     "text": "Los Enanos pueden conquistar Regiones de Montaña con un coste de 2 fichas menos de lo normal. Se sigue necesitando un mínimo de 1 ficha para la conquista.",
     "summary": "Conquista Montañas con 2 fichas menos; mínimo 1.",
-    "decline": ""
+    "decline": "",
+    "aid": "Conquistan Regiones de Montaña con un coste de 2 fichas menos de lo normal. Se sigue necesitando un mínimo de 1 ficha para la conquista."
   },
   {
     "id": "elfos-sangre",
@@ -53,7 +56,8 @@
     "printedPage": "10–11",
     "text": "Los Elfos de sangre están sedientos de magia. Ganan 1 Moneda de Victoria adicional por cada Región Mágica que ocupen al final del turno.",
     "summary": "+1 moneda por cada Región Mágica al final del turno.",
-    "decline": ""
+    "decline": "",
+    "aid": "Ganan 1 Moneda de Victoria adicional por cada Región Mágica que ocupen al final del turno."
   },
   {
     "id": "etereos",
@@ -67,7 +71,8 @@
     "printedPage": "10–11",
     "text": "Los Etéreos son coleccionistas de Artefactos. Una vez por turno pueden robar un Artefacto de una Región adyacente a una que ya estén ocupando (para ello, se mueve la ficha del Artefacto a la Región desde la que se haya realizado el robo, pudiéndolo utilizar de inmediato), O pueden conquistar cualquier Región adyacente que contenga un Lugar legendario con un coste de 2 fichas menos de lo normal, aunque se sigue necesitando un mínimo de 1 ficha para la conquista.",
     "summary": "Roba un Artefacto adyacente o conquista un Lugar adyacente con 2 fichas menos.",
-    "decline": ""
+    "decline": "",
+    "aid": "Una vez por turno pueden robar un Artefacto moviéndolo de una Región adyacente a una que ocupen, O pueden conquistar cualquier Región adyacente que contenga un Lugar legendario con un coste de 2 fichas menos de lo normal, aunque se sigue necesitando un mínimo de 1 ficha para la conquista."
   },
   {
     "id": "goblins",
@@ -79,9 +84,10 @@
     "image": "assets/races/goblins.webp",
     "sourcePage": 6,
     "printedPage": "10–11",
-    "text": "Al final de su turno, los Goblins pueden colocar Bombas en las Regiones adyacentes ocupadas por Razas Activas Activas de sus oponentes. Al elegir a los Goblins, el jugador deberá mezclar boca abajo las 12 fichas de Bomba y colocarlas en una pila a su lado. Para colocar fichas de Bombas en las Regiones, el jugador robará las fichas superiores de la pila de bombas y, sin mirar su contenido, las colocará boca abajo en las Regiones seleccionadas. Cada Región solo puede contener 1 ficha de Bomba. Al inicio de su siguiente turno, por cada Región con Bomba que siga ocupada por una Raza enemiga (incluso si la Raza ha entrado en Declive), el jugador revelará su ficha de Bomba: en caso de explosión, la Región se considera conquistada (el oponente pierde 1 ficha de Raza y devuelve las demás a su mano para redistribuirlas), con la salvedad de que permanece vacía. Si la Bomba no explota, no sucede nada. Independientemente del resultado, el jugador deberá devolver la ficha de Bomba a la caja del juego. Si la Región se queda vacía antes del siguiente turno, devolverá la Bomba a la parte superior de la pila de Bombas sin mirar su contenido. Cuando los Goblins entren en Declive, revelarán las fichas de Bomba que colocaron en el turno anterior, y aplicarán su efecto con normalidad. Si no quedan fichas en la pila de fichas de Bomba, los Goblins no podrán colocar fichas de Bomba en los tableros.",
+    "text": "Al final de su turno, los Goblins pueden colocar Bombas en las Regiones adyacentes ocupadas por Razas Activas de sus oponentes. Al elegir a los Goblins, el jugador deberá mezclar boca abajo las 12 fichas de Bomba y colocarlas en una pila a su lado. Para colocar fichas de Bombas en las Regiones, el jugador robará las fichas superiores de la pila de bombas y, sin mirar su contenido, las colocará boca abajo en las Regiones seleccionadas. Cada Región solo puede contener 1 ficha de Bomba. Al inicio de su siguiente turno, por cada Región con Bomba que siga ocupada por una Raza enemiga (incluso si la Raza ha entrado en Declive), el jugador revelará su ficha de Bomba: en caso de explosión, la Región se considera conquistada (el oponente pierde 1 ficha de Raza y devuelve las demás a su mano para redistribuirlas), con la salvedad de que permanece vacía. Si la Bomba no explota, no sucede nada. Independientemente del resultado, el jugador deberá devolver la ficha de Bomba a la caja del juego. Si la Región se queda vacía antes del siguiente turno, devolverá la Bomba a la parte superior de la pila de Bombas sin mirar su contenido. Cuando los Goblins entren en Declive, revelarán las fichas de Bomba que colocaron en el turno anterior, y aplicarán su efecto con normalidad. Si no quedan fichas en la pila de fichas de Bomba, los Goblins no podrán colocar fichas de Bomba en los tableros.",
     "summary": "Coloca Bombas en regiones adyacentes ocupadas por Razas Activas enemigas.",
-    "decline": "Al entrar en Declive, revela las Bombas colocadas el turno anterior y aplica su efecto. No coloca nuevas Bombas."
+    "decline": "Al entrar en Declive, revela las Bombas colocadas el turno anterior y aplica su efecto. No coloca nuevas Bombas.",
+    "aid": "Al final de su turno, pueden poner 1 Bomba boca abajo en cada una de las Regiones adyacentes que estén ocupadas por fichas de Raza Activa de sus oponentes. Al inicio de su siguiente turno revelarán las fichas: en caso de explosión conquistarán la Región, pero dejándola vacía; si no explota, no pasa nada. En ambos casos se descarta la ficha de Bomba. Si la Región está vacía al inicio de su turno, devolverán la ficha de Bomba a la parte superior de la pila de Bombas."
   },
   {
     "id": "humanos",
@@ -95,7 +101,8 @@
     "printedPage": "10–11",
     "text": "Los Humanos pueden designar Regiones estratégicas para aquellos jugadores que no pertenezcan a la Horda. Al final de cada uno de sus turnos, colocan sus 2 fichas de Objetivo militar (recuperándolas de otras Regiones si es necesario) en 2 Regiones diferentes que no estén bajo el control de la Alianza. Si cualquier jugador que no pertenezca a la Horda (incluyendo a los Humanos) conquista con éxito una Región con 1 ficha de Objetivo militar, obtendrá 2 Monedas de Victoria adicionales, y luego devolverá la ficha de Objetivo militar al jugador que controle a los Humanos, que también obtiene 2 Monedas de Victoria (si no fue quien conquistó dicha Región). Si cualquier jugador perteneciente a la Horda conquista una Región con 1 ficha de Objetivo militar, no sucede nada y la ficha se queda en dicha región.",
     "summary": "Coloca 2 Objetivos militares que recompensan las conquistas de razas ajenas a la Horda.",
-    "decline": ""
+    "decline": "",
+    "aid": "Al final de su turno colocan 2 Objetivos militares en Regiones diferentes que no estén ocupadas por la Alianza. Si una Raza que no pertenezca a la Horda (incluyendo a los Humanos) conquista una Región con una de esas fichas, esa Raza ganará 2 Monedas de Victoria adicionales. Los Humanos también ganan 2 Monedas de Victoria si no fueron ellos quienes conquistaron la Región con el Objetivo militar."
   },
   {
     "id": "elfos-noche",
@@ -109,7 +116,8 @@
     "printedPage": "10–11",
     "text": "Los Elfos de la noche pueden conquistar Regiones de Bosque utilizando 1 ficha de Raza menos de lo normal (aunque se sigue necesitando un mínimo de 1 ficha para la conquista). Cada vez que los Elfos de la noche conquisten una Región con Bosque, pondrán un Muro de fuegos fatuos en ella. Un Muro de fuegos fatuos cuenta como 1 ficha para la defensa, y permanece en la Región, aunque los Elfos de la noche entren en Declive. Retira del tablero los Muros de fuegos fatuos cuando la Región que ocupen sea conquistada o quede vacía.",
     "summary": "Bosques: conquista con 1 ficha menos y coloca un Muro de fuegos fatuos.",
-    "decline": "Los Muros de fuegos fatuos ya colocados dan +1 defensa. Se retiran si su región se conquista o queda vacía."
+    "decline": "Los Muros de fuegos fatuos ya colocados dan +1 defensa. Se retiran si su región se conquista o queda vacía.",
+    "aid": "Los Elfos de la noche pueden conquistar Regiones de Bosque utilizando 1 ficha de Raza menos de lo normal (aunque se sigue necesitando un mínimo de 1 ficha para la conquista). También colocan 1 ficha de Muro de fuegos fatuos (defensa +1) en sus Regiones de Bosque. Estos Muros permanecen en la Región aunque los Elfos de la noche entren en Declive, pero deberás retirarlos cuando la Región sea conquistada o quede vacía."
   },
   {
     "id": "huargen",
@@ -123,7 +131,8 @@
     "printedPage": "10–11",
     "text": "Al inicio de cada uno de sus turnos, los Huargen deben elegir entre su forma humana para ganar de inmediato 2 Monedas de Victoria, o su forma Huargen para pagar 1 Moneda de Victoria y que todas sus conquistas del turno necesiten 1 ficha de Raza menos de lo normal (aunque se sigue necesitando un mínimo de 1 ficha para la conquista).",
     "summary": "Elige: gana 2 monedas o paga 1 para conquistar con 1 ficha menos.",
-    "decline": ""
+    "decline": "",
+    "aid": "Al inicio de cada turno, los Huargen deben elegir entre su forma humana para ganar de inmediato 2 Monedas de Victoria, o su forma Huargen para pagar 1 Moneda de Victoria y que todas sus conquistas del turno necesiten 1 ficha de Raza menos de lo normal (aunque se sigue necesitando un mínimo de 1 ficha para la conquista)."
   },
   {
     "id": "renegados",
@@ -137,7 +146,8 @@
     "printedPage": "12–13",
     "text": "Los Renegados pueden reclutar a los cadáveres de sus enemigos. Cada vez que provoquen la pérdida de 1 ficha de Raza (Activa o en Declive), pueden gastar 1 Moneda de Victoria para recibir 1 ficha de Renegado adicional. Estas fichas se obtienen después de la última conquista del turno, antes del paso de Redistribución de las Tropas, por lo que no se pueden utilizar para realizar conquistas hasta el siguiente turno.",
     "summary": "Por cada baja provocada, paga 1 moneda para reclutar un Renegado antes de redistribuir.",
-    "decline": ""
+    "decline": "",
+    "aid": "Cada vez que provoquen la pérdida de 1 ficha de Raza (Activa o en Declive), pueden gastar 1 Moneda de Victoria para recibir 1 ficha de Renegado adicional antes del paso de Redistribución de Tropas."
   },
   {
     "id": "kobolds",
@@ -151,7 +161,8 @@
     "printedPage": "12–13",
     "text": "Habitantes del mundo subterráneo, los Kóbolds pueden aparecer en cualquier Caverna: pueden atacar cualquier Región de Caverna como si fuera adyacente. Para su primera conquista, los Kóbolds pueden usar una Región de Caverna como Región de entrada. Si lo hacen, no pagan la ficha de Raza adicional por coste de viaje.",
     "summary": "Las Cavernas se consideran adyacentes; puedes entrar por ellas sin coste de viaje.",
-    "decline": ""
+    "decline": "",
+    "aid": "Pueden atacar cualquier Región de Caverna como si fuera adyacente. Para su primera conquista, los Kóbolds pueden usar una Región de Caverna como Región de entrada y, si lo hacen, no pagan la ficha de Raza adicional por coste de viaje."
   },
   {
     "id": "nagas",
@@ -165,7 +176,8 @@
     "printedPage": "12–13",
     "text": "Los Nagas solían vivir bajo la superficie del océano, por lo que, a diferencia de las demás Razas, pueden conquistar Regiones de Lago y de Mar. Los Nagas pueden realizar su primera conquista (gastando 2 fichas de Raza) en Regiones de Lago o de Mar, y expandirse a partir de ahí. Los Nagas permanecen en las Regiones de Lago o de Mar cuando entran en Declive.",
     "summary": "Conquista Mares y Lagos y puede empezar en ellos.",
-    "decline": "Permanece en las Regiones de Mar y Lago al entrar en Declive."
+    "decline": "Permanece en las Regiones de Mar y Lago al entrar en Declive.",
+    "aid": "Pueden conquistar Regiones de Mar y de Lago. Su primera conquista puede ser una Región de Mar o de Lago. Los Nagas permanecen en las Regiones de Mar o de Lago cuando entran en Declive."
   },
   {
     "id": "orcos",
@@ -179,7 +191,8 @@
     "printedPage": "12–13",
     "text": "Los Orcos son conquistadores natos. Por cada Región ocupada por la Alianza que logran conquistar, obtienen una Moneda de Victoria adicional. Esta capacidad es acumulativa, y se añade a la bonificación por Facción que puedan obtener.",
     "summary": "+1 moneda por cada región de la Alianza conquistada, además del bono de Facción.",
-    "decline": ""
+    "decline": "",
+    "aid": "Por cada Región ocupada por la Alianza que logran conquistar, obtienen 1 Moneda de Victoria adicional al final del turno. Esta capacidad es acumulativa y se añade a la bonificación por Facción que puedan obtener."
   },
   {
     "id": "pandaren",
@@ -193,7 +206,8 @@
     "printedPage": "12–13",
     "text": "Al final de cada turno, los Pandaren entregan 1 ficha de Armonía a cada oponente cuya Raza activa no haya sido atacada por ellos durante ese turno. Esto incluye también a los jugadores que, en el primer turno de la partida, todavía no tengan ninguna Raza. Un jugador con una ficha de Armonía debe pagar 2 Monedas de Victoria a los Pandaren antes de atacarlos (ya sea mediante una conquista o forzando a que retiren una o más de sus fichas de Raza de cualquier otra manera). Si un oponente ataca varias Regiones de los Pandaren durante un mismo turno, las 2 Monedas de Victoria se pagan solo una vez. Los Pandaren recuperan cada ficha de Armonía al comienzo de cada turno.",
     "summary": "Entrega Armonía a los rivales no atacados: deben pagar 2 monedas antes de atacarte.",
-    "decline": ""
+    "decline": "",
+    "aid": "Al final de cada turno los Pandaren entregan 1 ficha de Armonía a cada oponente a cuya Raza Activa no hayan atacado durante ese turno. Un jugador con una ficha de Armonía debe pagar 2 Monedas de Victoria a los Pandaren antes de atacarlos."
   },
   {
     "id": "trols",
@@ -207,7 +221,8 @@
     "printedPage": "12–13",
     "text": "Conocidos por su astucia guerrera, los Trols pueden conquistar cualquier Región que no esté vacía utilizando 1 ficha de Raza menos de lo normal (aunque se sigue necesitando un mínimo de 1 ficha para la conquista).",
     "summary": "Conquista regiones ocupadas con 1 ficha menos; mínimo 1.",
-    "decline": ""
+    "decline": "",
+    "aid": "Los Trols pueden conquistar cualquier Región que no esté vacía utilizando 1 ficha de Raza menos de lo normal (aunque siguen necesitando un mínimo de 1 ficha para la conquista)."
   },
   {
     "id": "tauren",
@@ -221,7 +236,8 @@
     "printedPage": "12–13",
     "text": "Estos guerreros de gran tamaño y resistencia nunca pueden ocupar (ni conquistar) una Región utilizando menos de 2 fichas de Raza. Sin embargo, siguen perdiendo 1 ficha cuando son conquistados. En ninguna circunstancia puede haber 1 ficha de Tauren sola, ni siquiera durante el paso de Preparar Tropas. Si por cualquier razón se queda sola alguna ficha de Tauren, el jugador de los Tauren debe recolocarla en otra Región que ya controle. Al entrar en Declive, se dejan 2 fichas de Raza en cada Región, en lugar de una.",
     "summary": "Necesita al menos 2 fichas para conquistar u ocupar cada región.",
-    "decline": "Deja 2 fichas de Tauren en cada región al entrar en Declive, en lugar de 1."
+    "decline": "Deja 2 fichas de Tauren en cada región al entrar en Declive, en lugar de 1.",
+    "aid": "No pueden ocupar ni conquistar una Región utilizando menos de 2 fichas de Raza. Al entrar en Declive, dejan 2 fichas de Raza en cada Región, en lugar de una."
   },
   {
     "id": "acuartelados",
@@ -235,7 +251,8 @@
     "printedPage": "12–13",
     "text": "Los Acuartelados son grandes constructores de fortificaciones, y colocan 1 ficha de Fuerte en cada Región que ocupan. El Fuerte aumenta la defensa de la Región en uno (como si hubiera una ficha más de su Raza). Además, las fichas de Fuerte permanecen en el tablero después de que la Raza entre en Declive. Las fichas de Fuerte se descartan si la Región es conquistada o se queda vacía por cualquier motivo. Solo puede haber 1 ficha de Fuerte por Región, y un máximo de 10 fichas de Fuerte en el tablero.",
     "summary": "+1 defensa por Fuerte; hasta 10 Fuertes, uno por región.",
-    "decline": "Los Fuertes existentes permanecen y dan +1 defensa. Se retiran si la región se conquista o queda vacía; no se construyen nuevos."
+    "decline": "Los Fuertes existentes permanecen y dan +1 defensa. Se retiran si la región se conquista o queda vacía; no se construyen nuevos.",
+    "aid": "Ponen 1 Fuerte en cada Región que ocupan. Los Fuertes aumentan en uno la defensa de la Región y permanecen en el tablero cuando la Raza entra en Declive (máximo de 1 Fuerte por Región y de 10 en el tablero)."
   },
   {
     "id": "arqueologos",
@@ -249,7 +266,8 @@
     "printedPage": "12–13",
     "text": "A esta Raza de eruditos les encanta estudiar antigüedades y sitios extraños: reciben 1 Moneda de Victoria adicional por cada Artefacto y cada Lugar legendario que controlen al final del turno.",
     "summary": "+1 moneda por cada Artefacto y Lugar legendario controlado.",
-    "decline": ""
+    "decline": "",
+    "aid": "Reciben 1 Moneda de Victoria adicional por cada Artefacto y cada Lugar legendario que controlen al final del turno."
   },
   {
     "id": "caminalodos",
@@ -263,7 +281,8 @@
     "printedPage": "12–13",
     "text": "Los Caminalodos obtienen 1 Moneda de Victoria adicional por cada Región de Pantano que controlen al final del turno.",
     "summary": "+1 moneda por cada Pantano controlado.",
-    "decline": ""
+    "decline": "",
+    "aid": "Obtienen 1 Moneda de Victoria adicional por cada Región de Pantano que controlen al final del turno."
   },
   {
     "id": "campeones",
@@ -277,7 +296,8 @@
     "printedPage": "12–13",
     "text": "Esta Raza controla a un poderoso Campeón. Una vez por turno, puede conquistar una Región adyacente de forma gratuita, independientemente del número de fichas y defensas enemigas que haya. Una vez conquistada, coloca la ficha de Campeón en esa Región. El Campeón cuenta como 1 ficha de Raza para la defensa. Si otro jugador conquista la Región donde se encuentra el Campeón, este será tomado prisionero. No se descarta ninguna otra ficha de Raza defensiva. El dueño del Campeón debe pagar inmediatamente a su oponente un rescate de 1 Moneda de Victoria para recuperarlo. Luego lo redistribuye como una ficha de Raza normal, para poder usarlo de nuevo en su siguiente turno.",
     "summary": "Una conquista adyacente gratis por turno con el Campeón. Rescate: 1 moneda.",
-    "decline": ""
+    "decline": "",
+    "aid": "Una vez por turno, pueden conquistar una Región adyacente de forma gratuita, independientemente del número de fichas y defensas enemigas que haya, poniendo la ficha de Campeón en esa Región. El Campeón cuenta como 1 ficha de Raza para la defensa. Si otro jugador conquista la Región con el Campeón, este será tomado prisionero. No se descarta ninguna otra ficha de Raza defensiva. El dueño del Campeón debe pagar inmediatamente a su oponente un rescate de 1 Moneda de Victoria para recuperarlo."
   },
   {
     "id": "pantanos",
@@ -291,7 +311,8 @@
     "printedPage": "12–13",
     "text": "Los oponentes deben pagar 1 Moneda de Victoria a la Raza con este Poder especial antes de conquistar una Región de Pantano que esta esté ocupando. Este Poder especial sigue activo cuando la Raza está en Declive.",
     "summary": "El rival paga 1 moneda antes de conquistar uno de tus Pantanos.",
-    "decline": "Los rivales siguen pagando 1 moneda antes de conquistar un Pantano ocupado por esta raza."
+    "decline": "Los rivales siguen pagando 1 moneda antes de conquistar un Pantano ocupado por esta raza.",
+    "aid": "Los oponentes deben pagar 1 Moneda de Victoria a la Raza con este Poder especial si conquistan una Región de Pantano que esta esté ocupando. Este Poder especial sigue activo cuando la Raza está en Declive."
   },
   {
     "id": "defensivos",
@@ -305,7 +326,8 @@
     "printedPage": "12–13",
     "text": "Al final de su turno, la Raza con este Poder especial coloca 1 ficha de Torre de vigilancia en cada una de sus Regiones con Tierra de labranza donde tenga el control de la mayoría de sus Regiones adyacentes (es decir, que controle más Regiones que cualquier otra Raza Activa o en Declive), y elimina cualquier Torre de vigilancia de aquellas Regiones de Tierra de labranza en las que ya no tenga esa mayoría. Una ficha de Torre de vigilancia hace que una Región sea inmune a cualquier intento de conquista o poder.",
     "summary": "Torres inmunes en Tierras de labranza donde domines más regiones vecinas.",
-    "decline": ""
+    "decline": "",
+    "aid": "Colocan 1 Torre de vigilancia en cada una de sus Regiones con Tierra de labranza donde tengan el control de la mayoría de sus Regiones adyacentes. Una ficha de Torre de vigilancia hace que una Región sea inmune a cualquier poder o intento de conquista."
   },
   {
     "id": "enfurecidos",
@@ -319,7 +341,8 @@
     "printedPage": "12–13",
     "text": "Por cada conquista de una Región con al menos 2 fichas de Raza defensoras, la Raza con este Poder especial obtiene tantas Monedas de Victoria adicionales como el número de fichas de Raza defensoras.",
     "summary": "Conquista contra 2 o más fichas: gana tantas monedas como fichas defensoras.",
-    "decline": ""
+    "decline": "",
+    "aid": "Obtienen tantas Monedas de Victoria adicionales como el número de fichas de Raza defensoras, siempre y cuando realicen conquistas en Regiones con 2 o más fichas de Raza."
   },
   {
     "id": "exploradores",
@@ -333,7 +356,8 @@
     "printedPage": "12–13",
     "text": "Los Exploradores obtienen 1 Moneda de Victoria adicional por cada tablero en el que ocupen al menos una Región al final del turno.",
     "summary": "+1 moneda por cada tablero donde ocupes al menos una región.",
-    "decline": ""
+    "decline": "",
+    "aid": "Obtienen 1 Moneda de Victoria adicional por cada tablero en el que ocupan al menos una Región."
   },
   {
     "id": "forestales",
@@ -347,7 +371,8 @@
     "printedPage": "12–13",
     "text": "Los Forestales aman los bosques y obtienen 1 Moneda de Victoria adicional por cada Región de Bosque que controlen al final del turno.",
     "summary": "+1 moneda por cada Bosque controlado.",
-    "decline": ""
+    "decline": "",
+    "aid": "Obtienen 1 Moneda de Victoria adicional por cada Región de Bosque que controlen al final del turno."
   },
   {
     "id": "granjeros",
@@ -361,7 +386,8 @@
     "printedPage": "12–13",
     "text": "Los Granjeros obtienen 1 Moneda de Victoria adicional por cada Región de Tierra de labranza que controlen al final del turno.",
     "summary": "+1 moneda por cada Tierra de labranza controlada.",
-    "decline": ""
+    "decline": "",
+    "aid": "Obtienen 1 Moneda de Victoria adicional por cada Región de Tierra de labranza que controlen al final del turno."
   },
   {
     "id": "herboristas",
@@ -375,7 +401,8 @@
     "printedPage": "12–13",
     "text": "Los Herboristas entienden el poder de las plantas, y obtienen 1 Moneda de Victoria adicional por cada Región de Colina que controlen al final del turno.",
     "summary": "+1 moneda por cada Colina controlada.",
-    "decline": ""
+    "decline": "",
+    "aid": "Obtienen 1 Moneda de Victoria adicional por cada Región de Colina que controlen al final del turno."
   },
   {
     "id": "herreros",
@@ -389,7 +416,8 @@
     "printedPage": "12–13",
     "text": "Una Raza con este Poder es capaz de forjar magníficas armas: puede conquistar todas las Regiones utilizando 1 ficha de Raza menos de lo normal (aunque se sigue necesitando un mínimo de 1 ficha para la conquista).",
     "summary": "Todas las conquistas cuestan 1 ficha menos; mínimo 1.",
-    "decline": ""
+    "decline": "",
+    "aid": "Pueden conquistar todas las Regiones utilizando 1 ficha de Raza menos de lo normal (aunque se sigue necesitando un mínimo de 1 ficha para la conquista)."
   },
   {
     "id": "intimidadores",
@@ -403,7 +431,8 @@
     "printedPage": "12–13",
     "text": "Estos maestros de la manipulación pueden mover, tres veces por turno, 1 ficha de Raza de un oponente desde una Región vecina hasta otra controlada por la misma Raza (si hay alguna; de lo contrario, la ficha se descarta). Esto se lleva a cabo independientemente de que la Raza esté Activa o en Declive, y puede hacerse en 3 Regiones diferentes, o varias veces en la misma Región: ◆ Los Múrlocs siempre se descartan. ◆ Los Muros de fuegos fatuos y los Fuertes, en caso de que los haya, se descartan (cuenta como el uso de un poder, similar al Poder racial) antes que las fichas de Raza. ◆ Este Poder especial debe ser usado antes de la conquista final del turno.",
     "summary": "Hasta 3 veces por turno, desplaza una ficha enemiga de una región adyacente.",
-    "decline": ""
+    "decline": "",
+    "aid": "Pueden, tres veces por turno, mover 1 ficha de Raza enemiga de una Región adyacente a otra Región controlada por la misma Raza (descarta la ficha si no hay más Regiones, o si se trata de una ficha de Múrloc)."
   },
   {
     "id": "maestros-batalla",
@@ -417,7 +446,8 @@
     "printedPage": "12–13",
     "text": "La Raza con este poder vive para vencer en las batallas. Cada vez que conquista una Región que no está vacía, recibe 1 Moneda de Victoria adicional.",
     "summary": "+1 moneda por cada región ocupada que conquistes.",
-    "decline": ""
+    "decline": "",
+    "aid": "Cada vez que conquistan una Región que no está vacía, reciben 1 Moneda de Victoria adicional."
   },
   {
     "id": "maestros-bestias",
@@ -431,7 +461,8 @@
     "printedPage": "12–13",
     "text": "Ser capaz de domar a las bestias puede ser muy útil en la batalla. Al inicio de cada uno de sus turnos, la Raza con este Poder especial se descarta de todas sus fichas de Bestia. Después de comprobar el número de Regiones de Colina que controla, recibe ese mismo número de fichas de Bestia. Estas fichas se consideran fichas de Raza, y se pueden utilizar para realizar conquistas y redistribuir como tal al final del turno. Sin embargo, cuando se conquista una Región con al menos 1 ficha de Bestia, se debe descartar una de esas fichas como pérdida, y todas las fichas restantes se redistribuyen con normalidad.",
     "summary": "Renueva tus Bestias al empezar: una por cada Colina controlada.",
-    "decline": ""
+    "decline": "",
+    "aid": "Al inicio de cada uno de sus turnos, se descartan de todas sus fichas de Bestia. Después comprueban el número de Regiones de Colina que controlan, y reciben ese mismo número de fichas de Bestia. Estas fichas se consideran fichas de Raza. Sin embargo, cuando se conquista una Región con al menos 1 ficha de Bestia, se debe descartar una de esas fichas como pérdida, mientras que todas las fichas restantes se redistribuyen con normalidad."
   },
   {
     "id": "magos-portal",
@@ -445,7 +476,8 @@
     "printedPage": "12–13",
     "text": "Los Magos de portal pueden intercambiar, dos veces por turno, todas las fichas que se encuentren entre dos Regiones Mágicas (exceptuando las fichas de Montaña y de Lugar legendario).",
     "summary": "Intercambia fichas entre dos Regiones Mágicas, hasta 2 veces por turno.",
-    "decline": ""
+    "decline": "",
+    "aid": "Pueden intercambiar, dos veces por turno, todas las fichas que se encuentren entre dos Regiones Mágicas (exceptuando las fichas de Montaña y de Lugar legendario)."
   },
   {
     "id": "mineros",
@@ -459,7 +491,8 @@
     "printedPage": "12–13",
     "text": "Los Mineros ansían piedras preciosas, y obtienen 1 Moneda de Victoria adicional por cada Región de Caverna que controlen al final del turno.",
     "summary": "+1 moneda por cada Caverna controlada.",
-    "decline": ""
+    "decline": "",
+    "aid": "Obtienen 1 Moneda de Victoria adicional por cada Región de Caverna que controlen al final del turno."
   },
   {
     "id": "montaraces",
@@ -473,7 +506,8 @@
     "printedPage": "12–13",
     "text": "Los Montaraces obtienen 1 Moneda de Victoria adicional por cada Región de Montaña que controlen al final del turno.",
     "summary": "+1 moneda por cada Montaña controlada.",
-    "decline": ""
+    "decline": "",
+    "aid": "Obtienen 1 Moneda de Victoria adicional por cada Región de Montaña que controlen al final del turno."
   },
   {
     "id": "navegantes",
@@ -487,7 +521,8 @@
     "printedPage": "12–13",
     "text": "Estos expertos viajeros no pagan la ficha de Raza adicional que supone el coste de viaje al conquistar una Región de entrada no adyacente de un tablero.",
     "summary": "No paga la ficha adicional de viaje por una entrada no adyacente.",
-    "decline": ""
+    "decline": "",
+    "aid": "No pagan la ficha de Raza adicional que supone el coste de viaje al conquistar una Región de entrada no adyacente de un tablero."
   },
   {
     "id": "pescadores",
@@ -501,7 +536,8 @@
     "printedPage": "12–13",
     "text": "Los Pescadores obtienen 1 Moneda de Victoria adicional por cada Región que controlen al final del turno y que se encuentre adyacente a un Lago o a un Mar.",
     "summary": "+1 moneda por cada región controlada junto a un Mar o Lago.",
-    "decline": ""
+    "decline": "",
+    "aid": "Obtienen 1 Moneda de Victoria adicional por cada Región que controlen adyacente a un Lago o a un Mar."
   },
   {
     "id": "agonia-escarcha",

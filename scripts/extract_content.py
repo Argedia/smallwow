@@ -11,9 +11,22 @@ helper = fitz.open(ROOT / 'sb_helper_es.pdf')
 (ROOT / 'src/data').mkdir(parents=True, exist_ok=True)
 (ROOT / 'assets').mkdir(exist_ok=True)
 
+def dedupe(text):
+    """Collapse a phrase repeated right after itself.
+
+    Both PDFs carry overlapping duplicate text layers in places (for example
+    "Mientras tenga al menos 1 ficha de Raza sin usar," twice on one printed
+    line, or "intento final final"): the page shows it once, the text has it twice.
+    """
+    previous = None
+    while previous != text:
+        previous = text
+        text = re.sub(r'\b(\w[^.]{0,80}?\w[,;]?) \1(?=[\s,;.:]|$)', r'\1', text, flags=re.I)
+    return text
+
 def blocks(page, indices):
     bs = doc[page - 1].get_text('blocks')
-    return re.sub(r'\s+', ' ', ' '.join(bs[i][4] for i in indices)).replace('\x07', '').strip()
+    return dedupe(re.sub(r'\s+', ' ', ' '.join(bs[i][4] for i in indices)).replace('\x07', '').strip())
 
 # Full-card artwork (art + name banner + value), higher resolution than the
 # rules PDF's isolated circle crops. Xrefs from sb_helper_es.pdf page 2.
@@ -130,7 +143,7 @@ aid_blocks = helper[0].get_text('blocks')
 def aid(*indices):
     text = ' '.join(aid_blocks[i][4] for i in indices)
     text = text.replace('\x07', '').replace('\xa0', ' ')
-    return re.sub(r'\s+', ' ', re.sub(r'[◆●]', ' ', text)).strip()
+    return dedupe(re.sub(r'\s+', ' ', re.sub(r'[◆●]', ' ', text)).strip())
 def after_label(text):
     """Drop a leading 'Label:' (the label is stored separately)."""
     return re.sub(r'^[^:]{1,40}:\s*', '', text).strip()
@@ -149,6 +162,16 @@ starts = sorted((cards.index(title), id, title) for id, title in aid_titles.item
 for n, (start, id, title) in enumerate(starts):
     end = starts[n + 1][0] if n + 1 < len(starts) else len(cards)
     next(e for e in entities if e['id'] == id)['aid'] = cards[start + len(title):end].strip()
+
+# Races and powers: page 2 of the aid has one block per card, starting with its
+# name. That wording sits between our short summary and the full rulebook text.
+helper_cards = [' '.join(re.sub(r'[◆●\x07]', ' ', b[4]).split()) for b in helper[1].get_text('blocks')]
+for e in entities:
+    if e['kind'] not in ('race', 'power'):
+        continue
+    block = next((c for c in helper_cards if c.lower().startswith(e['name'].lower() + ' ')), None)
+    assert block, f"no aid text for {e['id']}"
+    e['aid'] = dedupe(block[len(e['name']):].strip())
 
 conquest_final, minimum = aid(11).split('1 ficha como mínimo:')
 # Each point: short answer written for the table (`summary`), the aid's original

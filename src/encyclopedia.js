@@ -196,10 +196,10 @@ export function createEncyclopediaViews({
     return `
       <div class="page-heading"><span class="eyebrow">CONSULTA</span><h1>Enciclopedia</h1></div>
       <div class="aid-main board">
-        <div class="encyclopedia-search">
+        <div class="sticky-bar"><div class="encyclopedia-search">
           <label class="visually-hidden" for="encyclopedia-query">Buscar en la enciclopedia</label>
           <input id="encyclopedia-query" type="search" enterkeyhint="search" placeholder="Raza, poder, regla, efecto…" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(query)}">
-        </div>
+        </div></div>
         <div id="encyclopedia-body">${body(selected, query)}</div>
       </div>`;
   }

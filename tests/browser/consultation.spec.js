@@ -69,7 +69,9 @@ test("a market pair's consultation shows effects, rules and Decline", async ({
   await halves.first().click();
   await expect(page.locator("dialog h2")).toHaveText("Elfos de la noche");
   expect(
-    await page.locator(".source-link").evaluate((link) => link.href),
+    await page
+      .locator("dialog .rule-fold .source-link")
+      .evaluate((link) => link.href),
   ).toMatch(/\/sb_rules_es\.pdf#page=6$/);
   // A related rule opens on top; "Volver" walks back one step at a time.
   const back = page.locator('dialog [data-action="dialog-back"]');

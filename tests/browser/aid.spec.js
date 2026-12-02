@@ -31,13 +31,25 @@ test("turn summary and encyclopedia open aid and rulebook details", async ({
   ).toHaveCount(1);
   await expect(firstEntry).not.toContainText("(ancla)");
   await page.locator('[data-action="aid"][data-id="siguientes"]').click();
+  // One dialog: where in the turn, the topic, the official summary's wording
+  // and, folded underneath, the full rulebook text.
+  await expect(page.locator("dialog .eyebrow")).toHaveText(
+    "TURNO · 2. CONQUISTA REGIONES",
+  );
   await expect(page.locator("dialog h2")).toHaveText("Siguientes conquistas");
-  await expect(page.locator("dialog .original-rule")).toContainText(
+  await expect(page.locator("dialog .official")).toContainText(
     "Se necesitan: 2 fichas de Raza",
   );
-  await page.locator('dialog [data-action="detail"]').click();
-  await expect(page.locator("dialog h2")).toHaveText("Siguientes conquistas");
-  await expect(page.locator("dialog .eyebrow").nth(1)).toHaveText("Regla");
+  await expect(page.locator("dialog .official .source-link")).toContainText(
+    "Resumen oficial · p. 1",
+  );
+  const rulebook = page.locator("dialog .rule-fold .original-rule");
+  await expect(rulebook.first()).not.toBeVisible();
+  await page.locator("dialog .rule-fold summary").click();
+  await expect(rulebook.first()).toBeVisible();
+  await expect(page.locator("dialog .rule-fold")).toContainText(
+    "El jugador activo puede repetir",
+  );
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Enciclopedia" }).click();
@@ -76,14 +88,28 @@ test("turn summary and encyclopedia open aid and rulebook details", async ({
   await expect(page.locator(".board-panel .selector-card")).toHaveCount(48);
   await races.click();
   await page.locator('.selector-card[data-id="renegados"]').click();
+  // Three levels of detail: our short answer on the card, the official
+  // summary's wording in the dialog (races: page 2 of the aid sheet) and the
+  // full rulebook text folded underneath.
+  await expect(page.locator("dialog .eyebrow")).toHaveText("RAZA");
   await expect(page.locator("dialog h2")).toHaveText("Renegados");
   await expect(page.locator("dialog .faction-chip")).toHaveText("Horda");
-  // The Decline box only appears when there is something in Decline.
-  await expect(page.locator("dialog .decline-note")).toHaveCount(0);
+  await expect(page.locator("dialog .official")).toContainText(
+    "Cada vez que provoquen la pérdida de 1 ficha de Raza",
+  );
+  await expect(page.locator("dialog .official .source-link")).toContainText(
+    "Resumen oficial · p. 2",
+  );
+  await expect(page.locator("dialog")).not.toContainText(
+    "paga 1 moneda para reclutar",
+  );
+  await expect(page.locator("dialog .rule-fold")).not.toHaveAttribute("open");
+  // "En Declive:" only appears when there is something in Decline.
+  await expect(page.locator("dialog .decline-line")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.locator('.selector-card[data-id="elfos-noche"]').click();
-  await expect(page.locator("dialog .decline-note h3")).toHaveText(
-    "En Declive",
+  await expect(page.locator("dialog .decline-line")).toContainText(
+    "En Declive:",
   );
   await page.keyboard.press("Escape");
   await page.locator('[data-action="board-tab"][data-tab="poderes"]').click();
@@ -103,12 +129,26 @@ test("turn summary and encyclopedia open aid and rulebook details", async ({
   await expect(
     page.locator('[data-action="board-tab"][data-tab="lugares"]'),
   ).toHaveAttribute("aria-pressed", "true");
+  // Artifacts and places: the official summary from page 1 of the aid sheet.
   await page.locator('.selector-card[data-id="pozo-eternidad"]').click();
-  await expect(page.locator("dialog .original-heading")).toHaveText([
-    "Hoja de ayuda",
-    "Reglamento",
-  ]);
+  await expect(page.locator("dialog .eyebrow")).toHaveText("LUGAR LEGENDARIO");
+  await expect(page.locator("dialog .official .source-link")).toContainText(
+    "Resumen oficial · p. 1",
+  );
   await page.keyboard.press("Escape");
+  // General rules have no official summary: their rulebook text shows open,
+  // in short paragraphs.
+  await page.locator('[data-action="board-tab"][data-tab="reglas"]').click();
+  await page.locator('.board-panel [data-id="declive"]').click();
+  await expect(page.locator("dialog .eyebrow")).toHaveText("REGLA");
+  await expect(page.locator("dialog .official")).toHaveCount(0);
+  await expect(page.locator("dialog .rule-fold")).toHaveAttribute("open");
+  expect(
+    await page.locator("dialog .rule-fold .original-rule").count(),
+  ).toBeGreaterThan(4);
+  await page.keyboard.press("Escape");
+  await page.locator('[data-action="board-tab"][data-tab="reglas"]').click();
+  await page.locator('[data-action="board-tab"][data-tab="lugares"]').click();
   await page.locator('[data-action="board-tab"][data-tab="terrenos"]').click();
   await expect(page.locator(".board-panel .selector-card")).toHaveCount(0);
   await expect(page.locator(".terrain-card")).toHaveCount(6);
