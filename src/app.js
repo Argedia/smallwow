@@ -74,7 +74,25 @@ const sectionFromHash = () =>
     ? "enciclopedia"
     : (SECTIONS.find((item) => `#${item.id}` === location.hash)?.id ?? "mesa");
 let section = sectionFromHash();
-let boardTab = encyclopedia.tabs[0];
+// Encyclopedia filter: none (everything) or one group; kept across sections
+// and reloads.
+const BOARD_TAB_KEY = "smallwow.encyclopedia.tab";
+let boardTab = null;
+try {
+  const stored = localStorage.getItem(BOARD_TAB_KEY);
+  if (encyclopedia.tabs.includes(stored)) boardTab = stored;
+} catch {
+  // Storage blocked: start with everything.
+}
+function setBoardTab(tab) {
+  boardTab = tab;
+  try {
+    if (tab) localStorage.setItem(BOARD_TAB_KEY, tab);
+    else localStorage.removeItem(BOARD_TAB_KEY);
+  } catch {
+    // The filter still works for this visit.
+  }
+}
 let encyclopediaQuery = "";
 let mesaTab = "mercado";
 const labels = {
@@ -136,7 +154,7 @@ function notify(message, undoable = false) {
 function render() {
   app.innerHTML = `
     <header class="header"><div class="header-inner">
-      <img class="logo" src="assets/branding/logo.webp" alt="Small World of Warcraft">
+      <img class="logo" src="assets/branding/logo.webp" alt="Small World of Warcraft" width="532" height="214">
       <nav class="sections" aria-label="Secciones">${SECTIONS.map(
         (item) =>
           `<button class="section-tab" data-action="view" data-view="${item.id}" ${item.id === section ? 'aria-current="page"' : ""}>${item.icon}<span>${item.label}</span></button>`,
@@ -154,7 +172,55 @@ function render() {
     </main>
     <footer><span title="Reglas e ilustraciones originales">© 2020 Days of Wonder / Blizzard</span><a href="sb_helper_es.pdf" target="_blank" rel="noopener">Hoja de ayuda ↗</a><a href="sb_rules_es.pdf" target="_blank" rel="noopener">Reglamento ↗</a></footer>`;
   revealBoardTab();
+  measureHeader();
 }
+
+// Desktop keeps the top bar stuck at the top; sticky parts sit under it.
+function measureHeader() {
+  const header = app.querySelector(".header");
+  document.documentElement.style.setProperty(
+    "--header-h",
+    `${header?.offsetHeight ?? 0}px`,
+  );
+}
+window.addEventListener("resize", measureHeader);
+
+// Each screen is left where it was: every section and every tab inside it
+// (Mesa tabs, encyclopedia groups) keeps its own scroll position.
+const scrollMemory = new Map();
+const screenKey = () =>
+  section === "mesa"
+    ? `mesa:${mesaTab}`
+    : section === "enciclopedia"
+      ? `enciclopedia:${boardTab ?? "todo"}`
+      : section;
+function rememberScroll() {
+  scrollMemory.set(screenKey(), window.scrollY);
+}
+/** Back to where this screen was left; `fallback` the first time. */
+function restoreScroll(fallback = () => window.scrollTo(0, 0)) {
+  const saved = scrollMemory.get(screenKey());
+  if (saved === undefined) fallback();
+  else window.scrollTo(0, saved);
+}
+/**
+ * First visit to a tab while the page is scrolled past its start: show the
+ * panel from its first row, right under what stays stuck at the top (the
+ * Mesa tabs, or the encyclopedia search).
+ */
+function scrollToPanelStart() {
+  const panel = app.querySelector(".board-panel, #encyclopedia-body");
+  const stuck = app.querySelector(".mesa-tabs, .encyclopedia-search");
+  if (!panel || !stuck) return;
+  const below =
+    (parseFloat(getComputedStyle(stuck).top) || 0) + stuck.offsetHeight + 12;
+  const target = Math.max(
+    0,
+    panel.getBoundingClientRect().top + window.scrollY - below,
+  );
+  if (window.scrollY > target) window.scrollTo(0, target);
+}
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 // On phones the encyclopedia tabs scroll sideways. Keep the strip where it was
 // (`from`) and scroll only as much as needed to show the selected tab whole.
@@ -180,9 +246,10 @@ function goTo(target) {
     "",
     `${location.pathname}${location.search}#${target}`,
   );
+  rememberScroll();
   section = target;
   render();
-  window.scrollTo(0, 0);
+  restoreScroll();
 }
 
 // What the dialog shows now, and the dialogs it was opened from (for "Volver").
@@ -307,7 +374,7 @@ function showDetail(id) {
       ["race", "power"].includes(entity.kind)
         ? `<p class="detail-meta">${views.meta(entity)}</p>
     <p class="detail-summary">${glyphs(entity.summary)}</p>
-    <div class="decline-note"><h3>En Declive</h3><p>${entity.decline ? glyphs(entity.decline) : "Sin efecto especial."}</p></div>`
+    ${entity.decline ? `<div class="decline-note"><h3>En Declive</h3><p>${glyphs(entity.decline)}</p></div>` : ""}`
         : entity.aid
           ? `<p class="detail-summary">${glyphs(entity.summary)}</p>`
           : ""
@@ -455,12 +522,7 @@ async function shareTable() {
 const actions = {
   select: (element) => selector?.onSelect(element.dataset.id),
   // Mesa
-  setup: () =>
-    openDialog(
-      `${mesaViews.setup(table.players)}<button class="text-button danger" data-action="clear-table">Vaciar la mesa</button>`,
-      "detail-drawer",
-      "PARTIDA",
-    ),
+  setup: () => openDialog(mesaViews.options(table), "detail-drawer", "MESA"),
   players: (element) => {
     const players = Number(element.dataset.players);
     if (table.inPlay.length > players * 2)
@@ -510,7 +572,10 @@ const actions = {
     closeDialog();
     commit(Table.decline(table, element.dataset.key), "Pareja en Declive");
   },
-  share: shareTable,
+  share: () => {
+    closeDialog();
+    shareTable();
+  },
   "load-shared": () => {
     if (!sharedTable) return;
     const shared = sharedTable;
@@ -547,24 +612,30 @@ const actions = {
     goTo(element.dataset.view);
   },
   "mesa-tab": (element) => {
+    rememberScroll();
     mesaTab = element.dataset.tab;
     render();
+    restoreScroll(scrollToPanelStart);
     app
       .querySelector(`[data-action="mesa-tab"][data-tab="${mesaTab}"]`)
       .focus({ preventScroll: true });
   },
   // From the turn summary to one group of the encyclopedia.
   browse: (element) => {
-    boardTab = element.dataset.tab;
+    setBoardTab(element.dataset.tab);
     encyclopediaQuery = "";
     goTo("enciclopedia");
   },
   "board-tab": (element) => {
     const strip = element.parentElement.scrollLeft;
-    boardTab = element.dataset.tab;
+    rememberScroll();
+    // Tapping the chosen group again shows everything.
+    const tapped = element.dataset.tab;
+    setBoardTab(boardTab === tapped ? null : tapped);
     render();
+    restoreScroll(scrollToPanelStart);
     const tab = app.querySelector(
-      `[data-action="board-tab"][data-tab="${boardTab}"]`,
+      `[data-action="board-tab"][data-tab="${tapped}"]`,
     );
     // The redrawn strip keeps where the player had scrolled it.
     revealBoardTab(strip);
@@ -574,8 +645,10 @@ const actions = {
   "dialog-back": backDialog,
 };
 window.addEventListener("hashchange", () => {
+  rememberScroll();
   section = sectionFromHash();
   render();
+  restoreScroll();
 });
 
 document.addEventListener("click", (event) => {

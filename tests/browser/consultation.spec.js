@@ -60,7 +60,6 @@ test("a market pair's consultation shows effects, rules and Decline", async ({
   await expect(halves.nth(1).locator(".pair-half-decline")).toContainText(
     "Fuertes existentes",
   );
-  await expect(page.locator("dialog .decline-none")).toHaveCount(0);
   // Removing is a correction: a text button, not a second big button.
   await expect(page.locator('dialog [data-action="unmarket"]')).toHaveClass(
     /text-button/,

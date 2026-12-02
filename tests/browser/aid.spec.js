@@ -51,12 +51,37 @@ test("turn summary and encyclopedia open aid and rulebook details", async ({
     }));
     expect(strip).toEqual({ rows: 1, scrolls: true });
   }
-  // One group at a time: races first, grouped by faction.
+  // No filter at first: every group, one after another.
+  await expect(
+    page.locator('.encyclopedia-tabs [aria-pressed="true"]'),
+  ).toHaveCount(0);
+  await expect(page.locator(".encyclopedia-group-head")).toHaveText([
+    "Razas",
+    "Poderes",
+    "Artefactos",
+    "Lugares",
+    "Terrenos",
+    "Símbolos",
+    "Reglas",
+  ]);
+  await expect(page.locator(".board-panel .selector-card")).toHaveCount(48);
+  // A tab filters one group; tapping it again shows everything.
+  const races = page.locator('[data-action="board-tab"][data-tab="razas"]');
+  await races.click();
+  await expect(races).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".board-panel .selector-card")).toHaveCount(16);
   await expect(page.locator(".faction-group")).toHaveCount(3);
+  await races.click();
+  await expect(races).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".board-panel .selector-card")).toHaveCount(48);
+  await races.click();
   await page.locator('.selector-card[data-id="renegados"]').click();
   await expect(page.locator("dialog h2")).toHaveText("Renegados");
   await expect(page.locator("dialog .faction-chip")).toHaveText("Horda");
+  // The Decline box only appears when there is something in Decline.
+  await expect(page.locator("dialog .decline-note")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.locator('.selector-card[data-id="elfos-noche"]').click();
   await expect(page.locator("dialog .decline-note h3")).toHaveText(
     "En Declive",
   );
@@ -69,6 +94,12 @@ test("turn summary and encyclopedia open aid and rulebook details", async ({
   await expect(page.locator(".board-panel .selector-card")).toHaveCount(5);
   await page.locator('[data-action="board-tab"][data-tab="lugares"]').click();
   await expect(page.locator(".board-panel .selector-card")).toHaveCount(7);
+  await expect(
+    page.locator('[data-action="board-tab"][data-tab="lugares"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+  // The filter is remembered when coming back from another section.
+  await page.getByRole("button", { name: "Turno", exact: true }).click();
+  await page.getByRole("button", { name: "Enciclopedia", exact: true }).click();
   await expect(
     page.locator('[data-action="board-tab"][data-tab="lugares"]'),
   ).toHaveAttribute("aria-pressed", "true");
@@ -98,6 +129,16 @@ test("turn summary and encyclopedia open aid and rulebook details", async ({
   expect(shown).toBeTruthy();
   const entry = page.locator(".symbol-row", { hasText: "Región de entrada" });
   await expect(entry.locator(".mini-chip")).toContainText(["Navegantes"]);
+  // Rulebook topics in reading order, each opening its full text.
+  await page.locator('[data-action="board-tab"][data-tab="reglas"]').click();
+  await expect(page.locator(".board-panel .aid-point")).toHaveCount(18);
+  await expect(
+    page.locator(".board-panel .aid-point strong").first(),
+  ).toHaveText("Elegir Raza y Poder");
+  await page.locator('.board-panel [data-id="declive"]').click();
+  await expect(page.locator("dialog h2")).toHaveText("Entrar en Declive");
+  await page.keyboard.press("Escape");
+  await page.locator('[data-action="board-tab"][data-tab="simbolos"]').click();
   expect(await noHorizontalScroll(page)).toBeTruthy();
 
   // Search across every group and the rulebook; the field keeps focus while typing.
@@ -116,11 +157,16 @@ test("turn summary and encyclopedia open aid and rulebook details", async ({
     page.locator('[data-action="board-tab"][data-tab="simbolos"]'),
   ).toHaveAttribute("aria-pressed", "true");
 
-  // Back returns to the previous section.
-  await page.goBack();
-  await expect(page.locator("h1")).toHaveText("Turno de juego");
-  await page.goBack();
-  await expect(page.locator("h1")).toHaveText("Mesa");
+  // Back returns to the previous sections, in order.
+  for (const title of [
+    "Turno de juego",
+    "Enciclopedia",
+    "Turno de juego",
+    "Mesa",
+  ]) {
+    await page.goBack();
+    await expect(page.locator("h1")).toHaveText(title);
+  }
   expect(errors).toEqual([]);
 });
 

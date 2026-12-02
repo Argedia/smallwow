@@ -32,6 +32,20 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
   }
   const total = (pair) => byId(pair.raceId).value + byId(pair.powerId).value;
 
+  // The "⋯" sheet: players, sharing and starting over.
+  function options(table) {
+    return `<h2>Partida</h2>
+      <p class="muted">${table.players} jugadores: caben ${capacity(table)} parejas en juego y hay ${table.players} artefactos o lugares, uno por tablero.</p>
+      <div class="player-choices">${PLAYERS.map(
+        (count) =>
+          `<button class="player-choice" data-action="players" data-players="${count}" aria-pressed="${count === table.players}" aria-label="${count} jugadores">${count}</button>`,
+      ).join("")}</div>
+      <div class="dialog-actions">
+        <button class="button" data-action="share"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg> Compartir la mesa</button>
+        <button class="text-button danger" data-action="clear-table">Vaciar la mesa</button>
+      </div>`;
+  }
+
   function setup(players) {
     return `<div class="setup-card">
       <h2>Nueva partida</h2>
@@ -148,18 +162,16 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
     if (table.players === null)
       return `<div class="page-heading"><span class="eyebrow">PARTIDA</span><h1>Mesa</h1></div>
         <div class="aid-main">${setup(null)}</div>`;
-    return `<div class="page-heading mesa-heading">
-        <div><span class="eyebrow">PARTIDA · ${table.players} JUGADORES</span><h1>Mesa</h1></div>
-        <div class="mesa-tools">
-        <button class="icon-button settings" data-action="share" aria-label="Compartir la mesa" title="Compartir la mesa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
-        <button class="icon-button settings" data-action="setup" aria-label="Ajustes de la partida: jugadores y vaciar la mesa"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-        </div>
-      </div>
+    // Phones hide the title (the bottom bar names the section), so the tabs
+    // are the first thing on the page and never move when they stick.
+    return `<div class="page-heading"><span class="eyebrow">PARTIDA · ${table.players} JUGADORES</span><h1>Mesa</h1></div>
       <div class="aid-main mesa">
         <div class="board-tabs mesa-tabs" role="group" aria-label="Partes de la mesa">${MESA_TABS.map(
           (item) =>
             `<button class="board-tab" data-action="mesa-tab" data-tab="${item.id}" aria-pressed="${item.id === tab.id}"><span>${item.label}</span><span class="tab-count">${tabCount(item.id, table)}</span></button>`,
-        ).join("")}</div>
+        ).join(
+          "",
+        )}<button class="board-tab mesa-more" data-action="setup" aria-label="Partida: jugadores, compartir y vaciar la mesa" title="Partida"><span aria-hidden="true">⋯</span></button></div>
         <section class="board-panel mesa-panel" data-panel="${tab.id}" aria-label="${tab.label}">${tab.panel(table)}</section>
       </div>`;
   }
@@ -199,7 +211,6 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
       <h2>${esc(race.name)} + ${esc(power.name)}</h2>
       <p class="pair-meta">${tokens}${views.meta(race, { tokens: false })}</p>
       <div class="pair-halves">${half(race)}${half(power)}</div>
-      ${race.decline || power.decline ? "" : '<p class="decline-none">Sin efecto especial en Declive.</p>'}
       ${actions ? `<div class="dialog-actions">${actions}</div>` : ""}`;
   }
 
@@ -233,6 +244,7 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
     mesaView,
     mesaTabs,
     setup,
+    options,
     pairDetail,
     pairEyebrow,
     declineChoice,

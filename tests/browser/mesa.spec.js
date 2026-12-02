@@ -196,9 +196,8 @@ test("market, pairs in play and components follow the table with undo and reload
   );
   await expect(page.locator("dialog .token-chip")).toHaveCount(0);
   await expect(page.locator("dialog .pair-meta")).toContainText("Horda");
-  await expect(page.locator("dialog .decline-none")).toHaveText(
-    "Sin efecto especial en Declive.",
-  );
+  // Nothing in Decline: no Decline line at all.
+  await expect(page.locator("dialog .pair-half-decline")).toHaveCount(0);
   await page
     .locator("dialog")
     .getByRole("button", { name: "Retirar de la mesa" })
@@ -336,7 +335,10 @@ test("a shared link opens the table it carries, asking before replacing one", as
   // The share button copies a link that rebuilds this table (desktop: clipboard).
   if (info.project.name !== "desktop") return;
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.locator('[data-action="share"]').click();
+  // Sharing lives in the "⋯" sheet, with players and starting over.
+  await page.locator(".mesa-more").click();
+  await expect(page.locator("dialog h2")).toHaveText("Partida");
+  await page.locator('dialog [data-action="share"]').click();
   await expect(page.locator("#toast")).toContainText("Enlace copiado");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toMatch(/^http:\/\/127\.0\.0\.1:5173\/\?v=2&.*#mesa$/);
@@ -345,4 +347,76 @@ test("a shared link opens the table it carries, asking before replacing one", as
   await page.goto(copied);
   await expect(page.locator("#toast")).toContainText("Mesa compartida abierta");
   expect(await stored(page)).toEqual(before);
+});
+
+test("the Mesa tabs stay at the top while the top bar scrolls away", async ({
+  page,
+}, info) => {
+  // On a desktop screen the lists fit without scrolling.
+  test.skip(info.project.name === "desktop");
+  await page.goto(
+    "/?v=2&p=5&m=goblins.herboristas*kobolds.mineros*trols.campeones*nagas.pescadores*renegados.exploradores*etereos.defensivos&a=elfos-noche.montaraces*pandaren.magos-portal*humanos.navegantes*orcos.forestales*enanos.acuartelados&d=gnomos.pantanos*tauren.herreros*draenei.arqueologos&c=&x=",
+  );
+  const top = (selector) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().top);
+  // No title on phones: the tabs start where they stick, so they never move.
+  expect(await top(".mesa-tabs")).toBe(12);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => top(".mesa-tabs")).toBe(12);
+  expect(await top(".header")).toBeLessThan(-40);
+  // A new tab starts at its first row, right under the tabs.
+  await tab(page, "en-juego").click();
+  await expect.poll(() => top(".mesa-tabs")).toBe(12);
+  await expect(panel(page).locator(".play-head").first()).toBeInViewport();
+  // Back at the top, the top bar is there again.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  expect(await top(".header")).toBe(0);
+});
+
+test("each section and each tab inside it keeps its scroll position", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "desktop");
+  await page.goto(
+    "/?v=2&p=5&m=goblins.herboristas*kobolds.mineros*trols.campeones*nagas.pescadores*renegados.exploradores*etereos.defensivos&a=elfos-noche.montaraces*pandaren.magos-portal*humanos.navegantes*orcos.forestales*enanos.acuartelados&d=gnomos.pantanos*tauren.herreros*draenei.arqueologos&c=&x=",
+  );
+  const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+  await tab(page, "en-juego").click();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  const left = await scrollY();
+  // Another Mesa tab and back.
+  await tab(page, "mercado").click();
+  await page.evaluate(() => window.scrollTo(0, 120));
+  await tab(page, "en-juego").click();
+  expect(await scrollY()).toBe(left);
+  await tab(page, "mercado").click();
+  expect(await scrollY()).toBe(120);
+  // Another section and back.
+  await tab(page, "en-juego").click();
+  await page.getByRole("button", { name: "Enciclopedia" }).click();
+  expect(await scrollY()).toBe(0);
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await page.getByRole("button", { name: "Mesa", exact: true }).click();
+  expect(await scrollY()).toBe(left);
+  await page.goBack(); // browser back keeps it too
+  await expect(page.locator("h1")).toHaveText("Enciclopedia");
+  expect(await scrollY()).toBe(700);
+});
+
+test("on desktop the top bar stays at the top, with the Mesa tabs under it", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto(
+    "/?v=2&p=3&m=enanos.mineros*kobolds.intimidadores*draenei.maestros-batalla*goblins.herreros*tauren.enfurecidos*humanos.granjeros&a=&d=&c=&x=",
+  );
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const box = (selector) =>
+    page
+      .locator(selector)
+      .evaluate((el) => el.getBoundingClientRect().toJSON());
+  const header = await box(".header");
+  expect(header.top).toBe(0);
+  expect((await box(".mesa-tabs")).top).toBeCloseTo(header.bottom + 8, 0);
 });

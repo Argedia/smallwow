@@ -51,20 +51,14 @@ export function createEncyclopediaViews({
       .join("")}</div>`;
   }
 
-  // General rule for the whole group, from the rulebook topics.
-  const sectionNote = (ruleId) => {
-    const rule = byId(ruleId);
-    return `<p class="section-note">${glyphs(rule.summary)} <button class="text-button small" data-action="detail" data-id="${rule.id}">Regla <span aria-hidden="true">↗</span></button></p>`;
-  };
-
   const races = ofKind("race");
   const TABS = [
     {
       id: "razas",
       label: "Razas",
       icon: "assets/icons/ficha.webp",
-      panel: () => `${sectionNote("faccion")}
-        ${FACTIONS.map((faction) => {
+      panel: () =>
+        `${FACTIONS.map((faction) => {
           const members = races.filter((race) => race.faction === faction.name);
           return `<h3 class="picker-group faction-group">${faction.banner ? `<img class="faction-banner" src="${faction.banner}" alt="" width="14" height="18">` : ""}${faction.name} <span class="tab-count">${members.length}</span></h3>${grid(members, false)}`;
         }).join("")}`,
@@ -73,19 +67,19 @@ export function createEncyclopediaViews({
       id: "poderes",
       label: "Poderes",
       icon: ofKind("power")[0].image,
-      panel: () => `${sectionNote("declive")}${grid(ofKind("power"))}`,
+      panel: () => grid(ofKind("power")),
     },
     {
       id: "artefactos",
       label: "Artefactos",
       icon: board.artifactIcon,
-      panel: () => `${sectionNote("artefactos")}${grid(ofKind("artifact"))}`,
+      panel: () => grid(ofKind("artifact")),
     },
     {
       id: "lugares",
       label: "Lugares",
       icon: board.placeIcon,
-      panel: () => `${sectionNote("lugares")}${grid(ofKind("place"))}`,
+      panel: () => grid(ofKind("place")),
     },
     {
       id: "terrenos",
@@ -115,6 +109,22 @@ export function createEncyclopediaViews({
         </article>`,
           )
           .join("")}</div>`,
+    },
+    {
+      // Rulebook topics in reading order, each opening its full text.
+      id: "reglas",
+      label: "Reglas",
+      svg: '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4"/></svg>',
+      panel: () =>
+        `<ul class="aid-points rule-results">${content
+          .filter((entity) => entity.kind === "rule")
+          .map((rule, order) => ({ rule, order }))
+          .sort(
+            (a, b) =>
+              a.rule.sourcePage - b.rule.sourcePage || a.order - b.order,
+          )
+          .map(({ rule }) => ruleRow(rule))
+          .join("")}</ul>`,
     },
   ];
   const tabs = TABS.map((tab) => tab.id);
@@ -162,14 +172,24 @@ export function createEncyclopediaViews({
   }
 
   /** Tabs and the selected group, or search results when there is a query. */
+  /**
+   * Tabs and the chosen group, or every group one after another when none is
+   * chosen (tapping the chosen tab again goes back to everything). With a
+   * query, search results instead.
+   */
   function body(selected, query) {
     if (query.trim()) return results(query);
-    const tab = TABS.find((item) => item.id === selected) ?? TABS[0];
-    return `<div class="board-tabs encyclopedia-tabs" role="group" aria-label="Grupos de la enciclopedia">${TABS.map(
+    const tab = TABS.find((item) => item.id === selected);
+    const strip = `<div class="board-tabs encyclopedia-tabs" role="group" aria-label="Filtrar la enciclopedia">${TABS.map(
       (item) =>
-        `<button class="board-tab" data-action="board-tab" data-tab="${item.id}" aria-pressed="${item.id === tab.id}"><img src="${item.icon}" alt="" width="28" height="28"><span>${item.label}</span></button>`,
-    ).join("")}</div>
-      <section class="board-panel" data-panel="${tab.id}"><h2 class="visually-hidden">${tab.label}</h2>${tab.panel()}</section>`;
+        `<button class="board-tab" data-action="board-tab" data-tab="${item.id}" aria-pressed="${item.id === tab?.id}">${item.svg ? `<span class="tab-svg">${item.svg}</span>` : `<img src="${item.icon}" alt="" width="28" height="28">`}<span>${item.label}</span></button>`,
+    ).join("")}</div>`;
+    if (tab)
+      return `${strip}<section class="board-panel" data-panel="${tab.id}"><h2 class="visually-hidden">${tab.label}</h2>${tab.panel()}</section>`;
+    return `${strip}<div class="board-panel" data-panel="todo">${TABS.map(
+      (item) =>
+        `<section class="encyclopedia-group" aria-labelledby="group-${item.id}"><h2 class="encyclopedia-group-head" id="group-${item.id}">${item.label}</h2>${item.panel()}</section>`,
+    ).join("")}</div>`;
   }
 
   function encyclopediaView(selected, query) {

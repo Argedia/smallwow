@@ -100,6 +100,7 @@ h3 {
 }
 .logo {
   width: 154px;
+  height: auto;
   border-radius: 5px;
 }
 
@@ -243,13 +244,6 @@ summary {
   color: var(--gold);
   font-size: 16px;
   line-height: 1.5;
-}
-.decline-none {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  color: var(--muted);
-  font-size: 15px;
 }
 
 .icon-button {
@@ -923,18 +917,6 @@ input:focus {
 .selector-card .glyph {
   filter: none;
 }
-.section-note {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.55;
-  margin-bottom: 12px;
-}
-.section-note .text-button {
-  min-height: 0;
-  padding: 0;
-  font-size: 14px;
-  gap: 4px;
-}
 .component-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1300,8 +1282,16 @@ input:focus {
   margin: 0 0 8px;
 }
 .mesa-tabs {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 44px;
   margin-top: 14px;
+}
+/* "⋯": players, sharing and starting over. */
+.mesa-more {
+  min-height: 0;
+  padding: 0;
+  color: var(--gold);
+  font-size: 24px;
+  line-height: 1;
 }
 .mesa-tabs .board-tab {
   min-height: 58px;
@@ -1323,10 +1313,11 @@ input:focus {
   border: 1px dashed #4a574f;
   border-radius: 10px;
 }
+/* Same look as the market's "Toca una pareja…" note. */
 .mesa-empty {
   color: var(--muted);
-  font-size: 15px;
-  margin: 4px 0 0;
+  font-size: 14px;
+  margin: 0 0 8px;
 }
 .component-row > img {
   width: 40px;
@@ -1499,10 +1490,15 @@ input:focus {
 .player-choice:active {
   background: #d3bf8020;
 }
-@media (max-width: 420px) {
-  .mesa-row .cost-badge ~ .pair-row .pair-thumbs {
+/* Only the narrowest phones (iPhone SE and smaller) drop the thumbnails of
+   market rows and rows in Decline, which also carry a button. */
+@media (max-width: 359px) {
+  .mesa-row .cost-badge ~ .pair-row .pair-thumbs,
+  .mesa-row.declined .pair-thumbs {
     display: none;
   }
+}
+@media (max-width: 420px) {
   .pair-thumbs .art-race {
     width: 52px;
     height: 28px;
@@ -1519,16 +1515,6 @@ input:focus {
     gap: 8px;
   }
 }
-.mesa-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-.mesa-heading .settings {
-  color: var(--gold);
-  border: 1px solid var(--border);
-}
 /* Artifacts and places have no chips under the name: centre it beside the art. */
 @media (max-width: 760px) {
   .selector-card:not(:has(small)) strong {
@@ -1542,9 +1528,11 @@ input:focus {
   margin-bottom: 14px;
 }
 .encyclopedia-tabs {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
-.board-panel > .section-note + .selector-grid {
+/* The group's first cards or heading start right under the tabs. */
+.board-panel > h2.visually-hidden + .selector-grid,
+.board-panel > h2.visually-hidden + .picker-group {
   margin-top: 0;
 }
 .faction-group {
@@ -1730,11 +1718,6 @@ input:focus {
 .play-name > .decline-flag {
   flex-shrink: 0;
 }
-@media (max-width: 420px) {
-  .mesa-row.declined .pair-thumbs {
-    display: none;
-  }
-}
 /* Still does something in Decline. */
 .decline-flag {
   display: inline-grid;
@@ -1749,10 +1732,6 @@ input:focus {
   font-weight: 800;
   font-size: 12px;
 }
-.mesa-tools {
-  display: flex;
-  gap: 8px;
-}
 .selector-title {
   display: flex;
   align-items: baseline;
@@ -1765,4 +1744,120 @@ input:focus {
 #share-link {
   margin-top: 12px;
   font-size: 14px;
+}
+
+/* ---- Mesa tabs stay at the top while scrolling. ---- */
+/* The top bar scrolls away with the page and is back only at the top; the
+   tabs stick, with a ring of page colour hiding the rows underneath. */
+.mesa-tabs {
+  position: sticky;
+  z-index: 5;
+  top: 8px;
+  box-shadow: 0 0 0 8px #111a1e;
+}
+
+/* Phones: navigation lives in the bottom bar, so there is no top bar. */
+@media (max-width: 760px) {
+  .header {
+    border-bottom: 0;
+    background: none;
+  }
+  .header-inner {
+    padding: 0;
+  }
+  .header .logo {
+    display: none;
+  }
+}
+
+/* Encyclopedia search stays at the top while scrolling the cards. */
+.encyclopedia-search {
+  position: sticky;
+  z-index: 5;
+  top: 8px;
+  box-shadow: 0 0 0 8px #111a1e;
+  border-radius: 6px;
+}
+
+/* Phones: no page titles (the bottom bar names the section). What sticks
+   (Mesa tabs, encyclopedia search) is the first thing on the page, and its
+   stuck position is its normal one, so it never moves. */
+@media (max-width: 760px) {
+  main {
+    --stick-top: 12px;
+    padding-top: var(--stick-top);
+  }
+  main .page-heading {
+    display: none;
+  }
+  .mesa-tabs {
+    margin-top: 0;
+  }
+  .mesa-tabs,
+  .encyclopedia-search {
+    top: var(--stick-top);
+    box-shadow: 0 0 0 var(--stick-top) #111a1e;
+  }
+  .setup-card {
+    margin-top: 4px;
+  }
+}
+
+/* Desktop: the top bar (logo and sections) stays at the top; what sticks in
+   each section sits right under it. --header-h is measured in app.js. */
+@media (min-width: 761px) {
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 9;
+  }
+  .mesa-tabs,
+  .encyclopedia-search {
+    top: calc(var(--header-h, 0px) + 8px);
+  }
+}
+
+/* Rows keep one height: race and power names stay on one line each and are
+   cut with "…" when the row is narrow (the full names are in the consultation). */
+.mesa-row .pair-names > strong,
+.mesa-row .pair-names > span:not(.token-chip),
+.mesa-row .play-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mesa-row .pair-names > strong:not(.play-name) {
+  display: block;
+}
+
+/* Tab drawn as a line icon (Reglas) instead of game art. */
+.tab-svg {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  opacity: 0.8;
+}
+.board-tab[aria-pressed="true"] .tab-svg {
+  opacity: 1;
+}
+
+/* Encyclopedia with no filter: every group, one after another. */
+.encyclopedia-group + .encyclopedia-group {
+  margin-top: 30px;
+}
+.encyclopedia-group-head {
+  margin: 0 0 10px;
+  color: #e5dfc8;
+  font:
+    700 13px/1.3 Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.encyclopedia-group-head + .selector-grid,
+.encyclopedia-group-head + .picker-group {
+  margin-top: 0;
 }
