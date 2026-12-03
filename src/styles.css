@@ -1257,10 +1257,21 @@ input:focus {
   margin: 0 0 8px;
 }
 .mesa-tabs {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 44px;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
 }
-/* "⋯": players, sharing and starting over. */
-.mesa-more {
+/* The icons are tools, not parts of the table: their own group, set apart. */
+.mesa-tools {
+  display: flex;
+  align-items: stretch;
+  margin-left: 2px;
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+}
+.mesa-tools .board-tab {
+  width: 40px;
+}
+/* History (clock) and "⋯" (players, names, sharing, new game). */
+.mesa-icon {
   min-height: 0;
   padding: 0;
   color: var(--gold);
@@ -1874,4 +1885,347 @@ input:focus {
 }
 .rule-fold[open] > summary {
   margin-bottom: 4px;
+}
+
+/* ---- New game, players' names and sharing the table. ---- */
+.setup-card fieldset {
+  border: 0;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.setup-card legend,
+.field-label {
+  color: #ece6cf;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.setup-card fieldset .player-choices {
+  margin-top: 8px;
+}
+/* Market mode: two buttons like the player count, one line under them. */
+.mode-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mode-choice {
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid #87764d;
+  border-radius: 10px;
+  background: #10151a;
+  color: #eed398;
+  font-size: 16px;
+  font-weight: 600;
+}
+.mode-choice[aria-pressed="true"] {
+  background: var(--gold);
+  color: #252c25;
+}
+.mode-choice:active {
+  background: #d3bf8020;
+}
+.field-hint {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 8px 0 0;
+}
+.field-hint[hidden] {
+  display: none;
+}
+.setup-names .field-hint {
+  margin: 14px 0 8px;
+}
+.name-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+}
+.name-row[hidden] {
+  display: none;
+}
+.name-seat {
+  flex: 0 0 22px;
+  color: var(--muted);
+  font:
+    500 18px Georgia,
+    serif;
+  text-align: center;
+}
+.name-row .name-input {
+  flex: 1;
+  min-width: 0;
+}
+/* Big enough to grab with a thumb; the page does not scroll from it. */
+.drag-handle {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+.name-row-chosen .drag-handle {
+  color: var(--gold);
+}
+.name-row-ghost {
+  opacity: 0.4;
+}
+form.setup-names {
+  margin: 18px 0 0;
+}
+.name-input {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #10151a;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.name-input[hidden] {
+  display: none;
+}
+.button.small {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 15px;
+}
+.setup-card [type="submit"] {
+  width: 100%;
+}
+.button:disabled {
+  opacity: 0.45;
+}
+.seat-name {
+  color: var(--muted);
+}
+.add-row.exhausted {
+  color: var(--muted);
+  font-weight: 400;
+}
+.share-qr {
+  width: min(100%, 280px);
+  margin: 14px auto 10px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.share-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.share-id {
+  text-align: center;
+  color: #c4d0c9;
+  font-size: 15px;
+  margin: 0;
+}
+.share-link {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #10151a;
+  color: var(--muted);
+  font-size: 13px;
+}
+.share-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+.field-label + .field-hint {
+  margin-top: 0;
+}
+/* Artifacts and places: the whole short summary, over as many lines as it
+   needs; their consultation adds the official and rulebook texts. */
+.mesa-row .component-row .pair-names > span {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.4;
+}
+.component-row {
+  align-items: flex-start;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* ---- History of the game (from "⋯"). ---- */
+.history-undo {
+  width: 100%;
+  margin: 6px 0 14px;
+}
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.history-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.history-item:first-child {
+  border-top: 0;
+}
+.history-n {
+  flex: 0 0 26px;
+  color: var(--muted);
+  font:
+    500 15px Georgia,
+    serif;
+  text-align: right;
+}
+.history-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.history-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+/* The newest change: the one "Deshacer el último" removes. */
+.history-item:first-child .history-text > span:first-child {
+  color: #ece6cf;
+}
+/* Generated market: the pair the piles just added, to place in the column. */
+.mesa-row.fresh {
+  border-color: var(--gold);
+}
+.row-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.new-chip {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #252c25;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.mesa-history {
+  display: grid;
+  place-items: center;
+}
+.mesa-history:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+}
+.history-item {
+  align-items: flex-start;
+}
+.history-text {
+  flex: 1;
+}
+.history-row-undo {
+  flex: none;
+  min-height: 32px;
+  padding: 0 4px;
+  color: var(--muted);
+}
+.history-item:first-child .history-row-undo {
+  color: var(--gold);
+}
+.history-restore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  color: #ece6cf;
+  font-size: 15px;
+}
+/* With names: whose pair it is, on the right of the row, apart from the
+   power. Rows in Decline keep it readable. */
+.seat-tag {
+  flex: 0 1 auto;
+  max-width: 34%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: #ece6cf;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* With names: one card per player. The active pair carries the name on its
+   right; the pair in Decline is a compact grey line under it. */
+.player-card {
+  border: 1px solid #36453f;
+  border-radius: 10px;
+  background: #142022;
+}
+.player-card .mesa-list {
+  gap: 0;
+}
+.player-card .mesa-row {
+  border: 0;
+  background: none;
+}
+.player-card .mesa-row + .mesa-row.declined {
+  border-top: 1px dashed #36453f;
+  border-radius: 0;
+}
+.player-card .mesa-row.declined .pair-row {
+  min-height: 0;
+}
+.player-card .mesa-row.declined .pair-thumbs .art-race {
+  width: 45px;
+  height: 24px;
+}
+.player-card .mesa-row.declined .pair-thumbs .art-power {
+  width: 24px;
+  height: 24px;
+}
+.player-card .mesa-row.declined .pair-names {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
+}
+.player-card .mesa-row.declined .pair-names > span {
+  flex: 1;
+  min-width: 0;
+}
+.player-card .empty-seat {
+  min-height: 44px;
+  padding: 4px 6px 4px 12px;
+}
+.player-card .empty-seat .pair-names > span {
+  color: var(--muted);
+  font-size: 14px;
 }

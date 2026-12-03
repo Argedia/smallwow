@@ -3,11 +3,9 @@ import * as Table from "./table.js";
 import { createConsultationViews } from "./consultation.js";
 import { createAidViews } from "./aid.js";
 import { createEncyclopediaViews } from "./encyclopedia.js";
-import { createMesaViews } from "./mesa.js";
+import { createMesaViews, MODE_LABELS } from "./mesa.js";
 import { createGlyphs } from "./glyphs.js";
 import { createDetailParts } from "./detail.js";
-
-const { pairKey } = Table;
 
 const app = document.querySelector("#app");
 const modal = document.querySelector("#modal");
@@ -110,20 +108,27 @@ const labels = {
   place: "Lugar legendario",
 };
 
+// The table: its setup and history. `current()` is what that history leads to.
 let table = Table.emptyTable();
 let storageWarning = "";
 try {
   const raw = localStorage.getItem(Table.TABLE_KEY);
-  if (raw) table = Table.validateTable(JSON.parse(raw), entities);
+  if (raw) table = Table.restoreTable(JSON.parse(raw));
 } catch {
   // The unreadable copy stays in storage until the next change overwrites it.
   storageWarning =
     "No se pudo recuperar la mesa guardada. Puedes empezar una nueva.";
 }
-let previousTable; // one-step undo
+const current = () => Table.derive(table);
+const undoStack = []; // earlier tables, newest last
+// What "Recuperar" in the history brings back: the table before the last
+// undo there, and how many changes it had more. Any other change forgets it.
+let restorable = null;
+// The new-game form repeats the last game's choices.
+let setupDefaults = table.setup ?? {};
 // Open picker: { kinds, title, eyebrow, placeholder, exclude, seen?, onSelect }.
 let selector = null;
-// Action waiting for the player to choose which pair leaves a full table.
+// Market row waiting for the player to say who takes it.
 let pending = null;
 let toastTimer;
 
@@ -137,13 +142,22 @@ function saveTable() {
   }
 }
 
-/** Apply a table change, save it and offer to undo it. */
+/**
+ * Apply a table change and save it. Changes of the game itself go to its
+ * history, shown (and undone) from "Historial": no message. With a
+ * `message`, the change replaces the setup or the whole table (new game,
+ * players, a shared link): say so and offer to undo it right there.
+ */
 function commit(next, message) {
-  previousTable = table;
+  restorable = null;
+  if (message) {
+    undoStack.push(table);
+    if (undoStack.length > 20) undoStack.shift();
+  }
   table = next;
   saveTable();
   render();
-  notify(message, true);
+  if (message) notify(message, true);
 }
 
 function notify(message, undoable = false) {
@@ -174,12 +188,53 @@ function render() {
           ? aidViews.turnView()
           : section === "enciclopedia"
             ? encyclopedia.encyclopediaView(boardTab, encyclopediaQuery)
-            : mesaViews.mesaView(table, mesaTab)
+            : mesaViews.mesaView(current(), mesaTab, setupDefaults)
       }
     </main>
     <footer><span title="Reglas e ilustraciones originales">© 2020 Days of Wonder / Blizzard</span><a href="sb_helper_es.pdf" target="_blank" rel="noopener" title="La hoja de ayuda que viene en la caja del juego (PDF)">Resumen oficial ↗</a><a href="sb_rules_es.pdf" target="_blank" rel="noopener" title="El reglamento completo del juego (PDF)">Reglamento ↗</a></footer>`;
   revealBoardTab();
   measureHeader();
+  sortableNames(app);
+}
+
+/**
+ * Name lists are reordered by dragging their handle (SortableJS, loaded the
+ * first time a list is shown). Shown rows stay first and are renumbered, so
+ * the list order is the turn order.
+ */
+function renumberNames(list) {
+  const rows = [...list.children];
+  for (const row of [
+    ...rows.filter((row) => !row.hidden),
+    ...rows.filter((row) => row.hidden),
+  ])
+    list.append(row);
+  [...list.children].forEach((row, seat) => {
+    row.querySelector(".name-seat").textContent = seat + 1;
+    const input = row.querySelector(".name-input");
+    input.placeholder = `Jugador ${seat + 1}`;
+    input.setAttribute("aria-label", `Jugador ${seat + 1}`);
+  });
+}
+async function sortableNames(root) {
+  const lists = root.querySelectorAll(".name-list:not([data-sortable])");
+  if (!lists.length) return;
+  try {
+    await import("./vendor/sortable.min.js"); // sets self.Sortable
+  } catch {
+    return; // names can still be typed, just not reordered
+  }
+  for (const list of lists) {
+    list.dataset.sortable = "";
+    self.Sortable.create(list, {
+      handle: ".drag-handle",
+      draggable: ".name-row",
+      animation: 150,
+      ghostClass: "name-row-ghost",
+      chosenClass: "name-row-chosen",
+      onEnd: () => renumberNames(list),
+    });
+  }
 }
 
 // Desktop keeps the top bar stuck at the top; sticky parts sit under it.
@@ -294,7 +349,7 @@ function backDialog() {
   modal.scrollTop = previous.scroll;
 }
 // Actions that open a dialog over the current one, with a way back.
-const NESTED = new Set(["detail", "aid"]);
+const NESTED = new Set(["detail", "aid", "history"]);
 
 const SELECTOR_GROUPS = {
   race: "Razas",
@@ -399,10 +454,11 @@ function showDetail(id) {
  * hidden. `refill`: right after a pair went into play, with "Más tarde".
  */
 function pickForMarket(index, refill = false) {
+  const state = current();
   const common = {
-    eyebrow: mesaViews.pairEyebrow("market", index),
-    exclude: Table.usedIds(table),
-    seen: new Set(table.seen),
+    eyebrow: mesaViews.pairEyebrow(state, "market", index),
+    exclude: Table.usedIds(state),
+    seen: new Set(state.seen),
     skip: refill,
   };
   openSelector({
@@ -419,102 +475,138 @@ function pickForMarket(index, refill = false) {
         placeholder: "Forestales, Herreros…",
         onSelect: (powerId) => {
           closeDialog();
-          commit(
-            Table.fillMarket(table, index, { raceId, powerId }),
-            "Pareja añadida al mercado",
-          );
+          commit(Table.fill(table, index, { raceId, powerId }));
         },
       });
     },
   });
 }
 /**
- * Take a market row. Before it goes into play, ask what the rules need: which
- * active race goes into Decline (after the first round) and, on a full table,
- * which race in Decline leaves. Then offer to refill the market.
+ * Take a market row. The rules usually say who takes it (first round, or the
+ * only player who went into Decline last turn); otherwise ask: the player,
+ * with names, or the race it replaces. Then, with the physical market, offer
+ * to refill it.
  */
-function takeRow(step) {
-  const needs = Table.takeNeeds(table);
-  const chosen = table.market[step.index];
-  if (needs.decline && !step.declineKey) {
-    openDialog(mesaViews.declineChoice(table, chosen), "detail-drawer", "MESA");
-    pending = step; // after openDialog: its close handler clears pending
+function takeRow(index) {
+  const state = current();
+  const who = Table.recipients(state);
+  if (who.seat === undefined) {
+    openDialog(
+      mesaViews.recipientChoice(state, state.market[index], who),
+      "detail-drawer",
+      "MESA",
+    );
+    pending = { index }; // after openDialog: its close handler clears pending
     return;
   }
-  if (needs.retire && !step.retireKey) {
-    openDialog(mesaViews.retireChoice(table), "detail-drawer", "MESA");
-    pending = step;
-    return;
-  }
-  const next = Table.take(table, step.index, step);
+  giveTo(index, who.seat);
+}
+function giveTo(index, seat) {
+  const next = Table.take(table, index, seat);
   pending = null;
   closeDialog();
-  commit(next, "Pareja elegida: ya está en juego");
-  const empty = table.market.indexOf(null);
+  commit(next);
+  // Generated market: the new row is marked "Nueva" until the next change.
+  if (current().setup.mode === "generado") return;
+  const empty = current().market.indexOf(null);
   if (empty >= 0) pickForMarket(empty, true);
 }
 
-// A shared link carries a whole table; opening it replaces this one.
+// A shared link (or its QR) carries the setup and the whole history. Opening
+// it again later adds only what this device is missing; anything else that
+// would lose changes asks first.
 let sharedTable = null;
-function tableIsEmpty(value) {
-  return (
-    !value.market.some(Boolean) &&
-    !value.inPlay.length &&
-    !value.components.length
-  );
+const changes = (count) => `${count} cambio${count === 1 ? "" : "s"}`;
+const describe = (value) => {
+  const { players, mode, names } = value.setup;
+  return `${players} jugadores${names ? ` (${esc(names.join(", "))})` : ""} · ${MODE_LABELS[mode].toLowerCase()} · ${changes(value.history.length)}`;
+};
+function sharedParams() {
+  const inHash = location.hash.indexOf("?");
+  if (inHash >= 0) return location.hash.slice(inHash + 1);
+  // Version-2 links carried the table in the query string.
+  return new URLSearchParams(location.search).has("v") ? location.search : "";
 }
 function openShared() {
-  const params = new URLSearchParams(location.search);
-  if (!params.has("v")) return;
-  let shared = null;
-  try {
-    shared = Table.decodeShare(location.search, entities);
-  } catch {
-    notify("El enlace compartido no es válido.");
-  }
+  const params = sharedParams();
+  if (!params) return;
   // Clean the address: reloading must not ask again.
   window.history.replaceState(null, "", `${location.pathname}#mesa`);
-  if (!shared) return;
   section = "mesa";
-  if (tableIsEmpty(table)) {
-    commit(shared, "Mesa compartida abierta");
+  let shared = null;
+  try {
+    shared = Table.decodeShare(params);
+  } catch (error) {
+    render();
+    notify(`El enlace compartido no es válido. ${error.message}`);
     return;
   }
+  if (!shared) return render();
+  const relation = Table.compare(table, shared);
+  const kind = relation.kind;
+  if (kind === "empty") return commit(shared, "Mesa compartida abierta");
+  if (kind === "ahead")
+    return commit(
+      shared,
+      `Mesa al día: ${changes(relation.pending)} ${relation.pending === 1 ? "nuevo" : "nuevos"}`,
+    );
+  render();
+  if (kind === "same") return notify("Ya tenías esta mesa al día.");
+  if (kind === "behind")
+    return notify(
+      `El enlace es anterior a tu mesa (que va ${changes(relation.ahead)} por delante): se conserva tu progreso.`,
+    );
+  // Another table, or this one with differences: ask, and keep ours unless
+  // the player chooses the link's.
   sharedTable = shared;
-  const pairs = shared.inPlay.length;
+  const reason =
+    kind === "other"
+      ? "Es otra mesa. Abrirla reemplaza la que tienes ahora."
+      : kind === "setup"
+        ? `Es tu mesa, pero no coincide: ${relation.reasons.join("; ")}.`
+        : `Es tu mesa, pero desde el cambio ${relation.common + 1} los historiales son distintos (${changes(relation.local)} aquí, ${relation.shared} en el enlace).`;
   openDialog(
-    `<h2>Abrir la mesa compartida</h2>
-    <p class="muted">${shared.players ? `${shared.players} jugadores · ` : ""}${shared.market.filter(Boolean).length} parejas en el mercado · ${pairs} en juego · ${shared.components.length} artefactos y lugares.</p>
-    <p>Reemplaza la mesa de este dispositivo. Podrás deshacerlo.</p>
-    <div class="dialog-actions"><button class="button primary" data-action="load-shared">Abrir la mesa compartida</button><button class="text-button" data-action="close">Mantener la mía</button></div>`,
+    `<h2>${kind === "other" ? "Abrir otra mesa" : "La mesa del enlace es distinta"}</h2>
+    <p>${reason}</p>
+    <p class="muted share-compare"><span>En el enlace: ${describe(shared)}</span><span>En este dispositivo: ${describe(table)}</span></p>
+    <div class="dialog-actions"><button class="text-button" data-action="close">Mantener la mía</button><button class="button" data-action="load-shared">${kind === "other" ? "Abrir la del enlace" : "Usar la del enlace"}</button></div>`,
     "detail-drawer",
     "MESA COMPARTIDA",
   );
 }
 
+const shareUrl = () =>
+  `${location.origin}${location.pathname}#mesa?${Table.encodeShare(table)}`;
+/** One QR and the same link, for a late player or to bring a device up to date. */
 async function shareTable() {
-  const url = `${location.origin}${location.pathname}?${Table.encodeShare(table)}#mesa`;
-  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-    try {
-      await navigator.share({ title: "Mesa · Small World of Warcraft", url });
-    } catch {
-      // Cancelled by the player.
-    }
-    return;
-  }
+  const url = shareUrl();
+  const { default: qrcode } = await import("./vendor/qrcode.js");
+  const qr = qrcode(0, "M");
+  qr.addData(url, "Byte");
+  qr.make();
+  openDialog(
+    `<h2>Compartir mesa</h2>
+    <p class="muted">Escanéalo con otro móvil para seguir esta mesa. Para ponerlo al día más tarde, vuelve a escanearlo: solo se añaden los cambios nuevos.</p>
+    <div class="share-qr">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true, title: "QR de la mesa" })}</div>
+    <p class="share-id">${describe(table)}</p>
+    <div class="dialog-actions">
+      <button class="button primary" data-action="copy-link">Copiar enlace</button>
+      ${navigator.share ? '<button class="button" data-action="send-link">Enviar…</button>' : ""}
+    </div>
+    <label class="visually-hidden" for="share-link">Enlace</label>
+    <input id="share-link" class="share-link" readonly value="${esc(url)}">`,
+    "detail-drawer",
+    "MESA",
+  );
+}
+async function copyLink() {
+  const url = shareUrl();
   try {
     await navigator.clipboard.writeText(url);
-    notify("Enlace copiado: muestra la mesa tal como está ahora.");
+    notify("Enlace copiado");
   } catch {
-    openDialog(
-      `<h2>Compartir la mesa</h2>
-      <p class="muted">Copia este enlace. Muestra la mesa tal como está ahora; no se actualiza sola.</p>
-      <label class="visually-hidden" for="share-link">Enlace</label>
-      <input id="share-link" readonly value="${esc(url)}">`,
-      "detail-drawer",
-      "MESA",
-    );
-    modal.querySelector("#share-link").select();
+    modal.querySelector("#share-link")?.select();
+    notify("Copia el enlace seleccionado.");
   }
 }
 
@@ -522,19 +614,40 @@ async function shareTable() {
 const actions = {
   select: (element) => selector?.onSelect(element.dataset.id),
   // Mesa
-  setup: () => openDialog(mesaViews.options(table), "detail-drawer", "MESA"),
+  setup: () => {
+    openDialog(mesaViews.options(current()), "detail-drawer", "MESA");
+    sortableNames(modal);
+  },
+  // New-game form: the number of players shows that many name fields.
+  "setup-players": (element) => {
+    const form = element.closest("form");
+    const players = Number(element.dataset.players);
+    form.elements.players.value = players;
+    for (const button of form.querySelectorAll(".player-choice"))
+      button.setAttribute("aria-pressed", String(button === element));
+    form
+      .querySelectorAll(".name-row")
+      .forEach((row, seat) => (row.hidden = seat >= players));
+    form.querySelector(".setup-names").hidden = false;
+    form.querySelector('[type="submit"]').disabled = false;
+  },
+  "setup-mode": (element) => {
+    const form = element.closest("form");
+    form.elements.mode.value = element.dataset.mode;
+    for (const button of form.querySelectorAll(".mode-choice"))
+      button.setAttribute("aria-pressed", String(button === element));
+    form.querySelector(".mode-hint").textContent = element.dataset.hint;
+  },
   players: (element) => {
     const players = Number(element.dataset.players);
-    if (table.inPlay.length > players * 2)
-      throw new Error(
-        `Hay ${table.inPlay.length} parejas en juego: retira algunas antes.`,
-      );
+    const next = Table.setPlayers(table, players);
     closeDialog();
-    commit(Table.setPlayers(table, players), `Partida de ${players} jugadores`);
+    commit(next, `Partida de ${players} jugadores`);
   },
   "clear-table": () => {
     closeDialog();
-    commit(Table.emptyTable(table.players), "Mesa vaciada");
+    setupDefaults = table.setup ?? setupDefaults;
+    commit(Table.emptyTable(), "Nueva partida: elige jugadores y mercado");
   },
   "fill-market": (element) => pickForMarket(Number(element.dataset.index)),
   "add-component": () =>
@@ -543,66 +656,113 @@ const actions = {
       title: "Artefacto o lugar revelado",
       eyebrow: "MESA",
       placeholder: "Portal, Égida…",
-      exclude: new Set(table.components),
+      exclude: new Set(current().components),
       onSelect: (id) => {
         closeDialog();
-        commit(Table.reveal(table, id), "Añadido a la mesa");
+        commit(Table.reveal(table, id));
       },
     }),
   pair: (element) => {
+    const state = current();
     const { from } = element.dataset;
     const index = Number(element.dataset.index);
+    const seat = Number(element.dataset.seat);
+    const declined = element.dataset.declined === "true";
+    const found = state.seats[seat];
     const pair =
       from === "market"
-        ? table.market[index]
-        : table.inPlay.find((item) => pairKey(item) === element.dataset.key);
-    if (pair)
-      openDialog(
-        mesaViews.pairDetail(pair, from, index),
-        "detail-drawer",
-        mesaViews.pairEyebrow(from, index, pair),
-      );
+        ? state.market[index]
+        : found && (declined ? found.declined : found.active);
+    if (!pair) return;
+    const shown = from === "market" ? pair : { ...pair, seat, declined };
+    openDialog(
+      mesaViews.pairDetail(state, shown, from, index),
+      "detail-drawer",
+      mesaViews.pairEyebrow(state, from, index, shown),
+    );
   },
-  take: (element) => takeRow({ index: Number(element.dataset.index) }),
-  "take-decline": (element) =>
-    pending && takeRow({ ...pending, declineKey: element.dataset.key }),
-  "take-retire": (element) =>
-    pending && takeRow({ ...pending, retireKey: element.dataset.key }),
+  take: (element) => takeRow(Number(element.dataset.index)),
+  "take-seat": (element) =>
+    pending && giveTo(pending.index, Number(element.dataset.seat)),
   decline: (element) => {
     closeDialog();
-    commit(Table.decline(table, element.dataset.key), "Pareja en Declive");
+    commit(Table.decline(table, Number(element.dataset.seat)));
   },
   share: () => {
     closeDialog();
-    shareTable();
+    return shareTable();
+  },
+  "copy-link": () => copyLink(),
+  "send-link": async () => {
+    try {
+      await navigator.share({
+        title: "Mesa · Small World of Warcraft",
+        url: shareUrl(),
+      });
+    } catch {
+      // Cancelled by the player.
+    }
   },
   "load-shared": () => {
     if (!sharedTable) return;
     const shared = sharedTable;
     sharedTable = null;
     closeDialog();
-    commit(shared, "Mesa compartida abierta");
+    commit(shared, "Mesa del enlace abierta");
   },
   unmarket: (element) => {
     closeDialog();
-    commit(
-      Table.removeFromMarket(table, Number(element.dataset.index)),
-      "Pareja quitada del mercado",
-    );
+    commit(Table.unmarket(table, Number(element.dataset.index)));
   },
   retire: (element) => {
     closeDialog();
-    commit(Table.retire(table, element.dataset.key), "Pareja retirada");
+    commit(
+      Table.retire(
+        table,
+        Number(element.dataset.seat),
+        element.dataset.declined === "true",
+      ),
+    );
   },
-  conceal: (element) =>
-    commit(Table.conceal(table, element.dataset.id), "Quitado de la mesa"),
+  conceal: (element) => commit(Table.conceal(table, element.dataset.id)),
+  // "Historial" (from "⋯"): every change, and undoing the last one in place.
+  history: (element) => {
+    // Redrawn after an undo (no element): stay where the list was.
+    const scroll = element ? 0 : modal.scrollTop;
+    openDialog(
+      mesaViews.historyView(
+        current(),
+        Table.timeline(table),
+        restorable?.count ?? 0,
+      ),
+      "detail-drawer",
+      "MESA",
+    );
+    modal.scrollTop = scroll;
+  },
+  // Undo a change and the ones after it; they can be brought back with
+  // "Recuperar" until the next change.
+  "undo-to": (element) => {
+    const before = table;
+    const keep = Number(element.dataset.keep);
+    commit(Table.undoTo(table, keep));
+    restorable = { table: before, count: before.history.length - keep };
+    actions.history();
+  },
+  restore: () => {
+    if (!restorable) return;
+    commit(restorable.table);
+    actions.history();
+  },
   undo: () => {
-    if (!previousTable) return;
-    table = previousTable;
-    previousTable = undefined;
+    if (!undoStack.length) return;
+    table = undoStack.pop();
     saveTable();
     render();
-    notify("Cambio deshecho");
+    notify(
+      "Cambio deshecho",
+      undoStack.length > 0, // keep offering to undo the one before
+    );
   },
   detail: (element) => showDetail(element.dataset.id),
   aid: (element) =>
@@ -648,7 +808,42 @@ const actions = {
   close: closeDialog,
   "dialog-back": backDialog,
 };
+// Forms: the new game (players, market, names) and renaming the players.
+function names(form, players) {
+  // In list order: that is the turn order after any reordering.
+  const typed = [...form.querySelectorAll(".name-input")]
+    .slice(0, players)
+    .map((input) => Table.cleanName(input.value));
+  // No names at all: anonymous seats. Some names: the rest get a default.
+  return typed.some(Boolean)
+    ? typed.map((name, seat) => name || `Jugador ${seat + 1}`)
+    : null;
+}
+document.addEventListener("submit", (event) => {
+  const form = event.target;
+  event.preventDefault();
+  try {
+    if (form.dataset.form === "setup") {
+      const players = Number(form.elements.players.value);
+      commit(
+        Table.newTable({
+          players,
+          mode: form.elements.mode.value,
+          names: names(form, players),
+        }),
+      );
+    } else if (form.dataset.form === "names") {
+      const next = Table.setNames(table, names(form, table.setup.players));
+      closeDialog();
+      commit(next, next.setup.names ? "Nombres guardados" : "Puestos anónimos");
+    }
+  } catch (error) {
+    notify(error.message);
+  }
+});
 window.addEventListener("hashchange", () => {
+  // A shared link opened in a tab that was already showing the app.
+  if (location.hash.includes("?")) return openShared();
   rememberScroll();
   section = sectionFromHash();
   render();
@@ -664,7 +859,7 @@ document.addEventListener("click", (event) => {
   const shown = dialogState;
   if (nested) pushDialog();
   try {
-    handler(element);
+    handler(element)?.catch?.((error) => notify(error.message));
   } catch (error) {
     notify(error.message);
   }
@@ -745,9 +940,10 @@ modal.addEventListener("click", (event) => {
 });
 window.addEventListener("storage", (event) => {
   if (event.key !== Table.TABLE_KEY) return;
+  restorable = null; // another tab changed the table
   try {
     table = event.newValue
-      ? Table.validateTable(JSON.parse(event.newValue), entities)
+      ? Table.restoreTable(JSON.parse(event.newValue))
       : Table.emptyTable();
     render();
   } catch {
