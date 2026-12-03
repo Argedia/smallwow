@@ -12,22 +12,31 @@ npm start
 
 Abre **http://localhost:5173**. No necesitas instalar dependencias para ejecutar la aplicación. El servidor local únicamente entrega archivos estáticos.
 
-1. Crea una **Nueva partida** con 2–5 jugadores y sus colores.
-2. Completa las seis filas del **Mercado** con los selectores visuales.
-3. Usa **Tomar combinación** o asigna las razas manualmente en **Jugadores**.
-4. Añade los artefactos y lugares revelados en **En juego** y elige sus controladores.
-5. Toca cualquier entidad para consultar su ficha. **Reglas** y la búsqueda global también encuentran términos en inglés.
+La aplicación tiene tres secciones:
 
-La aplicación comienza con una mesa vacía. No inventa el orden del mazo, posiciones, puntuaciones ni fichas sobre el tablero. Las monedas sobre el mercado se registran; las monedas personales se manejan en la mesa.
+- **Mesa**: la partida en curso.
+  1. Crea una **Nueva partida**: número de jugadores (2–5), nombres opcionales en orden de turno (se reordenan arrastrando) y cómo se reparte el mercado: **Con las losetas** (robas de las pilas y anotas qué pareja sale) o **Lo reparte la app** (la app baraja y te dice qué pareja poner en la columna).
+  2. En **Mercado**, marca **Elegida** la pareja que toma un jugador. La app sabe a quién va según las reglas (primera ronda, quien entró en Declive) y solo pregunta cuando hay varias opciones; las filas inferiores suben y, con las losetas, se pide la pareja nueva.
+  3. En **En juego**, cada raza activa puede **Entrar en Declive** y una raza en Declive que pierde su última ficha se marca con **Se extinguió**. Con nombres, se agrupa por jugador; sin nombres, en activas y en Declive.
+  4. En **Artefactos y lugares**, añade los que se revelan (uno por tablero).
+  5. Las herramientas de la Mesa (en móvil, bajo **⋯**) son **Historial**, **Compartir mesa** y **Configuración**.
+- **Turno**: el resumen del turno de la hoja de ayuda; cada punto abre su texto original.
+- **Enciclopedia**: razas, poderes, artefactos, lugares, terrenos y símbolos del mapa, con búsqueda (también por su nombre en inglés) y los temas del reglamento.
 
-## Guardado y copias
+Toca cualquier raza, poder, artefacto o lugar para consultar su ficha. La aplicación no inventa posiciones, puntuaciones, monedas ni fichas sobre el tablero: solo lleva lo que se consulta durante la partida.
 
-- Cada cambio se guarda en `localStorage`, con la clave `smallwow.game.v1`.
-- Recargar o cerrar la pestaña conserva la partida dentro del mismo navegador y origen. `localhost` y `127.0.0.1`, por ejemplo, tienen almacenamientos distintos.
-- **Gestionar partida → Exportar partida** descarga una copia JSON. **Importar partida** acepta un archivo o texto, valida sus datos y muestra una revisión antes de reemplazar la mesa.
-- **Reiniciar partida** conserva nombres y colores; **Nueva partida** permite elegirlos otra vez.
-- Los cambios pueden deshacerse desde el aviso inmediato. El historial de deshacer es de un paso y no se conserva al recargar.
-- Si un navegador impide guardar, se muestra un aviso para exportar. Los datos guardados que no se puedan leer se conservan para su recuperación.
+## Guardado, historial y enlaces
+
+- La mesa es la configuración más la lista de cambios hechos (cada pareja elegida, cada Declive, cada artefacto revelado…). Todo lo que se ve se calcula repitiendo esa lista.
+- Cada cambio se guarda en `localStorage`, con la clave `smallwow.table.v1`. Recargar o cerrar la pestaña conserva la partida en el mismo navegador y origen (`localhost` y `127.0.0.1`, por ejemplo, guardan por separado). Otras pestañas abiertas se actualizan solas.
+- **Historial** muestra cada cambio en lenguaje de mesa. **Deshacer** en una fila vuelve hasta ese punto (deshace también los posteriores, que pueden depender de él); **Recuperar** trae de vuelta lo deshecho hasta el siguiente cambio.
+- Empezar una nueva partida, guardar nombres o abrir una mesa compartida se puede deshacer desde su aviso. El número de jugadores se fija al elegir la primera pareja, y el modo de mercado al crear la partida.
+- **Compartir mesa** genera un QR y un enlace con la configuración y el historial completo (el historial va empaquetado en bits). Al abrirlo en otro dispositivo:
+  - si no tiene mesa o va por detrás, se pone al día solo;
+  - si ya está al día o va por delante, conserva su progreso;
+  - si es otra mesa o los historiales difieren, pregunta antes de reemplazar nada.
+- Los enlaces y mesas guardadas de versiones anteriores siguen abriéndose: se convierten en un historial.
+- Si el navegador impide guardar, se avisa y la mesa se conserva mientras la pestaña siga abierta. Una mesa guardada que no se pueda leer se conserva hasta el siguiente cambio.
 
 ## Organización
 
@@ -72,7 +81,7 @@ tests/
 
 Cada feature exporta sus acciones por nombre (`data-action`) y `main.js` solo las combina. Una acción nueva se agrega a su feature; no requiere ampliar una cadena central de `if / else if`.
 
-Los archivos estáticos nunca se copian dentro del estado guardado. El Declive reemplaza a la raza anterior y solo conserva los poderes marcados explícitamente como persistentes: **Acuartelados** y **De los pantanos**. Las excepciones de raza se explican en su ficha; las Bombas de los Goblins se señalan como un efecto al entrar en Declive.
+La mesa guarda solo identificadores; textos e imágenes salen siempre de `src/data/` y `assets/`. El número de cada pieza en los enlaces está en `features/table/model/catalog.js`: nunca se reordena, las piezas nuevas van al final. Una pareja en Declive conserva su raza y su poder; un **!** marca las que aún tienen efecto en Declive, y su ficha explica cuál.
 
 ## Comprobaciones
 
@@ -86,7 +95,7 @@ npm run build
 
 Las pruebas de navegador usan Chrome instalado en el equipo. Se ejecutan con viewport de escritorio y emulación móvil de Chromium; no equivalen a pruebas en un iPhone físico. La aplicación no necesita estas dependencias para funcionar.
 
-`npm run build` genera `dist/`, listo para un alojamiento estático en la raíz de un dominio. No hay llamadas a servicios externos. Se requiere servir por HTTP; abrir `index.html` directamente con `file://` no carga los módulos y datos JSON correctamente.
+`npm run build` genera `dist/`, listo para un alojamiento estático; `BASE_PATH` fija la ruta base (por ejemplo `/smallwow/` en GitHub Pages, que el flujo `deploy.yml` publica en cada push a `master`). Las imágenes se guardan en caché con un service worker para usarlas sin conexión. No hay llamadas a servicios externos. Se requiere servir por HTTP; abrir `index.html` directamente con `file://` no carga los módulos y datos JSON correctamente.
 
 ## Fuentes y extracción
 
