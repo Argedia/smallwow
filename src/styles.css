@@ -2362,3 +2362,12 @@ dialog.has-head > .dialog-head {
   margin: 0 12px 0 0;
   font-size: 13px;
 }
+/* A setting shown but not changed here (the market mode). */
+.setting-gap {
+  margin-top: 22px;
+}
+.setting-value {
+  margin: 0;
+  color: #ece6cf;
+  font-size: 16px;
+}

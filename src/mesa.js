@@ -119,11 +119,10 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
   // starting over, set apart at the bottom.
   function options(state) {
     const { players, mode, names } = state.setup;
-    return `<header class="dialog-head"><h2>Configuración</h2>
-      <p class="muted">${MODE_LABELS[mode]}.</p></header>
+    return `<header class="dialog-head"><h2>Configuración</h2></header>
       <p class="field-label">Jugadores</p>
       ${playerChoices(players, "players", state.started)}
-      ${state.started ? '<p class="field-hint">Se fija al elegir la primera pareja, como los tableros del mapa.</p>' : ""}
+      ${state.started ? '<p class="field-hint">No se puede cambiar una vez empezada la partida.</p>' : ""}
       <form class="setup-names" data-form="names">
         <div class="field-row">
           <p class="field-label">Nombres</p>
@@ -133,6 +132,9 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
         ${nameList(players, names ?? [])}
         <button class="button primary wide" type="submit">Guardar nombres</button>
       </form>
+      <p class="field-label setting-gap">Mercado</p>
+      <p class="setting-value">${MODE_CHOICES[mode].label}</p>
+      <p class="field-hint">No se puede cambiar una vez creada la partida.</p>
       <section class="settings-end">
         <button class="button danger-button wide" data-action="clear-table">Nueva partida</button>
         <p class="field-hint">Vuelves al formulario con estos jugadores. Podrás deshacerlo.</p>

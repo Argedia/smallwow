@@ -473,7 +473,9 @@ test("with names, the player who takes a pair is chosen by name", async ({
     await expect(
       page.locator(`dialog [data-action="players"][data-players="${count}"]`),
     ).toBeDisabled();
-  await expect(page.locator("dialog")).toContainText("Se fija al elegir");
+  await expect(page.locator("dialog")).toContainText(
+    "No se puede cambiar una vez empezada la partida",
+  );
 });
 
 test("a market dealt by the app refills itself from the shuffled piles", async ({
