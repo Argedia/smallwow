@@ -719,3 +719,39 @@ test("on desktop the top bar stays at the top, with the Mesa tabs under it", asy
   expect(header.top).toBe(0);
   expect((await box(".mesa-tabs")).top).toBeCloseTo(header.bottom + 8, 0);
 });
+
+test("the screen stays on while there is a game on the table", async ({
+  page,
+}) => {
+  // A stand-in for the Screen Wake Lock API that records what is held.
+  await page.addInitScript(() => {
+    window.wakeLog = [];
+    Object.defineProperty(navigator, "wakeLock", {
+      value: {
+        request: async (type) => {
+          window.wakeLog.push(`request ${type}`);
+          const lock = new EventTarget();
+          lock.release = async () => {
+            window.wakeLog.push("release");
+            lock.dispatchEvent(new Event("release"));
+          };
+          return lock;
+        },
+      },
+    });
+  });
+  const log = () => page.evaluate(() => window.wakeLog);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Empezar" })).toBeVisible();
+  expect(await log()).toEqual([]);
+  await newGame(page, 2);
+  await expect.poll(log).toEqual(["request screen"]);
+  // Other sections, during the game: still on, asked only once.
+  await page.locator('[data-action="view"][data-view="enciclopedia"]').click();
+  await page.locator('[data-action="view"][data-view="mesa"]').click();
+  expect(await log()).toEqual(["request screen"]);
+  // A new game starts from the empty form: the screen may turn off again.
+  await openTool(page, "setup");
+  await page.getByRole("button", { name: "Nueva partida" }).click();
+  await expect.poll(log).toEqual(["request screen", "release"]);
+});

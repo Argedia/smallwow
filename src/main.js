@@ -20,6 +20,7 @@ import {
 } from "./ui/dialog.js";
 import { createPicker } from "./ui/picker.js";
 import { createScroll } from "./ui/scroll.js";
+import { keepAwake } from "./ui/wake.js";
 import { createConsultation } from "./features/consult/actions.js";
 import { createStore } from "./features/table/store.js";
 import { createSharing } from "./features/table/share.js";
@@ -128,6 +129,8 @@ function render() {
   scroll.revealBoardTab();
   scroll.measureHeader();
   sortableNames(app);
+  // A game on the table: the screen stays on, in every section.
+  keepAwake(Boolean(store.table.setup));
 }
 
 function goTo(target) {
