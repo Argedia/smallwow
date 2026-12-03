@@ -6,7 +6,8 @@
 
 const AID_TITLE = "La hoja de ayuda que viene en la caja del juego (PDF)";
 
-export function createDetailParts({ esc, glyphs, byId, aidPage }) {
+export function createDetailParts({ esc, glyphs, byId, aid }) {
+  const aidPage = aid.turn.pdfPage;
   // Some aid texts were cut mid-sentence in the PDF; start them in capitals.
   const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 

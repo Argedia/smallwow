@@ -1,14 +1,8 @@
-import { normalize } from "./text.js";
+import { factionOf } from "./factions.js";
 
-// Faction banners extracted from the rulebook (see scripts/extract_content.py).
-// Neutral races have no banner in the game, so their chip is text only.
-const FACTION_BANNERS = {
-  alianza: "assets/icons/alianza.webp",
-  horda: "assets/icons/horda.webp",
-};
 const BLANK_TOKEN = "assets/icons/ficha.webp";
 
-export function createConsultationViews({ byId, esc, glyphs }) {
+export function createConsultationViews({ esc }) {
   // Token count and, for races, faction — shown as chips instead of a text line.
   // Same blue token disc for both; a power adds tokens, so it shows "+N".
   // `tokens: false` keeps only the faction (tokens no longer matter once in play);
@@ -16,8 +10,9 @@ export function createConsultationViews({ byId, esc, glyphs }) {
   function meta(entity, { tokens = true, faction: showFaction = true } = {}) {
     const isRace = entity.kind === "race";
     const faction = showFaction && isRace && entity.faction;
-    const factionKey = faction ? normalize(faction) : "";
-    const banner = FACTION_BANNERS[factionKey];
+    // Neutral races have no banner in the game: their chip is text only.
+    const factionKey = faction ? factionOf(faction).key : "";
+    const banner = faction ? factionOf(faction).banner : "";
     const count = isRace ? entity.value : `+${entity.value}`;
     const tokenLabel = isRace
       ? `${entity.value} fichas de raza`

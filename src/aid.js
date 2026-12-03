@@ -1,3 +1,5 @@
+import { sheet } from "./html.js";
+
 // Views for the player aid's turn summary.
 // Screens show short summaries; each point opens the aid's original wording and
 // the rulebook topic it expands on.
@@ -87,10 +89,10 @@ export function createAidViews({ aid, byId, esc, glyphs, parts }) {
     const { point } = points.get(id) ?? {};
     if (!point) return "";
     const rule = byId(point.rule);
-    return `
-      <header class="dialog-head"><h2>${esc(point.label || rule?.name || point.summary)}</h2></header>
-      ${parts.official(point.text)}
-      ${rule ? parts.rulebook(rule) : ""}`;
+    return sheet({
+      title: esc(point.label || rule?.name || point.summary),
+      body: `${parts.official(point.text)}${rule ? parts.rulebook(rule) : ""}`,
+    });
   }
 
   return { turnView, pointDetail, pointEyebrow };

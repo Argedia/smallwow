@@ -1,4 +1,7 @@
-import { normalize } from "./text.js";
+import { normalize, plural } from "./text.js";
+import { esc, sheet } from "./html.js";
+import { pressOne, showFirst } from "./dom.js";
+import { ICONS } from "./icons.js";
 import * as Table from "./table.js";
 import { createConsultationViews } from "./consultation.js";
 import { createAidViews } from "./aid.js";
@@ -6,17 +9,10 @@ import { createEncyclopediaViews } from "./encyclopedia.js";
 import { createMesaViews, MODE_LABELS } from "./mesa.js";
 import { createGlyphs } from "./glyphs.js";
 import { createDetailParts } from "./detail.js";
+import { createPairParts } from "./pairs.js";
 
 const app = document.querySelector("#app");
 const modal = document.querySelector("#modal");
-const esc = (value) =>
-  String(value ?? "").replace(
-    /[&<>"']/g,
-    (character) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        character
-      ],
-  );
 const [entities, rules, aid] = await Promise.all(
   ["src/data/entities.json", "src/data/rules.json", "src/data/aid.json"].map(
     async (url) => {
@@ -28,49 +24,32 @@ const [entities, rules, aid] = await Promise.all(
 );
 const content = [...entities, ...rules];
 const byId = (id) => content.find((entity) => entity.id === id);
-const glyphs = createGlyphs(esc);
-const views = createConsultationViews({ byId, esc, glyphs });
-const parts = createDetailParts({
-  esc,
-  glyphs,
-  byId,
-  aidPage: aid.turn.pdfPage,
-});
-const aidViews = createAidViews({ aid, byId, esc, glyphs, parts });
-const encyclopedia = createEncyclopediaViews({
-  aid,
-  content,
-  byId,
-  esc,
-  glyphs,
-  views,
-});
-const mesaViews = createMesaViews({ byId, esc, glyphs, views });
+// What every view needs, built once and handed to each of them.
+const context = { aid, content, esc, byId, glyphs: createGlyphs(esc) };
+context.views = createConsultationViews(context);
+context.parts = createDetailParts(context);
+context.pairs = createPairParts(context);
+const { views, parts } = context;
+const aidViews = createAidViews(context);
+const encyclopedia = createEncyclopediaViews(context);
+const mesaViews = createMesaViews(context);
 
 // Sections, addressed by URL hash so the back button and links work.
-const icon = (paths) =>
-  `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 const SECTIONS = [
   {
     id: "mesa",
+    icon: ICONS.mesa,
     label: "Mesa",
-    icon: icon(
-      '<rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/>',
-    ),
   },
   {
     id: "turno",
+    icon: ICONS.turno,
     label: "Turno",
-    icon: icon(
-      '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/><path d="M12 8v4l2.5 2"/>',
-    ),
   },
   {
     id: "enciclopedia",
+    icon: ICONS.enciclopedia,
     label: "Enciclopedia",
-    icon: icon(
-      '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/>',
-    ),
   },
 ];
 // "#tablero" was the encyclopedia's earlier name; old links still land there.
@@ -455,16 +434,13 @@ function showDetail(id) {
     ? 2
     : aid.turn.pdfPage;
   openDialog(
-    `
-    <header class="dialog-head">
-    <div class="detail-heading">${entity.image ? `<img src="${entity.image}" alt="">` : ""}<h2>${esc(entity.name)}</h2></div>
-    ${["race", "power"].includes(entity.kind) ? `<p class="detail-meta">${views.meta(entity)}</p>` : ""}
-    </header>
-    ${entity.aid ? parts.official(entity.aid, aidPage) : ""}
-    ${parts.declineLine(entity.decline)}
-    ${parts.rulebook(entity, { open: !entity.aid })}
-    ${parts.related(related)}
-  `,
+    sheet({
+      heading: `<div class="detail-heading">${entity.image ? `<img src="${entity.image}" alt="">` : ""}<h2>${esc(entity.name)}</h2></div>`,
+      extra: ["race", "power"].includes(entity.kind)
+        ? `<p class="detail-meta">${views.meta(entity)}</p>`
+        : "",
+      body: `${entity.aid ? parts.official(entity.aid, aidPage) : ""}${parts.declineLine(entity.decline)}${parts.rulebook(entity, { open: !entity.aid })}${parts.related(related)}`,
+    }),
     "detail-drawer",
     labels[entity.kind].toUpperCase(),
   );
@@ -537,7 +513,7 @@ function giveTo(index, seat) {
 // it again later adds only what this device is missing; anything else that
 // would lose changes asks first.
 let sharedTable = null;
-const changes = (count) => `${count} cambio${count === 1 ? "" : "s"}`;
+const changes = (count) => plural(count, "cambio");
 const describe = (value) => {
   const { players, mode, names } = value.setup;
   return `${players} jugadores${names ? ` (${esc(names.join(", "))})` : ""} · ${MODE_LABELS[mode].toLowerCase()} · ${changes(value.history.length)}`;
@@ -569,7 +545,7 @@ function openShared() {
   if (kind === "ahead")
     return commit(
       shared,
-      `Mesa al día: ${changes(relation.pending)} ${relation.pending === 1 ? "nuevo" : "nuevos"}`,
+      `Mesa al día: ${plural(relation.pending, "cambio nuevo", "cambios nuevos")}`,
     );
   render();
   if (kind === "same") return notify("Ya tenías esta mesa al día.");
@@ -587,10 +563,13 @@ function openShared() {
         ? `Es tu mesa, pero no coincide: ${relation.reasons.join("; ")}.`
         : `Es tu mesa, pero desde el cambio ${relation.common + 1} los historiales son distintos (${changes(relation.local)} aquí, ${relation.shared} en el enlace).`;
   openDialog(
-    `<header class="dialog-head"><h2>${kind === "other" ? "Abrir otra mesa" : "La mesa del enlace es distinta"}</h2>
-    <p>${reason}</p></header>
-    <p class="muted share-compare"><span>En el enlace: ${describe(shared)}</span><span>En este dispositivo: ${describe(table)}</span></p>
-    <div class="dialog-actions"><button class="text-button" data-action="close">Mantener la mía</button><button class="button" data-action="load-shared">${kind === "other" ? "Abrir la del enlace" : "Usar la del enlace"}</button></div>`,
+    sheet({
+      title:
+        kind === "other" ? "Abrir otra mesa" : "La mesa del enlace es distinta",
+      extra: `<p>${reason}</p>`,
+      body: `<p class="muted share-compare"><span>En el enlace: ${describe(shared)}</span><span>En este dispositivo: ${describe(table)}</span></p>`,
+      actions: `<button class="text-button" data-action="close">Mantener la mía</button><button class="button" data-action="load-shared">${kind === "other" ? "Abrir la del enlace" : "Usar la del enlace"}</button>`,
+    }),
     "detail-drawer",
     "MESA COMPARTIDA",
   );
@@ -606,16 +585,16 @@ async function shareTable() {
   qr.addData(url, "Byte");
   qr.make();
   openDialog(
-    `<header class="dialog-head"><h2>Compartir mesa</h2>
-    <p class="muted">Escanéalo con otro móvil para seguir esta mesa. Para ponerlo al día más tarde, vuelve a escanearlo: solo se añaden los cambios nuevos.</p></header>
-    <div class="share-qr">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true, title: "QR de la mesa" })}</div>
-    <p class="share-id">${describe(table)}</p>
-    <div class="dialog-actions">
-      <button class="button primary" data-action="copy-link">Copiar enlace</button>
-      ${navigator.share ? '<button class="button" data-action="send-link">Enviar…</button>' : ""}
-    </div>
-    <label class="visually-hidden" for="share-link">Enlace</label>
-    <input id="share-link" class="share-link" readonly value="${esc(url)}">`,
+    sheet({
+      title: "Compartir mesa",
+      intro:
+        "Escanéalo con otro móvil para seguir esta mesa. Para ponerlo al día más tarde, vuelve a escanearlo: solo se añaden los cambios nuevos.",
+      body: `<div class="share-qr">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true, title: "QR de la mesa" })}</div>
+        <p class="share-id">${describe(table)}</p>`,
+      actions: `<button class="button primary" data-action="copy-link">Copiar enlace</button>${navigator.share ? '<button class="button" data-action="send-link">Enviar…</button>' : ""}`,
+      after: `<label class="visually-hidden" for="share-link">Enlace</label>
+        <input id="share-link" class="share-link" readonly value="${esc(url)}">`,
+    }),
     "detail-drawer",
     "MESA",
   );
@@ -652,11 +631,8 @@ const actions = {
     const form = element.closest("form");
     const players = Number(element.dataset.players);
     form.elements.players.value = players;
-    for (const button of form.querySelectorAll(".player-choice"))
-      button.setAttribute("aria-pressed", String(button === element));
-    form
-      .querySelectorAll(".name-row")
-      .forEach((row, seat) => (row.hidden = seat >= players));
+    pressOne(form.querySelectorAll(".player-choice"), element);
+    showFirst(form.querySelectorAll(".name-row"), players);
     form.querySelector(".setup-names").hidden = false;
     form.querySelector('[type="submit"]').disabled = false;
   },
@@ -669,8 +645,7 @@ const actions = {
   "setup-mode": (element) => {
     const form = element.closest("form");
     form.elements.mode.value = element.dataset.mode;
-    for (const button of form.querySelectorAll(".mode-choice"))
-      button.setAttribute("aria-pressed", String(button === element));
+    pressOne(form.querySelectorAll(".mode-choice"), element);
     form.querySelector(".mode-hint").textContent = element.dataset.hint;
   },
   // Only before the first pair (see Table.setPlayers).
@@ -678,12 +653,9 @@ const actions = {
     const players = Number(element.dataset.players);
     commit(Table.setPlayers(table, players));
     // Stay in the sheet, updated in place: names being typed are kept.
-    const sheet = element.closest("dialog");
-    for (const button of sheet.querySelectorAll('[data-action="players"]'))
-      button.setAttribute("aria-pressed", String(button === element));
-    sheet
-      .querySelectorAll(".name-row")
-      .forEach((row, seat) => (row.hidden = seat >= players));
+    const settings = element.closest("dialog");
+    pressOne(settings.querySelectorAll('[data-action="players"]'), element);
+    showFirst(settings.querySelectorAll(".name-row"), players);
   },
   "clear-table": () => {
     closeDialog();

@@ -2,21 +2,11 @@
 // group at a time, plus a search across all of them and the rulebook topics.
 // Cards show short summaries; each opens the original texts.
 import { normalize } from "./text.js";
+import { tabBar } from "./html.js";
+import { ICONS } from "./icons.js";
+import { FACTIONS } from "./factions.js";
 
-const FACTIONS = [
-  { name: "Alianza", banner: "assets/icons/alianza.webp" },
-  { name: "Horda", banner: "assets/icons/horda.webp" },
-  { name: "Neutral" },
-];
-
-export function createEncyclopediaViews({
-  aid,
-  content,
-  byId,
-  esc,
-  glyphs,
-  views,
-}) {
+export function createEncyclopediaViews({ aid, content, esc, glyphs, views }) {
   const { board } = aid;
   const chevron = '<span class="chevron" aria-hidden="true">›</span>';
   const byName = (a, b) => a.name.localeCompare(b.name, "es");
@@ -114,7 +104,7 @@ export function createEncyclopediaViews({
       // Rulebook topics in reading order, each opening its full text.
       id: "reglas",
       label: "Reglas",
-      svg: '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4"/></svg>',
+      svg: ICONS.rules,
       panel: () =>
         `<ul class="aid-points rule-results">${content
           .filter((entity) => entity.kind === "rule")
@@ -171,7 +161,6 @@ export function createEncyclopediaViews({
       .join("");
   }
 
-  /** Tabs and the selected group, or search results when there is a query. */
   /**
    * Tabs and the chosen group, or every group one after another when none is
    * chosen (tapping the chosen tab again goes back to everything). With a
@@ -180,10 +169,19 @@ export function createEncyclopediaViews({
   function body(selected, query) {
     if (query.trim()) return results(query);
     const tab = TABS.find((item) => item.id === selected);
-    const strip = `<div class="board-tabs encyclopedia-tabs" role="group" aria-label="Filtrar la enciclopedia">${TABS.map(
-      (item) =>
-        `<button class="board-tab" data-action="board-tab" data-tab="${item.id}" aria-pressed="${item.id === tab?.id}">${item.svg ? `<span class="tab-svg">${item.svg}</span>` : `<img src="${item.icon}" alt="" width="28" height="28">`}<span>${item.label}</span></button>`,
-    ).join("")}</div>`;
+    const strip = tabBar({
+      action: "board-tab",
+      label: "Filtrar la enciclopedia",
+      className: "encyclopedia-tabs",
+      tabs: TABS.map(({ id, label, svg, icon }) => ({
+        id,
+        label,
+        icon: svg
+          ? `<span class="tab-svg">${svg}</span>`
+          : `<img src="${icon}" alt="" width="28" height="28">`,
+      })),
+      selected: tab?.id,
+    });
     if (tab)
       return `${strip}<section class="board-panel" data-panel="${tab.id}"><h2 class="visually-hidden">${tab.label}</h2>${tab.panel()}</section>`;
     return `${strip}<div class="board-panel" data-panel="todo">${TABS.map(
