@@ -1,7 +1,7 @@
 // Sharing the table: one QR and the same link carry its setup and whole
 // history. Opening a link later adds only what this device is missing;
 // anything that would lose changes asks first.
-import * as Table from "../table.js";
+import { encodeShare, decodeShare, compare } from "../table-link.js";
 import { esc, sheet } from "../html.js";
 import { plural } from "../text.js";
 import { notify } from "../ui/toast.js";
@@ -33,7 +33,7 @@ export function createSharing({ store, showMesa, render }) {
     showMesa();
     let shared = null;
     try {
-      shared = Table.decodeShare(params);
+      shared = decodeShare(params);
     } catch (error) {
       render();
       notify(`El enlace compartido no es válido. ${error.message}`);
@@ -41,7 +41,7 @@ export function createSharing({ store, showMesa, render }) {
     }
     if (!shared) return render();
     const table = store.table;
-    const relation = Table.compare(table, shared);
+    const relation = compare(table, shared);
     const kind = relation.kind;
     if (kind === "empty")
       return store.commit(shared, "Mesa compartida abierta");
@@ -81,7 +81,7 @@ export function createSharing({ store, showMesa, render }) {
   }
 
   const shareUrl = () =>
-    `${location.origin}${location.pathname}#mesa?${Table.encodeShare(store.table)}`;
+    `${location.origin}${location.pathname}#mesa?${encodeShare(store.table)}`;
 
   /** One QR and the same link, for a late player or to update a device. */
   async function shareTable() {

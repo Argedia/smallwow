@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import * as Table from "../src/table.js";
+import * as Link from "../src/table-link.js";
+import { restoreTable } from "../src/table-legacy.js";
 import { RACES, POWERS, COMPONENTS } from "../src/catalog.js";
 
 const entities = JSON.parse(
@@ -184,10 +186,10 @@ test("one artifact or place per board; players and names change only if the tabl
 test("history format: count, kind and fields in bits, Base64URL without padding", () => {
   // 12 bits count (1), take (000), slot 1 (001), seat 1 (001), 3 zero bits.
   assert.equal(
-    Table.encodeHistory([{ type: "take", slot: 1, seat: 1 }]),
+    Link.encodeHistory([{ type: "take", slot: 1, seat: 1 }]),
     "ABBI",
   );
-  assert.equal(Table.encodeHistory([]), "AAA");
+  assert.equal(Link.encodeHistory([]), "AAA");
   const history = [
     { type: "fill", slot: 0, raceId: "tauren", powerId: "pescadores" },
     { type: "take", slot: 0, seat: 4 },
@@ -197,19 +199,19 @@ test("history format: count, kind and fields in bits, Base64URL without padding"
     { type: "reveal", id: "roca-encuentro" },
     { type: "conceal", id: "agonia-escarcha" },
   ];
-  const text = Table.encodeHistory(history);
+  const text = Link.encodeHistory(history);
   assert.match(text, /^[A-Za-z0-9_-]+$/);
-  assert.deepEqual(Table.decodeHistory(text), history);
+  assert.deepEqual(Link.decodeHistory(text), history);
   // A long game still fits in a short link (well beyond 31 changes).
   const long = Array.from({ length: 200 }, (_, n) => ({
     type: "take",
     slot: n % 6,
     seat: n % 5,
   }));
-  assert.deepEqual(Table.decodeHistory(Table.encodeHistory(long)), long);
-  assert.ok(Table.encodeHistory(long).length < 400);
+  assert.deepEqual(Link.decodeHistory(Link.encodeHistory(long)), long);
+  assert.ok(Link.encodeHistory(long).length < 400);
   for (const broken of ["ABBJ", "ABB", "ABBIAA", "A*B", "AB", "AOA"])
-    assert.throws(() => Table.decodeHistory(broken), undefined, broken);
+    assert.throws(() => Link.decodeHistory(broken), undefined, broken);
 });
 
 test("a shared link rebuilds the same table on another device, in both market modes", () => {
@@ -223,27 +225,27 @@ test("a shared link rebuilds the same table on another device, in both market mo
   });
   dealt = Table.take(Table.take(dealt, 3, 0), 0, 1);
   for (const table of [named, dealt]) {
-    const query = Table.encodeShare(table);
-    const copy = Table.decodeShare(query);
+    const query = Link.encodeShare(table);
+    const copy = Link.decodeShare(query);
     assert.deepEqual(copy, JSON.parse(JSON.stringify(table)));
     assert.deepEqual(state(copy).market, state(table).market);
     assert.deepEqual(state(copy).seats, state(table).seats);
     assert.deepEqual(state(copy).components, state(table).components);
   }
   assert.match(
-    Table.encodeShare(named),
+    Link.encodeShare(named),
     /^v=3&id=M7K2&j=3&m=fisico&n=Ariel%2CJaqui%2CCesar&h=/,
   );
-  assert.match(Table.encodeShare(dealt), /&s=1z141z3&/);
-  assert.equal(Table.decodeShare("foo=1"), null);
+  assert.match(Link.encodeShare(dealt), /&s=1z141z3&/);
+  assert.equal(Link.decodeShare("foo=1"), null);
   // A history that breaks the rules is refused.
-  const bad = Table.encodeHistory([{ type: "take", slot: 0, seat: 0 }]);
+  const bad = Link.encodeHistory([{ type: "take", slot: 0, seat: 0 }]);
   assert.throws(
-    () => Table.decodeShare(`v=3&id=M7K2&j=2&m=fisico&h=${bad}`),
+    () => Link.decodeShare(`v=3&id=M7K2&j=2&m=fisico&h=${bad}`),
     /vacía/,
   );
   assert.throws(
-    () => Table.decodeShare("v=3&id=M7K2&j=2&m=fisico&n=Ana&h=AAA"),
+    () => Link.decodeShare("v=3&id=M7K2&j=2&m=fisico&n=Ana&h=AAA"),
     /nombres/,
   );
 });
@@ -253,27 +255,27 @@ test("opening a link: late join, partial update, repeated, older, diverged or an
   const b = takeNew(a, elves);
   const c = takeNew(b, dwarves, 0);
   const fork = takeNew(b, tauren, 1);
-  assert.deepEqual(Table.compare(Table.emptyTable(), c), { kind: "empty" });
-  assert.deepEqual(Table.compare(physical(2), c), { kind: "empty" });
-  assert.deepEqual(Table.compare(a, c), { kind: "ahead", pending: 4 });
-  assert.deepEqual(Table.compare(c, c), { kind: "same" });
-  assert.deepEqual(Table.compare(c, a), { kind: "behind", ahead: 4 });
-  assert.deepEqual(Table.compare(c, fork), {
+  assert.deepEqual(Link.compare(Table.emptyTable(), c), { kind: "empty" });
+  assert.deepEqual(Link.compare(physical(2), c), { kind: "empty" });
+  assert.deepEqual(Link.compare(a, c), { kind: "ahead", pending: 4 });
+  assert.deepEqual(Link.compare(c, c), { kind: "same" });
+  assert.deepEqual(Link.compare(c, a), { kind: "behind", ahead: 4 });
+  assert.deepEqual(Link.compare(c, fork), {
     kind: "diverged",
     common: 4,
     local: 6,
     shared: 6,
   });
   const other = takeNew(physical(2, { id: "ZZ99" }), orcs);
-  assert.deepEqual(Table.compare(c, other), { kind: "other" });
+  assert.deepEqual(Link.compare(c, other), { kind: "other" });
   // A link from a device with another setup (e.g. an older app version).
   const otherSetup = { ...c, setup: { ...c.setup, players: 3 } };
-  assert.deepEqual(Table.compare(c, otherSetup), {
+  assert.deepEqual(Link.compare(c, otherSetup), {
     kind: "setup",
     reasons: ["jugadores: 2 aquí, 3 en el enlace"],
   });
   assert.deepEqual(
-    Table.compare(c, Table.setNames(c, ["Ana", "Luis"])).reasons,
+    Link.compare(c, Table.setNames(c, ["Ana", "Luis"])).reasons,
     ["los nombres no coinciden"],
   );
 });
@@ -281,7 +283,7 @@ test("opening a link: late join, partial update, repeated, older, diverged or an
 test("stored tables are validated; earlier snapshots become a history", () => {
   const table = takeNew(physical(2, { names: ["Ana", "Luis"] }), orcs);
   assert.deepEqual(
-    Table.restoreTable(JSON.parse(JSON.stringify(table))),
+    restoreTable(JSON.parse(JSON.stringify(table))),
     JSON.parse(JSON.stringify(table)),
   );
   for (const broken of [
@@ -293,7 +295,7 @@ test("stored tables are validated; earlier snapshots become a history", () => {
     { ...table, history: [{ type: "fly" }] },
     { version: 7 },
   ])
-    assert.throws(() => Table.restoreTable(broken));
+    assert.throws(() => restoreTable(broken));
 
   // Version 2: no seats. Pairs in Decline and active pairs go to seats in order.
   const snapshot = {
@@ -308,7 +310,7 @@ test("stored tables are validated; earlier snapshots become a history", () => {
     components: ["karazhan"],
     seen: [],
   };
-  const upgraded = Table.restoreTable(snapshot);
+  const upgraded = restoreTable(snapshot);
   assert.deepEqual(seats(upgraded), [
     ["orcos", "elfos-noche"],
     ["enanos", null],
@@ -319,13 +321,13 @@ test("stored tables are validated; earlier snapshots become a history", () => {
   assert.equal(upgraded.setup.mode, "fisico");
   // Version 1 did not record Decline; no players yet means no table.
   const v1 = { ...snapshot, version: 1, inPlay: [orcs] };
-  assert.deepEqual(seats(Table.restoreTable(v1))[0], ["orcos", null]);
+  assert.deepEqual(seats(restoreTable(v1))[0], ["orcos", null]);
   assert.deepEqual(
-    Table.restoreTable({ ...snapshot, players: null }),
+    restoreTable({ ...snapshot, players: null }),
     Table.emptyTable(),
   );
   // Links shared by version 2 still open.
-  const link = Table.decodeShare(
+  const link = Link.decodeShare(
     "v=2&p=2&m=enanos.montaraces*_*_*_*_*_&a=orcos.forestales&d=&c=",
   );
   assert.deepEqual(seats(link), [

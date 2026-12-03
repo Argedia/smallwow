@@ -3,6 +3,7 @@
 // its history (undone from "Historial"); changes of the whole table (new
 // game, players, a shared link) can be undone from their message.
 import * as Table from "../table.js";
+import { restoreTable } from "../table-legacy.js";
 import { notify } from "../ui/toast.js";
 
 /** `onChange` redraws the screen after every change. */
@@ -11,7 +12,7 @@ export function createStore(onChange) {
   let warning = "";
   try {
     const raw = localStorage.getItem(Table.TABLE_KEY);
-    if (raw) table = Table.restoreTable(JSON.parse(raw));
+    if (raw) table = restoreTable(JSON.parse(raw));
   } catch {
     // The unreadable copy stays in storage until the next change overwrites it.
     warning =
@@ -65,7 +66,7 @@ export function createStore(onChange) {
     restorable = null;
     try {
       table = event.newValue
-        ? Table.restoreTable(JSON.parse(event.newValue))
+        ? restoreTable(JSON.parse(event.newValue))
         : Table.emptyTable();
       onChange();
     } catch {

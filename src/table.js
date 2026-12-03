@@ -4,6 +4,9 @@
 // by replaying that history, so a shared link carries the whole game and
 // another device rebuilds it exactly, or adds only the changes it lacks.
 // Tables are plain data; every function returns a new table.
+//
+// Links are in table-link.js; tables saved by earlier versions are read in
+// table-legacy.js.
 
 import { RACES, POWERS, COMPONENTS } from "./catalog.js";
 
@@ -33,7 +36,7 @@ export const cleanName = (name) =>
     .trim()
     .slice(0, NAME_LENGTH);
 
-function checkSetup(setup) {
+export function checkSetup(setup) {
   const fail = (reason) => {
     throw new Error(`Configuración de mesa inválida: ${reason}.`);
   };
@@ -103,8 +106,9 @@ function shuffle(items, random) {
 // ---- Changes -----------------------------------------------------------
 
 // Each kind of change and its fields, in the order they are written in a
-// link. Field codecs give the bits each one takes.
-const FIELDS = {
+// link. Field codecs check a value and give the bits it takes in a link
+// (table-link.js).
+export const FIELDS = {
   take: ["slot", "seat"],
   fill: ["slot", "raceId", "powerId"],
   decline: ["seat"],
@@ -113,7 +117,7 @@ const FIELDS = {
   reveal: ["id"],
   conceal: ["id"],
 };
-const TYPES = Object.keys(FIELDS);
+export const TYPES = Object.keys(FIELDS);
 const number = (max) => ({
   width: Math.ceil(Math.log2(max)),
   check: (value) => Number.isInteger(value) && value >= 0 && value < max,
@@ -126,7 +130,7 @@ const piece = (list, width) => ({
   encode: (value) => list.indexOf(value),
   decode: (value) => list[value],
 });
-const CODECS = {
+export const CODECS = {
   slot: number(MARKET_SIZE),
   seat: number(Math.max(...PLAYERS)),
   declined: {
@@ -141,7 +145,7 @@ const CODECS = {
 };
 
 /** A clean copy of a change, or an error if it is malformed. */
-function checkAction(action) {
+export function checkAction(action) {
   const fields = FIELDS[action?.type];
   if (!fields) throw new Error("Cambio desconocido.");
   const clean = { type: action.type };
@@ -152,7 +156,7 @@ function checkAction(action) {
   }
   return clean;
 }
-const actionKey = (action) =>
+export const actionKey = (action) =>
   [action.type, ...FIELDS[action.type].map((field) => action[field])].join(":");
 
 // ---- Replay ------------------------------------------------------------
@@ -477,261 +481,18 @@ export function recipients(state) {
   return { seats: seats.map((found) => found.seat), replace: true };
 }
 
-// ---- Links -------------------------------------------------------------
-// Version 3: the setup in readable parameters and the history packed in
-// bits, then Base64URL without padding. History: 12 bits with the number of
-// changes, then per change 3 bits for its kind and its fields
-// (slot 3, seat 3, race 5, power 5, artifact or place 4, Decline 1).
-
-const COUNT_BITS = 12;
-const TYPE_BITS = 3;
-
-function bitWriter() {
-  const bytes = [];
-  let length = 0;
-  return {
-    bytes,
-    put(value, width) {
-      for (let bit = width - 1; bit >= 0; bit--) {
-        if (length % 8 === 0) bytes.push(0);
-        if ((value >>> bit) & 1)
-          bytes[bytes.length - 1] |= 0x80 >>> (length % 8);
-        length++;
-      }
-    },
-  };
-}
-function bitReader(bytes) {
-  let position = 0;
-  return {
-    get(width) {
-      let value = 0;
-      for (let i = 0; i < width; i++) {
-        if (position >= bytes.length * 8)
-          throw new Error("El historial está incompleto.");
-        value =
-          (value << 1) | ((bytes[position >> 3] >>> (7 - (position & 7))) & 1);
-        position++;
-      }
-      return value;
-    },
-    rest: () => bytes.length * 8 - position,
-  };
-}
-
-const toBase64Url = (bytes) =>
-  btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-function fromBase64Url(text) {
-  if (!/^[A-Za-z0-9_-]*$/.test(text))
-    throw new Error("El historial no es válido.");
-  const binary = atob(
-    text.replace(/-/g, "+").replace(/_/g, "/") +
-      "===".slice((text.length + 3) % 4),
-  );
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
-}
-
-export function encodeHistory(history) {
-  if (history.length >= 2 ** COUNT_BITS)
-    throw new Error("El historial es demasiado largo para un enlace.");
-  const out = bitWriter();
-  out.put(history.length, COUNT_BITS);
-  for (const action of history) {
-    out.put(TYPES.indexOf(action.type), TYPE_BITS);
-    for (const field of FIELDS[action.type])
-      out.put(CODECS[field].encode(action[field]), CODECS[field].width);
-  }
-  return toBase64Url(out.bytes);
-}
-
-export function decodeHistory(text) {
-  const bits = bitReader(fromBase64Url(text));
-  const count = bits.get(COUNT_BITS);
-  const history = [];
-  for (let n = 0; n < count; n++) {
-    const type = TYPES[bits.get(TYPE_BITS)];
-    if (!type) throw new Error("El historial no es válido.");
-    const action = { type };
-    for (const field of FIELDS[type])
-      action[field] = CODECS[field].decode(bits.get(CODECS[field].width));
-    history.push(checkAction(action));
-  }
-  // Only the zeros that complete the last byte may remain.
-  if (bits.rest() >= 8 || (bits.rest() && bits.get(bits.rest())))
-    throw new Error("El historial no es válido.");
-  return history;
-}
-
-export function encodeShare(table) {
-  const { id, players, mode, names, seed } = table.setup;
-  const params = new URLSearchParams({
-    v: String(VERSION),
-    id,
-    j: String(players),
-    m: mode,
-  });
-  if (seed !== null) params.set("s", seed.toString(36));
-  if (names) params.set("n", names.join(","));
-  params.set("h", encodeHistory(table.history));
-  return params.toString();
-}
-
 /**
- * The table in a shared link's parameters (from the address fragment, or
- * the query of version-2 links), or null when there is none. Throws if it is
- * broken or the history breaks the rules.
+ * A current-version table read from storage, checked. Throws if broken.
+ * (Earlier versions: see table-legacy.js.)
  */
-export function decodeShare(search) {
-  const params = new URLSearchParams(search);
-  const version = params.get("v");
-  if (version === "2") return decodeSnapshotLink(params);
-  if (version !== String(VERSION)) return null;
-  const seed = params.has("s") ? parseInt(params.get("s"), 36) : null;
+export function checkTable(value) {
+  if (!Array.isArray(value?.history))
+    throw new Error("Mesa guardada inválida.");
   const table = {
     version: VERSION,
-    setup: checkSetup({
-      id: params.get("id"),
-      players: Number(params.get("j")),
-      mode: params.get("m"),
-      names: params.has("n") ? params.get("n").split(",") : null,
-      seed,
-    }),
-    history: decodeHistory(params.get("h") ?? ""),
+    setup: value.setup ? checkSetup(value.setup) : null,
+    history: value.history.map(checkAction),
   };
   derive(table);
   return table;
-}
-
-/**
- * How a shared table relates to the one on this device:
- * - empty: nothing to lose here (no setup or no changes yet).
- * - other: a different table (another id).
- * - setup: same table, different players, names or market (`reasons`).
- * - same: identical history.
- * - behind: the link is older (`ahead`: changes only here).
- * - ahead: the link has `pending` changes after this device's history.
- * - diverged: both have changes after the first `common` ones.
- */
-export function compare(local, shared) {
-  if (!local.setup || !local.history.length) return { kind: "empty" };
-  if (local.setup.id !== shared.setup.id) return { kind: "other" };
-  const reasons = setupDifferences(local.setup, shared.setup);
-  if (reasons.length) return { kind: "setup", reasons };
-  const mine = local.history.map(actionKey);
-  const theirs = shared.history.map(actionKey);
-  let common = 0;
-  while (
-    common < mine.length &&
-    common < theirs.length &&
-    mine[common] === theirs[common]
-  )
-    common++;
-  if (common === mine.length && common === theirs.length)
-    return { kind: "same" };
-  if (common === theirs.length)
-    return { kind: "behind", ahead: mine.length - common };
-  if (common === mine.length)
-    return { kind: "ahead", pending: theirs.length - common };
-  return {
-    kind: "diverged",
-    common,
-    local: mine.length,
-    shared: theirs.length,
-  };
-}
-
-function setupDifferences(local, shared) {
-  const reasons = [];
-  if (local.players !== shared.players)
-    reasons.push(
-      `jugadores: ${local.players} aquí, ${shared.players} en el enlace`,
-    );
-  if (local.mode !== shared.mode || local.seed !== shared.seed)
-    reasons.push("el mercado se reparte de otra forma");
-  else if ((local.names ?? []).join(",") !== (shared.names ?? []).join(","))
-    reasons.push("los nombres no coinciden");
-  return reasons;
-}
-
-// ---- Earlier versions ---------------------------------------------------
-// Versions 1 and 2 stored a snapshot (market, pairs in play, components)
-// without players' seats. Rebuild it as a history: pairs in Decline and
-// active pairs are dealt to seats in order, then the market is filled.
-
-function fromSnapshot(snapshot) {
-  if (
-    !Array.isArray(snapshot?.market) ||
-    !Array.isArray(snapshot.inPlay) ||
-    !Array.isArray(snapshot.components)
-  )
-    throw new Error("Mesa guardada inválida.");
-  if (!PLAYERS.includes(snapshot.players)) return emptyTable();
-  let table = newTable({ players: snapshot.players });
-  const add = (action) => {
-    table = record(table, action);
-  };
-  const dealt = (pairs, declined) =>
-    pairs.forEach((pair, seat) => {
-      add({
-        type: "fill",
-        slot: 0,
-        raceId: pair.raceId,
-        powerId: pair.powerId,
-      });
-      add({ type: "take", slot: 0, seat });
-      if (declined) add({ type: "decline", seat });
-    });
-  dealt(
-    snapshot.inPlay.filter((pair) => pair.declined === true),
-    true,
-  );
-  dealt(
-    snapshot.inPlay.filter((pair) => pair.declined !== true),
-    false,
-  );
-  snapshot.market.forEach(
-    (pair, slot) =>
-      pair &&
-      add({ type: "fill", slot, raceId: pair.raceId, powerId: pair.powerId }),
-  );
-  snapshot.components.forEach((id) => add({ type: "reveal", id }));
-  return table;
-}
-
-function decodeSnapshotLink(params) {
-  const list = (key) => (params.get(key) ? params.get(key).split("*") : []);
-  const pair = (text) => {
-    if (!text || text === "_") return null;
-    const [raceId, powerId] = text.split(".");
-    return { raceId, powerId };
-  };
-  return fromSnapshot({
-    players: params.get("p") ? Number(params.get("p")) : null,
-    market: list("m").map(pair),
-    inPlay: [
-      ...list("a").map((text) => ({ ...pair(text), declined: false })),
-      ...list("d").map((text) => ({ ...pair(text), declined: true })),
-    ],
-    components: list("c"),
-  });
-}
-
-/** A table read from storage, from any version. Throws if it is broken. */
-export function restoreTable(value) {
-  if (value?.version === VERSION) {
-    if (!Array.isArray(value.history))
-      throw new Error("Mesa guardada inválida.");
-    const table = {
-      version: VERSION,
-      setup: value.setup ? checkSetup(value.setup) : null,
-      history: value.history.map(checkAction),
-    };
-    derive(table);
-    return table;
-  }
-  if (value?.version === 1 || value?.version === 2) return fromSnapshot(value);
-  throw new Error("Mesa guardada inválida: versión desconocida.");
 }

@@ -7,7 +7,8 @@ const stored = (page) =>
 const derived = (page) =>
   page.evaluate(async (key) => {
     const Table = await import("/src/table.js");
-    const table = Table.restoreTable(JSON.parse(localStorage.getItem(key)));
+    const { restoreTable } = await import("/src/table-legacy.js");
+    const table = restoreTable(JSON.parse(localStorage.getItem(key)));
     const state = Table.derive(table);
     return {
       id: table.setup.id,
