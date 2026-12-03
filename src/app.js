@@ -766,3 +766,10 @@ modal.addEventListener("close", () => {
 });
 render();
 openShared();
+// Cache images offline-first. Skipped on the local dev server so edited images
+// show up on the next live reload instead of the cached copy.
+if (
+  "serviceWorker" in navigator &&
+  !["localhost", "127.0.0.1"].includes(location.hostname)
+)
+  navigator.serviceWorker.register("sw.js").catch(() => {});

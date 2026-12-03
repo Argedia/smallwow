@@ -80,7 +80,7 @@ http
       const relative = pathname === "/" ? "index.html" : pathname.slice(1);
       if (relative.split(/[\\/]/).includes("..")) throw Error();
       if (
-        !/^(index\.html|src\/[^.][\w/.-]+|assets\/[\w/.-]+|sb_(rules|helper)_es\.pdf)$/.test(
+        !/^(index\.html|sw\.js|src\/[^.][\w/.-]+|assets\/[\w/.-]+|sb_(rules|helper)_es\.pdf)$/.test(
           relative,
         )
       )
