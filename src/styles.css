@@ -1770,7 +1770,7 @@ input:focus {
 }
 
 /* Desktop: the top bar (logo and sections) stays at the top; what sticks in
-   each section sits right under it. --header-h is measured in app.js. */
+   each section sits right under it. --header-h is measured in ui/scroll.js. */
 @media (min-width: 761px) {
   .header {
     position: sticky;

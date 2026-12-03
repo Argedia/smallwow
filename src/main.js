@@ -1,16 +1,16 @@
 // Start-up and the frame of the app: loads the rules data, builds the views,
 // draws the section shown (Mesa, Turno, Enciclopedia) and sends every click
 // on a `data-action` to the module that handles it.
-import { createGlyphs } from "./glyphs.js";
-import { esc } from "./html.js";
-import { ICONS } from "./icons.js";
-import { createConsultationViews } from "./consultation.js";
-import { createDetailParts } from "./detail.js";
-import { createPairParts } from "./pairs.js";
-import { createAidViews } from "./aid.js";
-import { createEncyclopediaViews } from "./encyclopedia.js";
-import { createMesaViews } from "./mesa/views.js";
-import { createMesaSheets } from "./mesa/sheets.js";
+import { createGlyphs } from "./game/glyphs.js";
+import { esc } from "./lib/html.js";
+import { ICONS } from "./lib/icons.js";
+import { createConsultationViews } from "./features/consult/views.js";
+import { createDetailParts } from "./features/consult/parts.js";
+import { createPairParts } from "./features/table/pairs.js";
+import { createAidViews } from "./features/turn/views.js";
+import { createEncyclopediaViews } from "./features/encyclopedia/views.js";
+import { createMesaViews } from "./features/table/views.js";
+import { createMesaSheets } from "./features/table/sheets.js";
 import { notify } from "./ui/toast.js";
 import {
   dialogActions,
@@ -20,11 +20,11 @@ import {
 } from "./ui/dialog.js";
 import { createPicker } from "./ui/picker.js";
 import { createScroll } from "./ui/scroll.js";
-import { createConsultation } from "./ui/consult.js";
-import { createStore } from "./mesa/store.js";
-import { createSharing } from "./mesa/share.js";
-import { createMesaController } from "./mesa/controller.js";
-import { sortableNames } from "./mesa/names.js";
+import { createConsultation } from "./features/consult/actions.js";
+import { createStore } from "./features/table/store.js";
+import { createSharing } from "./features/table/share.js";
+import { createMesaController } from "./features/table/controller.js";
+import { sortableNames } from "./features/table/names.js";
 
 const app = document.querySelector("#app");
 const [entities, rules, aid] = await Promise.all(

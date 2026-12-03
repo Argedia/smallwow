@@ -1,6 +1,6 @@
 // Players' names in forms: a list in turn order, reordered by dragging its
 // handle (SortableJS, loaded the first time a list is shown).
-import { cleanName } from "../table.js";
+import { cleanName } from "./model/table.js";
 
 /** Shown rows stay first and are renumbered: list order is turn order. */
 function renumber(list) {
@@ -23,7 +23,7 @@ export async function sortableNames(root) {
   const lists = root.querySelectorAll(".name-list:not([data-sortable])");
   if (!lists.length) return;
   try {
-    await import("../vendor/sortable.min.js"); // sets self.Sortable
+    await import("../../vendor/sortable.min.js"); // sets self.Sortable
   } catch {
     return; // names can still be typed, just not reordered
   }

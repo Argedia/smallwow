@@ -6,8 +6,9 @@ const stored = (page) =>
 /** The table this page shows: market, seats [active, declined] and more. */
 const derived = (page) =>
   page.evaluate(async (key) => {
-    const Table = await import("/src/table.js");
-    const { restoreTable } = await import("/src/table-legacy.js");
+    const Table = await import("/src/features/table/model/table.js");
+    const { restoreTable } =
+      await import("/src/features/table/model/legacy.js");
     const table = restoreTable(JSON.parse(localStorage.getItem(key)));
     const state = Table.derive(table);
     return {

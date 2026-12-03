@@ -2,8 +2,8 @@
 // (fill, take, who takes it), pairs in play, artifacts and places, and the
 // history. Views are in views.js, sheets.js and forms.js; the table and its
 // saving in store.js.
-import * as Table from "../table.js";
-import { pressOne, showFirst } from "../dom.js";
+import * as Table from "./model/table.js";
+import { pressOne, showFirst } from "../../lib/dom.js";
 import {
   openDialog,
   closeDialog,
@@ -11,7 +11,7 @@ import {
   onDialogClose,
   dialogElement,
   dialogScroller,
-} from "../ui/dialog.js";
+} from "../../ui/dialog.js";
 import { sortableNames, typedNames } from "./names.js";
 import { settingsSheet } from "./forms.js";
 

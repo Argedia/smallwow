@@ -1,10 +1,10 @@
 // Encyclopedia: every race, power, artifact, place, terrain and map symbol, one
 // group at a time, plus a search across all of them and the rulebook topics.
 // Cards show short summaries; each opens the original texts.
-import { normalize } from "./text.js";
-import { tabBar } from "./html.js";
-import { ICONS } from "./icons.js";
-import { FACTIONS } from "./factions.js";
+import { normalize } from "../../lib/text.js";
+import { tabBar } from "../../lib/html.js";
+import { ICONS } from "../../lib/icons.js";
+import { FACTIONS } from "../../game/factions.js";
 
 export function createEncyclopediaViews({ aid, content, esc, glyphs, views }) {
   const { board } = aid;

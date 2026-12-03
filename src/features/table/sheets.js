@@ -1,8 +1,8 @@
 // The Mesa's sheets: one pair with what can be done with it, who takes a
 // pair when the rules leave it open, and the history. (Settings: forms.js.)
-import { seatName } from "../table.js";
-import { sheet } from "../html.js";
-import { plural } from "../text.js";
+import { seatName } from "./model/table.js";
+import { sheet } from "../../lib/html.js";
+import { plural } from "../../lib/text.js";
 import { cost, seatTag } from "./parts.js";
 
 export function createMesaSheets({ byId, esc, glyphs, views, pairs }) {

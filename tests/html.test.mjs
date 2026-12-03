@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { esc, sheet, tabBar } from "../src/html.js";
-import { plural } from "../src/text.js";
-import { createPairParts } from "../src/pairs.js";
-import { factionOf } from "../src/factions.js";
+import { esc, sheet, tabBar } from "../src/lib/html.js";
+import { plural } from "../src/lib/text.js";
+import { createPairParts } from "../src/features/table/pairs.js";
+import { factionOf } from "../src/game/factions.js";
 
 test("text helpers: escaping and counted nouns", () => {
   assert.equal(

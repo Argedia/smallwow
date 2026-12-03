@@ -1,4 +1,4 @@
-import { factionOf } from "./factions.js";
+import { factionOf } from "../../game/factions.js";
 
 const BLANK_TOKEN = "assets/icons/ficha.webp";
 

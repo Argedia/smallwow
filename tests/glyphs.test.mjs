@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGlyphs } from "../src/glyphs.js";
+import { createGlyphs } from "../src/game/glyphs.js";
 
 const esc = (value) =>
   String(value).replace(

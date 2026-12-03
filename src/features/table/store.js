@@ -2,9 +2,9 @@
 // every change and kept in step with other tabs. Changes of the game go to
 // its history (undone from "Historial"); changes of the whole table (new
 // game, players, a shared link) can be undone from their message.
-import * as Table from "../table.js";
-import { restoreTable } from "../table-legacy.js";
-import { notify } from "../ui/toast.js";
+import * as Table from "./model/table.js";
+import { restoreTable } from "./model/legacy.js";
+import { notify } from "../../ui/toast.js";
 
 /** `onChange` redraws the screen after every change. */
 export function createStore(onChange) {

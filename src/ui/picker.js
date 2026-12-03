@@ -1,7 +1,7 @@
 // One picker for everything (races, powers, artifacts, places): search box,
 // art and name, groups by kind, and what is already on the table left out.
-import { normalize } from "../text.js";
-import { esc } from "../html.js";
+import { normalize } from "../lib/text.js";
+import { esc } from "../lib/html.js";
 import { openDialog, onDialogClose, dialogElement } from "./dialog.js";
 
 const GROUPS = {

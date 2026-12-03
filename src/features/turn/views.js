@@ -1,4 +1,4 @@
-import { sheet } from "./html.js";
+import { sheet } from "../../lib/html.js";
 
 // Views for the player aid's turn summary.
 // Screens show short summaries; each point opens the aid's original wording and

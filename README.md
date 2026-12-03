@@ -33,18 +33,27 @@ La aplicación comienza con una mesa vacía. No inventa el orden del mazo, posic
 
 ```text
 src/
-  app.js                 Inicio, conexión entre módulos y elementos compartidos
-  state.js               Operaciones de partida, validación y búsqueda
-  actions/
-    index.js             Registro y despacho de acciones
-    market.js            Preparar y tomar combinaciones
-    players.js           Asignaciones y Declive
-    components.js        Selectores y componentes en juego
-    session.js           Exportar, importar, reiniciar y deshacer
-  views/                 Una plantilla por pantalla
+  main.js                Arranque, secciones (#mesa, #turno, #enciclopedia) y despacho de data-action
+  lib/                   Ayudantes puros: HTML (esc, sheet, tabBar), DOM, texto, iconos
+  ui/                    Componentes genéricos: diálogo, buscador, scroll, avisos
+  game/                  Contenido del juego usado por todas las secciones: símbolos y facciones
+  features/
+    consult/             Consulta de reglas desde cualquier sección (vistas, piezas, acciones)
+    table/               La Mesa
+      model/             Mesa como historial de cambios, enlaces, versiones antiguas, catálogo
+      views.js           Pantalla: mercado, en juego, artefactos y lugares, herramientas
+      sheets.js          Diálogos: pareja, ¿quién la elige?, historial
+      forms.js           Nueva partida y configuración
+      controller.js      Acciones y formularios de la Mesa
+      store.js           Guardado y sincronización entre pestañas
+      share.js           QR y enlaces compartidos
+    turn/                Resumen del turno
+    encyclopedia/        Enciclopedia
+  vendor/                qrcode-generator, SortableJS
   data/
-    entities.json        48 entidades, textos, valores y excepciones al Declive
-    rules.json           18 temas generales y relaciones entre reglas
+    entities.json        Razas, poderes, artefactos, lugares, terrenos y símbolos
+    rules.json           Temas generales y relaciones entre reglas
+    aid.json             Hoja de ayuda: turno y tablero
   styles.css             Diseño adaptable a móvil y escritorio
 assets/
   races/                 16 ilustraciones de raza
@@ -57,11 +66,11 @@ scripts/
   extract_content.py     Extracción reproducible de datos e ilustraciones
   build.mjs              Generación de la distribución estática
 tests/
-  state.test.mjs         Transiciones, validación e integridad del contenido
-  browser/               Flujos reales en escritorio y tamaño móvil
+  *.test.mjs             Unitarias (node:test): mesa, contenido, símbolos, HTML
+  browser/               Flujos reales en escritorio y móvil (Playwright)
 ```
 
-Los manejadores se registran por nombre en módulos por responsabilidad. Una acción nueva se agrega a su módulo; no requiere ampliar una cadena central de `if / else if`.
+Cada feature exporta sus acciones por nombre (`data-action`) y `main.js` solo las combina. Una acción nueva se agrega a su feature; no requiere ampliar una cadena central de `if / else if`.
 
 Los archivos estáticos nunca se copian dentro del estado guardado. El Declive reemplaza a la raza anterior y solo conserva los poderes marcados explícitamente como persistentes: **Acuartelados** y **De los pantanos**. Las excepciones de raza se explican en su ficha; las Bombas de los Goblins se señalan como un efecto al entrar en Declive.
 

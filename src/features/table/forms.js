@@ -1,8 +1,8 @@
 // New game and settings: how many players, their names (a list in turn order,
 // reordered by dragging; see names.js) and how the market is dealt.
-import { PLAYERS, NAME_LENGTH } from "../table.js";
-import { esc, sheet } from "../html.js";
-import { ICONS } from "../icons.js";
+import { PLAYERS, NAME_LENGTH } from "./model/table.js";
+import { esc, sheet } from "../../lib/html.js";
+import { ICONS } from "../../lib/icons.js";
 
 const MODE_CHOICES = {
   fisico: {

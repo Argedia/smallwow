@@ -1,12 +1,12 @@
 // The Mesa screen: the new-game form, or the table in three tabs (market,
 // pairs in play, artifacts and places) with its tools. Rows are compact;
 // tapping one opens a sheet (sheets.js). Views read the derived state of the
-// table (see table.js).
-import { capacity, allRevealed, playing, seatName } from "../table.js";
-import { tabBar } from "../html.js";
-import { ICONS } from "../icons.js";
-import { factionOf } from "../factions.js";
-import { plural } from "../text.js";
+// table (see model/table.js).
+import { capacity, allRevealed, playing, seatName } from "./model/table.js";
+import { tabBar } from "../../lib/html.js";
+import { ICONS } from "../../lib/icons.js";
+import { factionOf } from "../../game/factions.js";
+import { plural } from "../../lib/text.js";
 import { setupForm } from "./forms.js";
 import { cost, seatTag } from "./parts.js";
 

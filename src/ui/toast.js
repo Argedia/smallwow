@@ -1,6 +1,6 @@
 // Short messages at the bottom of the screen; with "Deshacer" when the
 // change they report can be undone right there.
-import { esc } from "../html.js";
+import { esc } from "../lib/html.js";
 
 let timer;
 

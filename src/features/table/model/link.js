@@ -11,7 +11,7 @@ import {
   actionKey,
   derive,
 } from "./table.js";
-import { decodeSnapshotLink } from "./table-legacy.js";
+import { decodeSnapshotLink } from "./legacy.js";
 
 // Version 3: the setup in readable parameters and the history packed in
 // bits, then Base64URL without padding. History: 12 bits with the number of

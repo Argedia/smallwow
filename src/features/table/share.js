@@ -1,11 +1,11 @@
 // Sharing the table: one QR and the same link carry its setup and whole
 // history. Opening a link later adds only what this device is missing;
 // anything that would lose changes asks first.
-import { encodeShare, decodeShare, compare } from "../table-link.js";
-import { esc, sheet } from "../html.js";
-import { plural } from "../text.js";
-import { notify } from "../ui/toast.js";
-import { openDialog, closeDialog, dialogElement } from "../ui/dialog.js";
+import { encodeShare, decodeShare, compare } from "./model/link.js";
+import { esc, sheet } from "../../lib/html.js";
+import { plural } from "../../lib/text.js";
+import { notify } from "../../ui/toast.js";
+import { openDialog, closeDialog, dialogElement } from "../../ui/dialog.js";
 import { MODE_LABELS } from "./forms.js";
 
 /** `showMesa()` switches to the Mesa section; `render()` redraws. */
@@ -86,7 +86,7 @@ export function createSharing({ store, showMesa, render }) {
   /** One QR and the same link, for a late player or to update a device. */
   async function shareTable() {
     const url = shareUrl();
-    const { default: qrcode } = await import("../vendor/qrcode.js");
+    const { default: qrcode } = await import("../../vendor/qrcode.js");
     const qr = qrcode(0, "M");
     qr.addData(url, "Byte");
     qr.make();

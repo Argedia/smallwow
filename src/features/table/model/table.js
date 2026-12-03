@@ -5,8 +5,8 @@
 // another device rebuilds it exactly, or adds only the changes it lacks.
 // Tables are plain data; every function returns a new table.
 //
-// Links are in table-link.js; tables saved by earlier versions are read in
-// table-legacy.js.
+// Links are in link.js; tables saved by earlier versions are read in
+// legacy.js.
 
 import { RACES, POWERS, COMPONENTS } from "./catalog.js";
 
@@ -107,7 +107,7 @@ function shuffle(items, random) {
 
 // Each kind of change and its fields, in the order they are written in a
 // link. Field codecs check a value and give the bits it takes in a link
-// (table-link.js).
+// (link.js).
 export const FIELDS = {
   take: ["slot", "seat"],
   fill: ["slot", "raceId", "powerId"],
@@ -483,7 +483,7 @@ export function recipients(state) {
 
 /**
  * A current-version table read from storage, checked. Throws if broken.
- * (Earlier versions: see table-legacy.js.)
+ * (Earlier versions: see legacy.js.)
  */
 export function checkTable(value) {
   if (!Array.isArray(value?.history))

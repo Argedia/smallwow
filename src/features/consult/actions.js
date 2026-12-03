@@ -1,7 +1,7 @@
 // Rules consultations in the dialog: a race, power, artifact, place or rule,
 // and a point of the turn summary.
-import { sheet } from "../html.js";
-import { openDialog } from "./dialog.js";
+import { sheet } from "../../lib/html.js";
+import { openDialog } from "../../ui/dialog.js";
 
 const LABELS = {
   race: "Raza",

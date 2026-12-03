@@ -1,7 +1,7 @@
 // Small pieces shared by the Mesa screen and its sheets.
-import { seatName } from "../table.js";
-import { esc } from "../html.js";
-import { plural } from "../text.js";
+import { seatName } from "./model/table.js";
+import { esc } from "../../lib/html.js";
+import { plural } from "../../lib/text.js";
 
 /** What a market row costs: the top one is free, then one coin per row. */
 export const cost = (index) =>

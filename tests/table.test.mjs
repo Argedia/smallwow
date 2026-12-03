@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import * as Table from "../src/table.js";
-import * as Link from "../src/table-link.js";
-import { restoreTable } from "../src/table-legacy.js";
-import { RACES, POWERS, COMPONENTS } from "../src/catalog.js";
+import * as Table from "../src/features/table/model/table.js";
+import * as Link from "../src/features/table/model/link.js";
+import { restoreTable } from "../src/features/table/model/legacy.js";
+import {
+  RACES,
+  POWERS,
+  COMPONENTS,
+} from "../src/features/table/model/catalog.js";
 
 const entities = JSON.parse(
   await readFile(new URL("../src/data/entities.json", import.meta.url)),
