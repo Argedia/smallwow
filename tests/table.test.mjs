@@ -1,23 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import {
-  emptyTable,
-  setPlayers,
-  fillMarket,
-  removeFromMarket,
-  take,
-  takeNeeds,
-  decline,
-  retire,
-  reveal,
-  conceal,
-  usedIds,
-  validateTable,
-  pairKey,
-  encodeShare,
-  decodeShare,
-} from "../src/table.js";
+import * as Table from "../src/table.js";
+import { RACES, POWERS, COMPONENTS } from "../src/catalog.js";
 
 const entities = JSON.parse(
   await readFile(new URL("../src/data/entities.json", import.meta.url)),
@@ -27,172 +12,372 @@ const elves = { raceId: "elfos-noche", powerId: "acuartelados" };
 const dwarves = { raceId: "enanos", powerId: "montaraces" };
 const tauren = { raceId: "tauren", powerId: "herreros" };
 const gnomes = { raceId: "gnomos", powerId: "navegantes" };
-const active = (pair) => ({ ...pair, declined: false });
-const declined = (pair) => ({ ...pair, declined: true });
 
-/** Put `pair` in the first market row and take it with the given answers. */
-const takeNew = (table, pair, answers) =>
-  take(fillMarket(table, 0, pair), 0, answers);
+const physical = (players = 2, extra = {}) =>
+  Table.newTable({ players, id: "M7K2", ...extra });
+const state = Table.derive;
+/** Put `pair` in the first market row and give it to whoever the rules say. */
+function takeNew(table, pair, seat) {
+  table = Table.fill(table, 0, pair);
+  const who = Table.recipients(state(table));
+  return Table.take(table, 0, seat ?? who.seat);
+}
+const seats = (table) =>
+  state(table).seats.map(({ active, declined }) => [
+    active?.raceId ?? null,
+    declined?.raceId ?? null,
+  ]);
 
-test("taking a market row moves it into play and shifts the rows below up", () => {
-  let table = setPlayers(emptyTable(), 2);
-  table = fillMarket(table, 0, orcs);
-  table = fillMarket(table, 1, elves);
-  table = fillMarket(table, 2, dwarves);
-  const before = structuredClone(table);
-  const after = take(table, 1);
-  assert.deepEqual(table, before, "input is not mutated");
-  assert.deepEqual(after.inPlay, [active(elves)]);
-  assert.deepEqual(after.market.slice(0, 3), [orcs, dwarves, null]);
-  assert.equal(after.market.length, 6);
+test("every race, power, artifact and place has a stable number for links", () => {
+  const ids = (kinds) =>
+    entities.filter((e) => kinds.includes(e.kind)).map((e) => e.id);
+  assert.deepEqual([...RACES].sort(), ids(["race"]).sort());
+  assert.deepEqual([...POWERS].sort(), ids(["power"]).sort());
+  assert.deepEqual([...COMPONENTS].sort(), ids(["artifact", "place"]).sort());
 });
 
-test("after the first round, each new pair puts an active race into Decline", () => {
-  let table = emptyTable(2);
+test("the first round fills the seats in turn order without asking", () => {
+  let table = physical(3);
+  assert.deepEqual(Table.recipients(state(table)), { seat: 0, first: true });
   table = takeNew(table, orcs);
   table = takeNew(table, elves);
-  assert.deepEqual(takeNeeds(table), { decline: true, retire: false });
-  assert.throws(() => takeNew(table, dwarves), /Declive/);
-  table = takeNew(table, dwarves, { declineKey: pairKey(orcs) });
-  table = takeNew(table, tauren, { declineKey: pairKey(elves) });
-  assert.deepEqual(table.inPlay, [
-    declined(orcs),
-    declined(elves),
-    active(dwarves),
-    active(tauren),
-  ]);
-  // Full table: the old declined race of that player leaves the map.
-  assert.deepEqual(takeNeeds(table), { decline: true, retire: true });
-  assert.throws(
-    () => takeNew(table, gnomes, { declineKey: pairKey(dwarves) }),
-    /completa/,
-  );
-  assert.throws(
-    () =>
-      takeNew(table, gnomes, {
-        declineKey: pairKey(dwarves),
-        retireKey: pairKey(tauren),
-      }),
-    /Declive/,
-  );
-  table = takeNew(table, gnomes, {
-    declineKey: pairKey(dwarves),
-    retireKey: pairKey(orcs),
-  });
-  assert.deepEqual(table.inPlay, [
-    declined(elves),
-    declined(dwarves),
-    active(tauren),
-    active(gnomes),
-  ]);
-});
-
-test("a player can go into Decline before taking the next pair", () => {
-  let table = takeNew(takeNew(emptyTable(2), orcs), elves);
-  table = decline(table, pairKey(orcs));
-  assert.throws(() => decline(table, pairKey(orcs)), /ya está en Declive/);
-  // One active race for two players: the next pair needs no question.
-  assert.deepEqual(takeNeeds(table), { decline: false, retire: false });
+  assert.deepEqual(Table.recipients(state(table)), { seat: 2, first: true });
   table = takeNew(table, dwarves);
-  assert.deepEqual(table.inPlay, [
-    declined(orcs),
-    active(elves),
-    active(dwarves),
+  assert.deepEqual(seats(table), [
+    ["orcos", null],
+    ["elfos-noche", null],
+    ["enanos", null],
   ]);
+  // Everybody has an active race: the one who takes the next pair replaces it.
+  assert.deepEqual(Table.recipients(state(table)), {
+    seats: [0, 1, 2],
+    replace: true,
+  });
 });
 
-test("a race or power cannot be on the table twice", () => {
-  let table = takeNew(emptyTable(3), orcs);
-  assert.throws(
-    () => fillMarket(table, 0, { raceId: "orcos", powerId: "herreros" }),
-    /ya está/,
+test("a new pair for a seat: its active race goes into Decline and the old one in Decline leaves", () => {
+  let table = takeNew(takeNew(physical(2), orcs), elves);
+  table = takeNew(table, dwarves, 1);
+  assert.deepEqual(seats(table), [
+    ["orcos", null],
+    ["enanos", "elfos-noche"],
+  ]);
+  const before = structuredClone(table);
+  // "Replace Dwarves": Tauren active, Dwarves in Decline, Night Elves leave.
+  const after = takeNew(table, tauren, 1);
+  assert.deepEqual(table, before, "input is not mutated");
+  assert.deepEqual(seats(after), [
+    ["orcos", null],
+    ["tauren", "enanos"],
+  ]);
+  // One change per pair taken: the Decline and the discard are deduced.
+  assert.deepEqual(after.history.at(-1), { type: "take", slot: 0, seat: 1 });
+});
+
+test("a player who went into Decline on an earlier turn receives the next pair", () => {
+  let table = takeNew(takeNew(physical(3), orcs), elves);
+  table = takeNew(table, dwarves);
+  table = Table.decline(table, 1);
+  assert.throws(() => Table.decline(table, 1), /no tiene raza activa/);
+  assert.deepEqual(Table.recipients(state(table)), { seat: 1 });
+  table = Table.decline(table, 2);
+  assert.deepEqual(Table.recipients(state(table)), {
+    seats: [1, 2],
+    replace: false,
+  });
+  table = takeNew(table, tauren, 2);
+  assert.deepEqual(seats(table), [
+    ["orcos", null],
+    [null, "elfos-noche"],
+    ["tauren", "enanos"],
+  ]);
+  assert.deepEqual(
+    Table.playing(state(table)).map((p) => [p.raceId, p.seat, p.declined]),
+    [
+      ["orcos", 0, false],
+      ["tauren", 2, false],
+      ["elfos-noche", 1, true],
+      ["enanos", 2, true],
+    ],
   );
-  assert.deepEqual([...usedIds(table)].sort(), ["forestales", "orcos"]);
-  // Once retired, both can come back.
-  table = retire(table, pairKey(orcs));
-  assert.doesNotThrow(() => fillMarket(table, 0, orcs));
 });
 
-test("removing a market row keeps six rows; components toggle without duplicates", () => {
-  let table = fillMarket(emptyTable(4), 0, orcs);
-  table = removeFromMarket(table, 0);
-  assert.deepEqual(table.market, Array(6).fill(null));
-  table = reveal(reveal(table, "portal-oscuro"), "portal-oscuro");
-  assert.deepEqual(table.components, ["portal-oscuro"]);
-  assert.deepEqual(conceal(table, "portal-oscuro").components, []);
-  // One artifact or place per board, one board per player.
-  for (const id of ["agonia-escarcha", "pozo-eternidad", "karazhan"])
-    table = reveal(table, id);
-  assert.throws(() => reveal(table, "roca-encuentro"), /todos revelados/);
-});
-
-test("stored tables are validated, upgraded from version 1 and stripped of unknown data", () => {
-  const stored = {
-    ...fillMarket(takeNew(emptyTable(3), orcs), 2, elves),
-    components: ["agonia-escarcha"],
-    extra: "ignored",
-  };
-  const clean = validateTable(JSON.parse(JSON.stringify(stored)), entities);
-  assert.equal(clean.extra, undefined);
-  assert.deepEqual(clean.market[2], elves);
-  // Version 1: no Decline recorded, every pair is active.
-  const old = { ...stored, version: 1, inPlay: [orcs] };
-  assert.deepEqual(validateTable(old, entities).inPlay, [active(orcs)]);
-  for (const broken of [
-    { ...stored, players: 9 },
-    { ...stored, market: [] },
-    { ...stored, inPlay: [{ raceId: "forestales", powerId: "orcos" }] },
-    { ...stored, inPlay: [orcs, orcs] },
-    { ...stored, components: ["orcos"] },
-  ])
-    assert.throws(() => validateTable(broken, entities), /inválida/);
-});
-
-test("races and powers that reached the market stay seen, except mistakes", () => {
-  let table = fillMarket(emptyTable(2), 0, orcs);
-  table = fillMarket(table, 1, elves);
-  table = retire(take(table, 0), pairKey(orcs));
-  assert.deepEqual(table.seen.sort(), [
+test("physical market: rows shift up, pieces are unique, seen survives except mistakes", () => {
+  let table = physical(2);
+  table = Table.fill(table, 0, orcs);
+  table = Table.fill(table, 1, elves);
+  table = Table.fill(table, 2, dwarves);
+  table = Table.take(table, 1, 0);
+  assert.deepEqual(state(table).market.slice(0, 3), [orcs, dwarves, null]);
+  assert.throws(
+    () => Table.fill(table, 2, { raceId: "orcos", powerId: "herreros" }),
+    /ya está en la mesa/,
+  );
+  assert.throws(() => Table.fill(table, 0, gnomes), /ya tiene pareja/);
+  table = Table.unmarket(table, 1);
+  assert.deepEqual([...state(table).seen].sort(), [
     "acuartelados",
     "elfos-noche",
     "forestales",
     "orcos",
   ]);
-  // A row added by mistake and removed does not count as seen.
-  table = removeFromMarket(table, 0);
-  assert.deepEqual(table.seen.sort(), ["forestales", "orcos"]);
-  // Tables saved before `seen` existed get it from what is on the table.
-  const { seen, ...old } = fillMarket(emptyTable(2), 0, elves);
-  assert.deepEqual(validateTable(old, entities).seen.sort(), [
-    "acuartelados",
-    "elfos-noche",
+  // Once its race leaves the map, a pair's pieces can come out again.
+  table = Table.retire(table, 0, false);
+  assert.doesNotThrow(() => Table.fill(table, 1, elves));
+});
+
+test("generated market: the same seed deals the same pairs; taken rows refill from the piles", () => {
+  const a = Table.newTable({ players: 2, mode: "generado", seed: 1234 });
+  const b = Table.newTable({ players: 2, mode: "generado", seed: 1234 });
+  const c = Table.newTable({ players: 2, mode: "generado", seed: 99 });
+  assert.deepEqual(state(a).market, state(b).market);
+  assert.notDeepEqual(state(a).market, state(c).market);
+  assert.ok(state(a).market.every(Boolean));
+  const first = state(a).market;
+  const nextRace = state(a).races[0];
+  let table = Table.take(a, 2, 0);
+  const market = state(table).market;
+  assert.deepEqual(market.slice(0, 5), [
+    ...first.slice(0, 2),
+    ...first.slice(3),
   ]);
+  assert.equal(market[5].raceId, nextRace);
+  assert.throws(() => Table.fill(table, 5, orcs), /generado/);
+  assert.throws(() => Table.unmarket(table, 0), /generado/);
+});
+
+test("generated market: races that leave the map go to the bottom of the pile; powers run out", () => {
+  let table = Table.newTable({ players: 2, mode: "generado", seed: 7 });
+  table = Table.take(table, 0, 0);
+  table = Table.take(table, 0, 1);
+  const leaving = state(table).seats[0].active.raceId;
+  table = Table.take(table, 0, 0); // seat 0's race goes into Decline
+  table = Table.take(table, 0, 0); // ...and now leaves the map
+  assert.equal(state(table).races.at(-1), leaving);
+  // 20 powers: 6 in the first market, then one per refill.
+  for (let n = 4; n < 15; n++) table = Table.take(table, 0, n % 2);
+  assert.equal(state(table).powers.length, 0);
+  assert.equal(state(table).market.filter(Boolean).length, 5);
+  assert.equal(state(table).market[5], null);
+});
+
+test("one artifact or place per board; players and names change only if the table still fits", () => {
+  let table = physical(2);
+  table = Table.reveal(Table.reveal(table, "portal-oscuro"), "karazhan");
+  assert.throws(() => Table.reveal(table, "roca-encuentro"), /todos revelados/);
+  assert.throws(() => Table.reveal(table, "portal-oscuro"), /Ya está/);
+  table = Table.conceal(table, "portal-oscuro");
+  assert.deepEqual(state(table).components, ["karazhan"]);
+
+  let named = physical(3, { names: ["Ariel", "Jaqui", "Cesar"] });
+  named = takeNew(takeNew(takeNew(named, orcs), elves), dwarves);
+  assert.throws(() => Table.setPlayers(named, 2), /No caben/);
+  named = Table.setPlayers(named, 4);
+  assert.deepEqual(named.setup.names, ["Ariel", "Jaqui", "Cesar", "Jugador 4"]);
+  assert.equal(Table.seatName(state(named), 1), "Jaqui");
+  assert.equal(Table.seatName(state(physical(2)), 1), "Puesto 2");
+  named = Table.setNames(named, ["A, B", "  Jaqui ", "Cesar", "Ana"]);
+  assert.deepEqual(named.setup.names, ["A B", "Jaqui", "Cesar", "Ana"]);
+});
+
+test("history format: count, kind and fields in bits, Base64URL without padding", () => {
+  // 12 bits count (1), take (000), slot 1 (001), seat 1 (001), 3 zero bits.
+  assert.equal(
+    Table.encodeHistory([{ type: "take", slot: 1, seat: 1 }]),
+    "ABBI",
+  );
+  assert.equal(Table.encodeHistory([]), "AAA");
+  const history = [
+    { type: "fill", slot: 0, raceId: "tauren", powerId: "pescadores" },
+    { type: "take", slot: 0, seat: 4 },
+    { type: "decline", seat: 4 },
+    { type: "retire", seat: 4, declined: true },
+    { type: "unmarket", slot: 5 },
+    { type: "reveal", id: "roca-encuentro" },
+    { type: "conceal", id: "agonia-escarcha" },
+  ];
+  const text = Table.encodeHistory(history);
+  assert.match(text, /^[A-Za-z0-9_-]+$/);
+  assert.deepEqual(Table.decodeHistory(text), history);
+  // A long game still fits in a short link (well beyond 31 changes).
+  const long = Array.from({ length: 200 }, (_, n) => ({
+    type: "take",
+    slot: n % 6,
+    seat: n % 5,
+  }));
+  assert.deepEqual(Table.decodeHistory(Table.encodeHistory(long)), long);
+  assert.ok(Table.encodeHistory(long).length < 400);
+  for (const broken of ["ABBJ", "ABB", "ABBIAA", "A*B", "AB", "AOA"])
+    assert.throws(() => Table.decodeHistory(broken), undefined, broken);
+});
+
+test("a shared link rebuilds the same table on another device, in both market modes", () => {
+  let named = physical(3, { names: ["Ariel", "Jaqui", "Cesar"] });
+  named = takeNew(takeNew(named, orcs), elves);
+  named = Table.fill(Table.reveal(named, "portal-oscuro"), 2, gnomes);
+  let dealt = Table.newTable({
+    players: 4,
+    mode: "generado",
+    seed: 2 ** 32 - 1,
+  });
+  dealt = Table.take(Table.take(dealt, 3, 0), 0, 1);
+  for (const table of [named, dealt]) {
+    const query = Table.encodeShare(table);
+    const copy = Table.decodeShare(query);
+    assert.deepEqual(copy, JSON.parse(JSON.stringify(table)));
+    assert.deepEqual(state(copy).market, state(table).market);
+    assert.deepEqual(state(copy).seats, state(table).seats);
+    assert.deepEqual(state(copy).components, state(table).components);
+  }
+  assert.match(
+    Table.encodeShare(named),
+    /^v=3&id=M7K2&j=3&m=fisico&n=Ariel%2CJaqui%2CCesar&h=/,
+  );
+  assert.match(Table.encodeShare(dealt), /&s=1z141z3&/);
+  assert.equal(Table.decodeShare("foo=1"), null);
+  // A history that breaks the rules is refused.
+  const bad = Table.encodeHistory([{ type: "take", slot: 0, seat: 0 }]);
   assert.throws(
-    () => validateTable({ ...old, seen: ["portal-oscuro"] }, entities),
-    /inválida/,
+    () => Table.decodeShare(`v=3&id=M7K2&j=2&m=fisico&h=${bad}`),
+    /vacía/,
+  );
+  assert.throws(
+    () => Table.decodeShare("v=3&id=M7K2&j=2&m=fisico&n=Ana&h=AAA"),
+    /nombres/,
   );
 });
 
-test("a shared link carries the whole table in a short, readable query", () => {
-  let table = takeNew(takeNew(emptyTable(2), orcs), elves);
-  table = decline(table, pairKey(orcs));
-  table = fillMarket(table, 0, dwarves);
-  table = fillMarket(table, 1, gnomes);
-  table = reveal(table, "portal-oscuro");
-  table = { ...table, seen: [...table.seen, "kobolds"] };
-  const query = encodeShare(table);
-  assert.ok(query.length < 300, query);
-  assert.doesNotMatch(query, /%/, "no escaped characters");
-  const shared = decodeShare(`?${query}`, entities);
-  const byKey = (pairs) =>
-    [...pairs].sort((a, b) => pairKey(a).localeCompare(pairKey(b)));
-  assert.deepEqual(shared.market, table.market);
-  assert.deepEqual(byKey(shared.inPlay), byKey(table.inPlay));
-  assert.deepEqual(shared.components, ["portal-oscuro"]);
-  assert.deepEqual(new Set(shared.seen), new Set(table.seen));
-  assert.equal(decodeShare("?foo=1", entities), null);
-  assert.throws(
-    () => decodeShare("?v=2&p=2&m=orcos.nada", entities),
-    /inválida/,
+test("opening a link: late join, partial update, repeated, older, diverged or another table", () => {
+  const a = takeNew(physical(2), orcs);
+  const b = takeNew(a, elves);
+  const c = takeNew(b, dwarves, 0);
+  const fork = takeNew(b, tauren, 1);
+  assert.deepEqual(Table.compare(Table.emptyTable(), c), { kind: "empty" });
+  assert.deepEqual(Table.compare(physical(2), c), { kind: "empty" });
+  assert.deepEqual(Table.compare(a, c), { kind: "ahead", pending: 4 });
+  assert.deepEqual(Table.compare(c, c), { kind: "same" });
+  assert.deepEqual(Table.compare(c, a), { kind: "behind", ahead: 4 });
+  assert.deepEqual(Table.compare(c, fork), {
+    kind: "diverged",
+    common: 4,
+    local: 6,
+    shared: 6,
+  });
+  const other = takeNew(physical(2, { id: "ZZ99" }), orcs);
+  assert.deepEqual(Table.compare(c, other), { kind: "other" });
+  assert.deepEqual(Table.compare(c, Table.setPlayers(c, 3)), {
+    kind: "setup",
+    reasons: ["jugadores: 2 aquí, 3 en el enlace"],
+  });
+  assert.deepEqual(
+    Table.compare(c, Table.setNames(c, ["Ana", "Luis"])).reasons,
+    ["los nombres no coinciden"],
   );
+});
+
+test("stored tables are validated; earlier snapshots become a history", () => {
+  const table = takeNew(physical(2, { names: ["Ana", "Luis"] }), orcs);
+  assert.deepEqual(
+    Table.restoreTable(JSON.parse(JSON.stringify(table))),
+    JSON.parse(JSON.stringify(table)),
+  );
+  for (const broken of [
+    { ...table, setup: { ...table.setup, players: 9 } },
+    {
+      ...table,
+      history: [{ type: "take", slot: 0, seat: 0 }, ...table.history],
+    },
+    { ...table, history: [{ type: "fly" }] },
+    { version: 7 },
+  ])
+    assert.throws(() => Table.restoreTable(broken));
+
+  // Version 2: no seats. Pairs in Decline and active pairs go to seats in order.
+  const snapshot = {
+    version: 2,
+    players: 3,
+    market: [gnomes, null, null, null, null, null],
+    inPlay: [
+      { ...orcs, declined: false },
+      { ...elves, declined: true },
+      { ...dwarves, declined: false },
+    ],
+    components: ["karazhan"],
+    seen: [],
+  };
+  const upgraded = Table.restoreTable(snapshot);
+  assert.deepEqual(seats(upgraded), [
+    ["orcos", "elfos-noche"],
+    ["enanos", null],
+    [null, null],
+  ]);
+  assert.deepEqual(state(upgraded).market[0], gnomes);
+  assert.deepEqual(state(upgraded).components, ["karazhan"]);
+  assert.equal(upgraded.setup.mode, "fisico");
+  // Version 1 did not record Decline; no players yet means no table.
+  const v1 = { ...snapshot, version: 1, inPlay: [orcs] };
+  assert.deepEqual(seats(Table.restoreTable(v1))[0], ["orcos", null]);
+  assert.deepEqual(
+    Table.restoreTable({ ...snapshot, players: null }),
+    Table.emptyTable(),
+  );
+  // Links shared by version 2 still open.
+  const link = Table.decodeShare(
+    "v=2&p=2&m=enanos.montaraces*_*_*_*_*_&a=orcos.forestales&d=&c=",
+  );
+  assert.deepEqual(seats(link), [
+    ["orcos", null],
+    [null, null],
+  ]);
+});
+
+test("the history view: what each change involved, and undoing the last one", () => {
+  let table = takeNew(takeNew(physical(2), orcs), elves);
+  table = takeNew(table, dwarves, 0);
+  table = takeNew(table, tauren, 0); // Dwarves into Decline, Orcs leave
+  table = Table.decline(table, 1);
+  table = Table.reveal(table, "portal-oscuro");
+  const entries = Table.timeline(table);
+  assert.equal(entries.length, table.history.length);
+  const takes = entries.filter((entry) => entry.type === "take");
+  assert.deepEqual(takes.at(-1), {
+    type: "take",
+    slot: 0,
+    seat: 0,
+    pair: tauren,
+    replaced: dwarves,
+    discarded: orcs,
+    added: null,
+  });
+  assert.deepEqual(takes[0].replaced, null);
+  assert.deepEqual(entries.at(-2), {
+    type: "decline",
+    seat: 1,
+    pair: elves,
+    discarded: null,
+  });
+  assert.deepEqual(entries.at(-1), { type: "reveal", id: "portal-oscuro" });
+  // Undo goes back one change at a time.
+  const undone = Table.undoLast(table);
+  assert.deepEqual(state(undone).components, []);
+  // Undoing a change takes the ones after it too.
+  const firstRound = Table.undoTo(table, 4);
+  assert.deepEqual(seats(firstRound), [
+    ["orcos", null],
+    ["elfos-noche", null],
+  ]);
+  assert.throws(() => Table.undoTo(table, table.history.length), /No hay/);
+  assert.throws(() => Table.undoLast(physical(2)), /No hay cambios/);
+
+  // Generated market: the take says which pair the piles added, and the
+  // table marks that row as new until the next change.
+  let dealt = Table.newTable({ players: 2, mode: "generado", seed: 5 });
+  const next = {
+    raceId: state(dealt).races[0],
+    powerId: state(dealt).powers[0],
+  };
+  dealt = Table.take(dealt, 1, 0);
+  assert.deepEqual(Table.timeline(dealt)[0].added, next);
+  assert.equal(state(dealt).fresh, 5);
+  assert.equal(state(Table.reveal(dealt, "karazhan")).fresh, null);
 });
