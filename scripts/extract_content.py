@@ -251,6 +251,14 @@ board = dict(
     # Reinforcement die (rules p. 2), shown inline next to "dado de Refuerzos".
     dieIcon=save_icon(doc, 1821, 'icons', 'dado', 'sb_rules_es.pdf', 2, 64),
 )
+# Special tokens of some races and powers (rules p. 2, game components), shown
+# inline in front of their name in summaries (see src/game/glyphs.js).
+race_tokens = [
+    ('objetivo-militar', 1906), ('muro-fuegos-fatuos', 1899), ('torre-vigilancia', 1905),
+    ('fuerte', 1902), ('armonia', 1904), ('campeon', 1900), ('bestia', 1901), ('bomba', 1903),
+]
+for token_id, xref in race_tokens:
+    save_icon(doc, xref, 'tokens', token_id, 'sb_rules_es.pdf', 2, 64)
 (ROOT/'src/data/aid.json').write_text(json.dumps(dict(turn=turn, board=board),ensure_ascii=False,indent=2),encoding='utf-8',newline='\n')
 
 (ROOT/'src/data/entities.json').write_text(json.dumps(entities,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n')

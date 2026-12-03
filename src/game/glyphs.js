@@ -35,6 +35,39 @@ const RULES = [
     pattern: String.raw`\b[Ll]ugar(?:es)?(?: legendarios?)?\b`,
     src: "assets/icons/lugar.webp",
   },
+  // Special tokens of some races and powers (capitalized, as in the rules).
+  {
+    pattern: String.raw`Objetivos? militar(?:es)?`,
+    src: "assets/tokens/objetivo-militar.webp",
+  },
+  {
+    pattern: String.raw`Muros? de fuegos fatuos`,
+    src: "assets/tokens/muro-fuegos-fatuos.webp",
+  },
+  {
+    pattern: String.raw`\bTorres?(?: de vigilancia)?\b`,
+    src: "assets/tokens/torre-vigilancia.webp",
+  },
+  {
+    pattern: String.raw`\bFuertes?\b`,
+    src: "assets/tokens/fuerte.webp",
+  },
+  {
+    pattern: String.raw`\bArmonía`,
+    src: "assets/tokens/armonia.webp",
+  },
+  {
+    pattern: String.raw`\bCampeón\b`,
+    src: "assets/tokens/campeon.webp",
+  },
+  {
+    pattern: String.raw`\bBestias?\b`,
+    src: "assets/tokens/bestia.webp",
+  },
+  {
+    pattern: String.raw`\bBombas?\b`,
+    src: "assets/tokens/bomba.webp",
+  },
   {
     pattern: String.raw`\bAlianza\b`,
     src: "assets/icons/alianza.webp",
