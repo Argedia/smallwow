@@ -170,10 +170,11 @@ test("one artifact or place per board; players and names change only if the tabl
   assert.deepEqual(state(table).components, ["karazhan"]);
 
   let named = physical(3, { names: ["Ariel", "Jaqui", "Cesar"] });
-  named = takeNew(takeNew(takeNew(named, orcs), elves), dwarves);
-  assert.throws(() => Table.setPlayers(named, 2), /No caben/);
+  // Before the first pair, more players get default names.
   named = Table.setPlayers(named, 4);
   assert.deepEqual(named.setup.names, ["Ariel", "Jaqui", "Cesar", "Jugador 4"]);
+  named = takeNew(takeNew(takeNew(named, orcs), elves), dwarves);
+  assert.throws(() => Table.setPlayers(named, 2), /se fija/);
   assert.equal(Table.seatName(state(named), 1), "Jaqui");
   assert.equal(Table.seatName(state(physical(2)), 1), "Puesto 2");
   named = Table.setNames(named, ["A, B", "  Jaqui ", "Cesar", "Ana"]);
@@ -265,7 +266,9 @@ test("opening a link: late join, partial update, repeated, older, diverged or an
   });
   const other = takeNew(physical(2, { id: "ZZ99" }), orcs);
   assert.deepEqual(Table.compare(c, other), { kind: "other" });
-  assert.deepEqual(Table.compare(c, Table.setPlayers(c, 3)), {
+  // A link from a device with another setup (e.g. an older app version).
+  const otherSetup = { ...c, setup: { ...c.setup, players: 3 } };
+  assert.deepEqual(Table.compare(c, otherSetup), {
     kind: "setup",
     reasons: ["jugadores: 2 aquí, 3 en el enlace"],
   });
@@ -380,4 +383,21 @@ test("the history view: what each change involved, and undoing the last one", ()
   assert.deepEqual(Table.timeline(dealt)[0].added, next);
   assert.equal(state(dealt).fresh, 5);
   assert.equal(state(Table.reveal(dealt, "karazhan")).fresh, null);
+});
+
+test("the number of players is fixed once the first pair is taken", () => {
+  let table = physical(3);
+  assert.equal(Table.hasStarted(table), false);
+  table = Table.setPlayers(Table.fill(table, 0, orcs), 4);
+  assert.equal(table.setup.players, 4);
+  table = Table.take(table, 0, 0);
+  assert.equal(Table.hasStarted(table), true);
+  assert.throws(() => Table.setPlayers(table, 5), /se fija/);
+  // Names can still be fixed.
+  assert.deepEqual(Table.setNames(table, ["A", "B", "C", "D"]).setup.names, [
+    "A",
+    "B",
+    "C",
+    "D",
+  ]);
 });

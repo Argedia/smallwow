@@ -325,6 +325,7 @@ function replay(table, watch) {
     watch?.(action, before, state);
   });
   state.steps = table.history.length;
+  state.started = hasStarted(table);
   return state;
 }
 
@@ -407,6 +408,10 @@ function withSetup(table, changes, problem) {
 }
 export function setPlayers(table, players) {
   if (!PLAYERS.includes(players)) throw new Error("Elige de 2 a 5 jugadores.");
+  if (hasStarted(table))
+    throw new Error(
+      "El número de jugadores se fija al elegir la primera pareja.",
+    );
   const names = table.setup.names
     ? Array.from(
         { length: players },
@@ -429,6 +434,13 @@ export const setNames = (table, names) =>
 // ---- Reading the derived state ----------------------------------------
 
 export const capacity = (state) => state.setup.players * 2;
+/**
+ * The game has started once a pair was taken. The number of players is
+ * fixed from then on: it set up the boards (the map) and the artifacts and
+ * places, one per board.
+ */
+export const hasStarted = (table) =>
+  table.history.some((action) => action.type === "take");
 export const allRevealed = (state) =>
   state.components.length >= state.setup.players;
 export const usedIds = (state) => onTable(state);
