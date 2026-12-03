@@ -385,7 +385,14 @@
   display: none;
 }
 .tool-menu .tool-item {
+  width: calc(100% + 12px);
   min-height: 56px;
+  margin: 0 -6px;
+  padding-inline: 10px;
+  border-radius: 6px;
+}
+.tool-item:active:not(:disabled) {
+  background: var(--gold-tint);
 }
 /* The "!" of a pair that still acts in Decline: at the far right of its row,
    in the column of the player's name. */
@@ -397,6 +404,9 @@
   font-size: 13px;
 }
 @media (hover: hover) {
+  .tool-item:hover:not(:disabled) {
+    background: var(--gold-tint-faint);
+  }
   .pair-row:hover,
   .add-row:hover,
   .row-action:hover {
