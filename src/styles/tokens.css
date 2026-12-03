@@ -1,0 +1,50 @@
+/* Design tokens: the colors shared by every stylesheet. Each file keeps its
+   own sizes; variables set elsewhere: --dialog-pad (ui/dialog.css) and
+   --header-h (measured by ui/scroll.js).
+
+   Breakpoints cannot be variables in media queries; they are always:
+   - max-width 760px: phones. Sections in a bottom bar, no page titles,
+     dialogs as bottom sheets. (min-width 761px: desktop.)
+   - max-width 560px: one column.
+   - max-width 420px and 359px: narrow phones (iPhone SE and smaller).
+   - min-width 640px: the Mesa tools fit as icons.
+   Hover styles only apply where a real pointer can hover. Inside each file,
+   media queries come after the rules, one block per query. */
+:root {
+  /* Surfaces */
+  --bg: #111a1e;
+  --panel: #19252a;
+  --sheet: #19262b;
+  --card: #122022;
+  --ink: #10151a;
+  /* Borders */
+  --border: #34423f;
+  --card-border: #3a4b44;
+  --row-border: #36453f;
+  /* Text */
+  --text: #dee3dc;
+  --text-soft: #e5dfc8;
+  --text-dim: #c4d0c9;
+  --text-faint: #b4c3bc;
+  --muted: #a1b1b0;
+  --parchment: #ece6cf;
+  /* Gold: accents, pressed and chosen states */
+  --gold: #ddc18a;
+  --gold-bright: #eed398;
+  --gold-dim: #87764d;
+  --gold-tint: #d3bf8020;
+  --gold-tint-faint: #d3bf8010;
+  --on-gold: #252c25;
+  --on-light: #24342b;
+
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+}
+@media (max-width: 760px) {
+  :root {
+    /* Room under the page for the bottom bar of sections. */
+    --tabbar-space: calc(62px + env(safe-area-inset-bottom));
+  }
+}

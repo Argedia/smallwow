@@ -1,0 +1,107 @@
+/* The picker (ui/picker.js): search, tiles and what already came out. */
+/* Search stays visible while the result list scrolls underneath. */
+.selector-search {
+  position: sticky;
+  top: calc(-1 * var(--dialog-pad));
+  z-index: 2;
+  margin: 0 calc(-1 * var(--dialog-pad));
+  padding: 4px var(--dialog-pad) 12px;
+  background: var(--sheet);
+  border-bottom: 1px solid transparent;
+}
+/* Art and name only, to keep upkeep quick. */
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.pick-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 2px 10px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text-soft);
+  /* Small enough at 320px that "Intimidadores" fits on one line. */
+  font-size: clamp(12px, 3.6vw, 14px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+.pick-tile > img {
+  height: 48px;
+  object-fit: contain;
+}
+.pick-tile > img.art-race {
+  width: 100%;
+  max-width: 104px;
+}
+.pick-tile > img:not(.art-race) {
+  width: 48px;
+}
+.pick-tile > span {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.pick-tile:active {
+  background: var(--gold-tint);
+}
+.picker-seen {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.picker-seen > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+  list-style: none;
+}
+.picker-seen > summary::-webkit-details-marker {
+  display: none;
+}
+.picker-seen > summary::before {
+  content: "›";
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+.picker-seen[open] > summary::before {
+  transform: rotate(90deg);
+}
+.picker-seen > p {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+.picker-seen .pick-tile {
+  opacity: 0.75;
+}
+.selector-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.selector-title .text-button {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .selector-search {
+    top: -12px;
+  }
+}
+@media (hover: hover) {
+  .pick-tile:hover {
+    border-color: var(--gold);
+  }
+}

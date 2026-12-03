@@ -1,0 +1,158 @@
+/* Turn summary (player aid). */
+.aid-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.aid-points li + li {
+  border-top: 1px solid #2c3a37;
+}
+.aid-point {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 4px 11px 0;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #d2dbd0;
+}
+.aid-point > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.aid-point strong {
+  display: block;
+  color: #eee4c8;
+  font-size: 15px;
+  font-weight: 600;
+}
+.intro-points,
+.outro-points {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2px 14px;
+}
+.outro-points {
+  margin-top: 14px;
+}
+.turn-section {
+  margin-top: 30px;
+}
+.turn-section > h2 {
+  font-size: 25px;
+  margin-bottom: 14px;
+}
+.roman {
+  color: var(--gold);
+}
+.turn-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.turn-step,
+.turn-option {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px 6px;
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2c3a37;
+}
+.step-head h3 {
+  flex: 1;
+  min-width: 0;
+  font:
+    500 20px Georgia,
+    serif;
+  color: #f0eadc;
+}
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #736440;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--gold-bright);
+  font:
+    18px Georgia,
+    serif;
+}
+.page-link {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--gold);
+  font-size: 14px;
+}
+.step-lead {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+.step-cta {
+  margin: 2px 0 6px;
+}
+.turn-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  margin-top: 10px;
+}
+.or-divider {
+  align-self: center;
+  color: var(--gold);
+  font:
+    italic 16px Georgia,
+    serif;
+}
+.aid-point:active {
+  background: var(--gold-tint);
+}
+@media (max-width: 760px) {
+  .turn-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .or-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .or-divider::before,
+  .or-divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--border);
+  }
+  .turn-section > h2 {
+    font-size: 22px;
+  }
+  .step-head h3 {
+    font-size: 18px;
+  }
+}
+@media (hover: hover) {
+  .aid-point:hover {
+    background: var(--gold-tint-faint);
+  }
+}

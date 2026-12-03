@@ -1,0 +1,102 @@
+/* Rules consultations: one structure for every dialog. */
+.detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: left;
+  margin-bottom: 14px;
+}
+.detail-heading img {
+  height: 76px;
+  width: 76px;
+  flex-shrink: 0;
+  object-fit: contain;
+  display: block;
+  margin: 0;
+}
+.original-rule {
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 0;
+}
+.source-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 15px;
+}
+.related {
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+}
+.related h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+.related .text-button {
+  display: flex;
+  border-bottom: 1px solid #344439;
+  width: 100%;
+}
+.detail-meta {
+  margin: 4px 0 10px;
+}
+.detail-heading h2 {
+  margin: 0;
+}
+/* What still works in Decline, right under the short answer. */
+.decline-line {
+  margin: 12px 0 0;
+  color: #b7bfae;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.decline-line b {
+  color: #c7c29b;
+  font-weight: 600;
+}
+/* Long texts in short paragraphs, with a small gap between them. */
+.official-text + .official-text,
+.original-rule + .original-rule {
+  margin-top: 10px;
+}
+/* A "◆" point of the printed rulebook. */
+.rule-point {
+  position: relative;
+  padding-left: 18px;
+}
+.rule-point::before {
+  content: "◆";
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-size: 11px;
+  line-height: inherit;
+}
+/* The official summary's wording: the main text of a consultation. */
+.official {
+  margin-top: 4px;
+}
+.official-text {
+  margin: 0;
+  color: #e7e3ce;
+  font-size: 17px;
+  line-height: 1.6;
+}
+/* The full rulebook text, folded underneath. */
+.rule-fold {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.rule-fold > summary {
+  font-weight: 600;
+}
+.rule-fold > summary .muted {
+  font-weight: 400;
+  font-size: 14px;
+}
+.rule-fold[open] > summary {
+  margin-bottom: 4px;
+}

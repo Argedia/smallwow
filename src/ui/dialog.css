@@ -1,0 +1,142 @@
+/* The one dialog (ui/dialog.js): top bar, fixed head, scrolling content,
+   actions; a bottom sheet on phones. */
+dialog {
+  --dialog-pad: 25px;
+  width: 730px;
+  max-width: calc(100% - 28px);
+  max-height: calc(100dvh - 36px);
+  margin: auto;
+  padding: var(--dialog-pad);
+  border: 1px solid #60684e;
+  border-radius: 12px;
+  background: var(--sheet);
+  color: #d8e0d8;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #040c10ce;
+  backdrop-filter: blur(5px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.dialog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.dialog-top .eyebrow {
+  font-size: 11px;
+}
+/* Back arrow at the left, mirroring the close button; the eyebrow follows it. */
+.dialog-back {
+  margin-left: -10px;
+  color: var(--gold);
+  font-size: 30px;
+  line-height: 1;
+}
+.dialog-back + .eyebrow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+dialog h2 {
+  font-size: 30px;
+}
+dialog.detail-drawer {
+  --dialog-pad: 28px;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: 520px;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  margin: 0;
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.dialog-actions .button {
+  flex: 1 1 140px;
+}
+.dialog-actions .text-button {
+  padding: 0 12px;
+}
+/* Dialogs with a fixed head (consultations, pairs, history, Mesa sheets):
+   the top bar and the head stay put, only the content under them scrolls. A
+   line marks the cut once the content has moved. */
+dialog.has-head[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog.has-head > .dialog-top,
+dialog.has-head > .dialog-head {
+  flex: none;
+}
+.dialog-head {
+  margin: 0 calc(-1 * var(--dialog-pad));
+  padding: 0 var(--dialog-pad) 12px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+.dialog-head.scrolled {
+  border-bottom-color: var(--border);
+}
+.dialog-head > :last-child {
+  margin-bottom: 0;
+}
+.dialog-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 calc(-1 * var(--dialog-pad));
+  padding: 12px var(--dialog-pad) 0;
+}
+.dialog-scroll > :first-child {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  /* Every dialog becomes a bottom sheet that can be swiped down to close. */
+  dialog,
+  dialog.detail-drawer {
+    --dialog-pad: 20px;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 94dvh;
+    margin: 0;
+    padding: 12px var(--dialog-pad) max(28px, env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+  dialog::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto 8px;
+    border-radius: 2px;
+    background: #56655e;
+  }
+  dialog.selector-sheet {
+    height: 92dvh;
+  }
+  dialog .dialog-top {
+    margin-bottom: 8px;
+  }
+  dialog h2 {
+    font-size: 26px;
+  }
+}

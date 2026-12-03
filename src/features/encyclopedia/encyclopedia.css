@@ -1,0 +1,291 @@
+/* Encyclopedia: groups, cards, terrains and map symbols. */
+.selector-card .entity-meta {
+  margin-top: 2px;
+}
+.selector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.selector-card {
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 13px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 13px;
+  min-width: 0;
+}
+.selector-card > img {
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.selector-card img.art-power,
+.selector-card img.art-artifact,
+.selector-card img.art-place {
+  width: 63px;
+  height: 63px;
+}
+.selector-card img.art-race {
+  width: 119px;
+  height: 63px;
+}
+.selector-card > span {
+  min-width: 0;
+}
+.selector-card strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+.selector-card small {
+  display: block;
+  font-size: 13px;
+  color: var(--gold);
+  margin: 4px 0;
+}
+.selector-card > span > span {
+  display: block;
+  font-size: 14px;
+  color: var(--text-faint);
+  line-height: 1.55;
+}
+/* Immediate feedback on tap. */
+.selector-card:active {
+  background: var(--gold-tint);
+}
+.selector-card .glyph {
+  filter: none;
+}
+.terrain-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.terrain-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.terrain-card > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.terrain-card h3 {
+  font-size: 16px;
+  padding: 10px 12px 0;
+}
+.used-by {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px 12px;
+}
+.symbol-row .used-by {
+  padding: 8px 0 0;
+}
+.used-by-label {
+  width: 100%;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.mini-chip {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #4a574f;
+  border-radius: 999px;
+  background: #10181b;
+  color: #dcd6bf;
+  font-size: 13px;
+}
+.mini-chip.kind-rule {
+  border-style: dashed;
+}
+.symbol-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.symbol-row {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.symbol-row > img {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.symbol-row h3 {
+  font-size: 16px;
+}
+.symbol-row p {
+  margin: 4px 0 0;
+  color: var(--text-faint);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.mini-chip:active {
+  background: var(--gold-tint);
+}
+.picker-group + .selector-grid {
+  margin-top: 8px;
+}
+.encyclopedia-tabs {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+/* The group's first cards or heading start right under the tabs. */
+.board-panel > h2.visually-hidden + .selector-grid,
+.board-panel > h2.visually-hidden + .picker-group {
+  margin-top: 0;
+}
+.faction-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-soft);
+}
+.faction-group .faction-banner {
+  width: 14px;
+  height: 18px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+.rule-results {
+  margin-top: 4px;
+}
+/* Tab drawn as a line icon (Reglas) instead of game art. */
+.tab-svg {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  opacity: 0.8;
+}
+/* Encyclopedia with no filter: every group, one after another. */
+.encyclopedia-group + .encyclopedia-group {
+  margin-top: 30px;
+}
+.encyclopedia-group-head {
+  margin: 0 0 10px;
+  color: var(--text-soft);
+  font:
+    700 13px/1.3 Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.encyclopedia-group-head + .selector-grid,
+.encyclopedia-group-head + .picker-group {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  .selector-grid {
+    grid-template-columns: 1fr;
+  }
+  /* Art and name side by side; the summary gets the card's full width. */
+  .selector-card {
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "art name"
+      "art meta"
+      "sum sum";
+    column-gap: 14px;
+    align-items: center;
+  }
+  .selector-card > span {
+    display: contents;
+  }
+  .selector-card > img {
+    grid-area: art;
+  }
+  .selector-card strong {
+    grid-area: name;
+    align-self: end;
+    font-size: 17px;
+  }
+  .selector-card small {
+    grid-area: meta;
+    align-self: start;
+    margin: 0;
+    font-size: 14px;
+  }
+  .selector-card > span > span {
+    grid-area: sum;
+    margin-top: 8px;
+    font-size: 15px;
+  }
+  .selector-card img.art-power,
+  .selector-card img.art-artifact,
+  .selector-card img.art-place {
+    width: 52px;
+    height: 52px;
+  }
+  .selector-card img.art-race {
+    width: 98px;
+    height: 52px;
+  }
+  .terrain-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Artifacts and places have no chips under the name: centre it beside the art. */
+  .selector-card:not(:has(small)) strong {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+@media (max-width: 560px) {
+  .selector-grid {
+    margin-top: 8px;
+  }
+  /* Phones: one row that scrolls sideways; the next tab peeks out at the edge. */
+  .encyclopedia-tabs {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 4px;
+    scrollbar-width: none;
+  }
+  .encyclopedia-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  /* About three and a half tabs wide at any phone width, so the cut-off one
+       shows the strip scrolls. */
+  .encyclopedia-tabs .board-tab {
+    flex: 0 0 calc((100% - 12px) / 3.4);
+    min-width: 80px;
+    min-height: 56px;
+    padding: 6px 10px;
+    scroll-snap-align: start;
+  }
+}
+@media (hover: hover) {
+  .selector-card:hover {
+    border-color: var(--gold);
+  }
+  .mini-chip:hover {
+    background: var(--gold-tint-faint);
+  }
+  .mini-chip:hover {
+    border-color: var(--gold);
+  }
+}

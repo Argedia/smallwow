@@ -1,0 +1,45 @@
+/* Short messages at the bottom (ui/toast.js). */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(
+    var(--tabbar-space, 0px) +
+      max(24px, calc(env(safe-area-inset-bottom) + 12px))
+  );
+  transform: translate(-50%, 12px);
+  max-width: calc(100% - 28px);
+  width: max-content;
+  background: #e1cfa7;
+  color: var(--on-light);
+  border: 1px solid #f2d59c;
+  border-radius: 7px;
+  padding: 14px 18px;
+  font-size: 15px;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+#toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+/* Toast with an undo button. */
+#toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#toast.actionable {
+  pointer-events: auto;
+}
+.toast-undo {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #24342b55;
+  border-radius: 6px;
+  color: var(--on-light);
+  font-weight: 700;
+}

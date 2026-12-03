@@ -1,0 +1,187 @@
+/* Pieces used by several sections: chips (tokens, faction), tab bars, game
+   symbols in summaries, chevrons and form hints. */
+/* Token count and faction as chips. */
+.entity-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.token-chip,
+.faction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px 0 3px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.token-chip {
+  color: var(--gold-bright);
+  border-color: #736440;
+  background: var(--ink);
+}
+.token-chip strong {
+  font:
+    500 17px Georgia,
+    serif;
+  color: inherit;
+}
+.token-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: none;
+  flex-shrink: 0;
+}
+.faction-banner {
+  width: 14px;
+  height: 18px;
+  margin-left: 4px;
+  border-radius: 2px;
+  object-fit: cover;
+  filter: none;
+  flex-shrink: 0;
+}
+.faction-neutral {
+  padding-left: 10px;
+}
+.faction-alianza {
+  color: #9dbdf0;
+  border-color: #4f73a880;
+  background: #3d6fb41c;
+}
+.faction-horda {
+  color: #eb9a8a;
+  border-color: #a9504580;
+  background: #b4473d1c;
+}
+.faction-neutral {
+  color: #c3cbbf;
+  border-color: #6b766f80;
+  background: #ffffff0a;
+}
+.chevron {
+  color: #8e8460;
+  font-size: 24px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+/* Segmented control: one group of board components at a time. */
+.board-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #10181b;
+}
+.board-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #b8c4bd;
+  font-size: 13px;
+  font-weight: 600;
+}
+.board-tab img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  opacity: 0.7;
+}
+.board-tab[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: var(--gold-dim);
+  background: var(--panel);
+}
+.board-tab[aria-pressed="true"] img {
+  opacity: 1;
+}
+.board-panel {
+  margin-top: 16px;
+}
+/* Game symbols inline in summaries. */
+.glyph-term {
+  white-space: nowrap;
+}
+.glyph {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.2em;
+  vertical-align: -0.22em;
+  object-fit: contain;
+}
+.glyph.terrain {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.glyph.banner {
+  width: 0.9em;
+  border-radius: 2px;
+  object-fit: cover;
+}
+.board-tab:active {
+  background: var(--gold-tint);
+}
+.token-chip.small {
+  align-self: flex-start;
+  height: 24px;
+  margin-top: 4px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.token-chip.small strong {
+  font-size: 15px;
+  color: var(--gold-bright);
+}
+.token-chip.small .token-icon {
+  width: 18px;
+  height: 18px;
+}
+.tab-count {
+  color: var(--muted);
+  font:
+    15px Georgia,
+    serif;
+}
+.board-tab[aria-pressed="true"] .tab-count {
+  color: var(--gold-bright);
+}
+.picker-group {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.board-tab[aria-pressed="true"] .tab-svg {
+  opacity: 1;
+}
+.field-hint {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 8px 0 0;
+}
+.field-hint[hidden] {
+  display: none;
+}
+@media (hover: hover) {
+  .board-tab:hover {
+    background: var(--gold-tint-faint);
+  }
+}

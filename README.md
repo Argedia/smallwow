@@ -63,7 +63,7 @@ src/
     entities.json        Razas, poderes, artefactos, lugares, terrenos y símbolos
     rules.json           Temas generales y relaciones entre reglas
     aid.json             Hoja de ayuda: turno y tablero
-  styles.css             Diseño adaptable a móvil y escritorio
+  styles/                Variables (tokens.css), base, marco de la app y piezas comunes
 assets/
   races/                 16 ilustraciones de raza
   powers/                20 marcadores de poder

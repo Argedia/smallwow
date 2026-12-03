@@ -1,0 +1,186 @@
+/* New game and settings: players, names, market mode. */
+.setup-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.setup-card h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.setup-card p {
+  color: var(--text-dim);
+  font-size: 15px;
+}
+.player-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.player-choice {
+  min-height: 56px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--gold-bright);
+  font:
+    500 24px Georgia,
+    serif;
+}
+.player-choice[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.player-choice:active {
+  background: var(--gold-tint);
+}
+.setup-card fieldset {
+  border: 0;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.setup-card legend,
+.field-label {
+  color: var(--parchment);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.setup-card fieldset .player-choices {
+  margin-top: 8px;
+}
+/* Market mode: two buttons like the player count, one line under them. */
+.mode-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mode-choice {
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--gold-bright);
+  font-size: 16px;
+  font-weight: 600;
+}
+.mode-choice[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.mode-choice:active {
+  background: var(--gold-tint);
+}
+.setup-names .field-hint {
+  margin: 14px 0 8px;
+}
+.name-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+}
+.name-row[hidden] {
+  display: none;
+}
+.name-seat {
+  flex: 0 0 22px;
+  color: var(--muted);
+  font:
+    500 18px Georgia,
+    serif;
+  text-align: center;
+}
+.name-row .name-input {
+  flex: 1;
+  min-width: 0;
+}
+/* Big enough to grab with a thumb; the page does not scroll from it. */
+.drag-handle {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+.name-row-chosen .drag-handle {
+  color: var(--gold);
+}
+.name-row-ghost {
+  opacity: 0.4;
+}
+form.setup-names {
+  margin: 18px 0 0;
+}
+.name-input {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--ink);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.name-input[hidden] {
+  display: none;
+}
+.setup-card [type="submit"] {
+  width: 100%;
+}
+.field-label + .field-hint {
+  margin-top: 0;
+}
+/* Settings sheet: titled blocks; starting over set apart at the bottom. */
+.field-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.field-row .field-label {
+  margin-bottom: 4px;
+}
+.field-row .text-button {
+  min-height: 32px;
+  padding: 0;
+}
+.settings-end {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.settings-end .field-hint {
+  text-align: center;
+}
+.player-choice:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+/* A setting shown but not changed here (the market mode). */
+.setting-gap {
+  margin-top: 22px;
+}
+.setting-value {
+  margin: 0;
+  color: var(--parchment);
+  font-size: 16px;
+}
+@media (max-width: 760px) {
+  .setup-card {
+    margin-top: 4px;
+  }
+}
