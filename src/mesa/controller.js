@@ -1,6 +1,7 @@
 // What the Mesa's buttons and forms do: new game and settings, the market
 // (fill, take, who takes it), pairs in play, artifacts and places, and the
-// history. Views are in mesa.js; the table and its saving in store.js.
+// history. Views are in views.js, sheets.js and forms.js; the table and its
+// saving in store.js.
 import * as Table from "../table.js";
 import { pressOne, showFirst } from "../dom.js";
 import {
@@ -12,8 +13,16 @@ import {
   dialogScroller,
 } from "../ui/dialog.js";
 import { sortableNames, typedNames } from "./names.js";
+import { settingsSheet } from "./forms.js";
 
-export function createMesaController({ app, store, views, picker, byId, esc }) {
+export function createMesaController({
+  app,
+  store,
+  sheets,
+  picker,
+  byId,
+  esc,
+}) {
   const { commit, current } = store;
   // The new-game form repeats the last game's choices.
   let setupDefaults = store.table.setup ?? {};
@@ -29,7 +38,7 @@ export function createMesaController({ app, store, views, picker, byId, esc }) {
   function pickForMarket(index, refill = false) {
     const state = current();
     const common = {
-      eyebrow: views.pairEyebrow(state, "market", index),
+      eyebrow: sheets.pairEyebrow(state, "market", index),
       exclude: Table.usedIds(state),
       seen: new Set(state.seen),
       skip: refill,
@@ -66,7 +75,7 @@ export function createMesaController({ app, store, views, picker, byId, esc }) {
     const who = Table.recipients(state);
     if (who.seat === undefined) {
       openDialog(
-        views.recipientChoice(state, state.market[index], who),
+        sheets.recipientChoice(state, state.market[index], who),
         "detail-drawer",
         "MESA",
       );
@@ -90,7 +99,7 @@ export function createMesaController({ app, store, views, picker, byId, esc }) {
   function showHistory(element) {
     const scroll = element ? 0 : dialogScroller().scrollTop;
     openDialog(
-      views.historyView(
+      sheets.historyView(
         current(),
         Table.timeline(store.table),
         store.restorable?.count ?? 0,
@@ -121,7 +130,7 @@ export function createMesaController({ app, store, views, picker, byId, esc }) {
 
     // ---- New game and settings
     setup: () => {
-      openDialog(views.options(current()), "detail-drawer", "MESA");
+      openDialog(settingsSheet(current()), "detail-drawer", "MESA");
       sortableNames(dialogElement);
     },
     // New-game form: the number of players shows that many name fields.
@@ -177,9 +186,9 @@ export function createMesaController({ app, store, views, picker, byId, esc }) {
       if (!pair) return;
       const shown = from === "market" ? pair : { ...pair, seat, declined };
       openDialog(
-        views.pairDetail(state, shown, from, index),
+        sheets.pairDetail(state, shown, from, index),
         "detail-drawer",
-        views.pairEyebrow(state, from, index, shown),
+        sheets.pairEyebrow(state, from, index, shown),
       );
     },
     take: (element) => takeRow(Number(element.dataset.index)),

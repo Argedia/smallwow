@@ -6,7 +6,7 @@ import { esc, sheet } from "../html.js";
 import { plural } from "../text.js";
 import { notify } from "../ui/toast.js";
 import { openDialog, closeDialog, dialogElement } from "../ui/dialog.js";
-import { MODE_LABELS } from "../mesa.js";
+import { MODE_LABELS } from "./forms.js";
 
 /** `showMesa()` switches to the Mesa section; `render()` redraws. */
 export function createSharing({ store, showMesa, render }) {

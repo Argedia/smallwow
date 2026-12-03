@@ -9,7 +9,8 @@ import { createDetailParts } from "./detail.js";
 import { createPairParts } from "./pairs.js";
 import { createAidViews } from "./aid.js";
 import { createEncyclopediaViews } from "./encyclopedia.js";
-import { createMesaViews } from "./mesa.js";
+import { createMesaViews } from "./mesa/views.js";
+import { createMesaSheets } from "./mesa/sheets.js";
 import { notify } from "./ui/toast.js";
 import {
   dialogActions,
@@ -96,7 +97,7 @@ const mesa = createMesaController({
   app,
   store,
   picker,
-  views: mesaViews,
+  sheets: createMesaSheets(context),
 });
 const sharing = createSharing({
   store,
