@@ -65,9 +65,24 @@ async function takeFor(page, seat, index = 0) {
     .click();
   await later(page);
 }
-/** Open "Historial" from the tab bar: the history list, newest first. */
+/**
+ * A Mesa tool (history, share, setup): its icon on wide screens; on phones,
+ * "⋯" and then the tool in the list.
+ */
+async function openTool(page, action) {
+  const icon = page.locator(`main .mesa-tool[data-action="${action}"]`);
+  if (await icon.isVisible()) return icon.click();
+  await page.locator("main .mesa-menu").click();
+  await expect(page.locator("main .tool-menu .tool-item")).toHaveText([
+    /Historial/,
+    /Compartir mesa/,
+    /Configuración/,
+  ]);
+  await page.locator(`main .tool-item[data-action="${action}"]`).click();
+}
+/** Open "Historial": the history list, newest first. */
 async function openHistory(page) {
-  await page.locator('main [data-action="history"]').click();
+  await openTool(page, "history");
   await expect(page.locator("dialog h2")).toHaveText("Historial");
   return page.locator("dialog .history-item");
 }
@@ -151,6 +166,12 @@ test("market, seats, Decline and components follow the table with undo and reloa
   await expect(toast(page)).not.toContainText("en juego");
   const history = await openHistory(page);
   await expect(history).toHaveCount(6);
+  // Only the list scrolls; the title and "Deshacer el último" stay put.
+  expect(
+    await page
+      .locator("dialog .dialog-scroll")
+      .evaluate((list) => getComputedStyle(list).overflowY),
+  ).toBe("auto");
   await expect(history.first()).toContainText(
     "6Elegida: Elfos de la noche + Acuartelados",
   );
@@ -244,7 +265,7 @@ test("market, seats, Decline and components follow the table with undo and reloa
   await expect(page.locator("dialog .token-chip")).toHaveCount(0);
   await page
     .locator("dialog")
-    .getByRole("button", { name: "Retirar de la mesa" })
+    .getByRole("button", { name: "Se extinguió" })
     .click();
   await expect(tabCount(page, "en-juego")).toHaveText("3/4");
   // An active pair goes into Decline on its own turn; its player's earlier
@@ -362,6 +383,21 @@ test("with names, the player who takes a pair is chosen by name", async ({
 }) => {
   await page.goto("/");
   await newGame(page, 3, { names: ["Ariel", "Jaqui", "Cesar"] });
+  // Before the first pair the number can change; the sheet stays open to
+  // type the new name.
+  await openTool(page, "setup");
+  await page
+    .locator('dialog [data-action="players"][data-players="4"]')
+    .click();
+  await expect(page.locator("dialog h2")).toHaveText("Configuración");
+  await expect(page.locator("dialog .name-row:not([hidden])")).toHaveCount(4);
+  await page
+    .locator('dialog [data-action="players"][data-players="3"]')
+    .click();
+  await expect(page.locator("dialog .name-row:not([hidden])")).toHaveCount(3);
+  await expect(page.locator("dialog .name-input").first()).toHaveValue("Ariel");
+  await page.keyboard.press("Escape");
+  expect((await stored(page)).setup.players).toBe(3);
   await fillMarket(page, 0, "orcos", "forestales");
   await fillMarket(page, 1, "elfos-noche", "acuartelados");
   await fillMarket(page, 2, "enanos", "montaraces");
@@ -404,7 +440,8 @@ test("with names, the player who takes a pair is chosen by name", async ({
     "Elfos de la noche",
   );
   // Names can be fixed later from "⋯"; the seats stay the same.
-  await page.locator(".mesa-more").click();
+  await openTool(page, "setup");
+  await expect(page.locator("dialog h2")).toHaveText("Configuración");
   await page.locator("dialog .name-input").nth(1).fill("Jacqueline");
   await page.getByRole("button", { name: "Guardar nombres" }).click();
   await expect(panel(page).locator(".player-card .seat-tag").nth(1)).toHaveText(
@@ -415,6 +452,28 @@ test("with names, the player who takes a pair is chosen by name", async ({
     "Jacqueline",
     "Cesar",
   ]);
+  // "Limpiar" empties the names; saved, the seats are anonymous again and
+  // "En juego" goes back to active and in Decline.
+  await openTool(page, "setup");
+  await page.getByRole("button", { name: "Limpiar" }).click();
+  await expect(page.locator("dialog .name-input").first()).toHaveValue("");
+  await page.getByRole("button", { name: "Guardar nombres" }).click();
+  expect((await stored(page)).setup.names).toBeNull();
+  await expect(panel(page).locator(".play-head")).toHaveText([
+    "Activas 3",
+    "En Declive 1",
+  ]);
+  // An active pair only goes into Decline: no way to drop it by hand.
+  await page.locator('[data-action="pair"][data-seat="2"]').click();
+  await expect(page.locator('dialog [data-action="retire"]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  // The number of players is fixed once the game has started.
+  await openTool(page, "setup");
+  for (const count of ["2", "4", "5"])
+    await expect(
+      page.locator(`dialog [data-action="players"][data-players="${count}"]`),
+    ).toBeDisabled();
+  await expect(page.locator("dialog")).toContainText("Se fija al elegir");
 });
 
 test("a market dealt by the app refills itself from the shuffled piles", async ({
@@ -427,10 +486,12 @@ test("a market dealt by the app refills itself from the shuffled piles", async (
   await expect(page.locator('[data-action="fill-market"]')).toHaveCount(0);
   const before = await derived(page);
   await takeButton(page, 2).click();
+  // The note has done its job once a pair is taken.
+  await expect(panel(page).locator(".panel-note")).toHaveCount(0);
   // No refill picker: the new row is marked until the next change.
   await expect(page.locator("dialog")).not.toBeVisible();
   await expect(page.locator(".mesa-row.fresh")).toHaveCount(1);
-  await expect(page.locator(".mesa-row").nth(5)).toContainText("Nueva");
+  await expect(page.locator(".mesa-row").nth(5)).toHaveClass(/fresh/);
   const after = await derived(page);
   expect(after.market.slice(0, 5)).toEqual([
     ...before.market.slice(0, 2),
@@ -478,9 +539,7 @@ test("one QR or link: late join, partial update, repeated, older, diverged and o
   page.on("pageerror", (error) => errors.push(error.message));
   /** Open the share sheet and read the link the QR carries. */
   async function shareLink() {
-    await page.locator(".mesa-more").click();
-    await expect(page.locator("dialog h2")).toHaveText("Partida");
-    await page.locator('dialog [data-action="share"]').click();
+    await openTool(page, "share");
     await expect(page.locator("dialog h2")).toHaveText("Compartir mesa");
     await expect(page.locator("dialog .share-qr svg")).toBeVisible();
     const link = await page.locator("#share-link").inputValue();
@@ -560,8 +619,7 @@ test("one QR or link: late join, partial update, repeated, older, diverged and o
     await page
       .context()
       .grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.locator(".mesa-more").click();
-    await page.locator('dialog [data-action="share"]').click();
+    await openTool(page, "share");
     await page.getByRole("button", { name: "Copiar enlace" }).click();
     await expect(toast(page)).toContainText("Enlace copiado");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(

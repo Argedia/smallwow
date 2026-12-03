@@ -332,13 +332,32 @@ function openDialog(body, variant = "", eyebrow = "CONSULTA DE REGLAS") {
     ? '<button class="icon-button dialog-back" data-action="dialog-back" aria-label="Volver" title="Volver">‹</button>'
     : "";
   modal.innerHTML = `<div class="dialog-top">${back}<span class="eyebrow">${eyebrow}</span><button class="icon-button" data-action="close" aria-label="Cerrar">×</button></div>${body}`;
-  if (modal.open) modal.scrollTop = 0;
-  else modal.showModal();
+  // A dialog with a `.dialog-head` (title and what defines it) keeps it fixed
+  // under the top bar; only what follows scrolls. A line marks the cut once
+  // the content has moved.
+  const head = modal.querySelector(":scope > .dialog-head");
+  if (head) {
+    const scroll = document.createElement("div");
+    scroll.className = "dialog-scroll";
+    while (head.nextSibling) scroll.append(head.nextSibling);
+    modal.append(scroll);
+    modal.classList.add("has-head");
+    scroll.addEventListener(
+      "scroll",
+      () => head.classList.toggle("scrolled", scroll.scrollTop > 0),
+      { passive: true },
+    );
+  }
+  modal.scrollTop = 0;
+  if (!modal.open) modal.showModal();
 }
+/** What scrolls in the open dialog: its content area, or the whole dialog. */
+const dialogScroller = () =>
+  modal.querySelector(":scope > .dialog-scroll") ?? modal;
 /** Keep the current dialog to come back to before opening another over it. */
 function pushDialog() {
   if (modal.open && dialogState)
-    dialogStack.push({ ...dialogState, scroll: modal.scrollTop });
+    dialogStack.push({ ...dialogState, scroll: dialogScroller().scrollTop });
 }
 function backDialog() {
   const previous = dialogStack.pop();
@@ -346,10 +365,10 @@ function backDialog() {
   selector = previous.selector;
   openDialog(previous.body, previous.variant, previous.eyebrow);
   if (selector) renderSelector("");
-  modal.scrollTop = previous.scroll;
+  dialogScroller().scrollTop = previous.scroll;
 }
 // Actions that open a dialog over the current one, with a way back.
-const NESTED = new Set(["detail", "aid", "history"]);
+const NESTED = new Set(["detail", "aid"]);
 
 const SELECTOR_GROUPS = {
   race: "Razas",
@@ -437,8 +456,10 @@ function showDetail(id) {
     : aid.turn.pdfPage;
   openDialog(
     `
+    <header class="dialog-head">
     <div class="detail-heading">${entity.image ? `<img src="${entity.image}" alt="">` : ""}<h2>${esc(entity.name)}</h2></div>
     ${["race", "power"].includes(entity.kind) ? `<p class="detail-meta">${views.meta(entity)}</p>` : ""}
+    </header>
     ${entity.aid ? parts.official(entity.aid, aidPage) : ""}
     ${parts.declineLine(entity.decline)}
     ${parts.rulebook(entity, { open: !entity.aid })}
@@ -566,8 +587,8 @@ function openShared() {
         ? `Es tu mesa, pero no coincide: ${relation.reasons.join("; ")}.`
         : `Es tu mesa, pero desde el cambio ${relation.common + 1} los historiales son distintos (${changes(relation.local)} aquí, ${relation.shared} en el enlace).`;
   openDialog(
-    `<h2>${kind === "other" ? "Abrir otra mesa" : "La mesa del enlace es distinta"}</h2>
-    <p>${reason}</p>
+    `<header class="dialog-head"><h2>${kind === "other" ? "Abrir otra mesa" : "La mesa del enlace es distinta"}</h2>
+    <p>${reason}</p></header>
     <p class="muted share-compare"><span>En el enlace: ${describe(shared)}</span><span>En este dispositivo: ${describe(table)}</span></p>
     <div class="dialog-actions"><button class="text-button" data-action="close">Mantener la mía</button><button class="button" data-action="load-shared">${kind === "other" ? "Abrir la del enlace" : "Usar la del enlace"}</button></div>`,
     "detail-drawer",
@@ -585,8 +606,8 @@ async function shareTable() {
   qr.addData(url, "Byte");
   qr.make();
   openDialog(
-    `<h2>Compartir mesa</h2>
-    <p class="muted">Escanéalo con otro móvil para seguir esta mesa. Para ponerlo al día más tarde, vuelve a escanearlo: solo se añaden los cambios nuevos.</p>
+    `<header class="dialog-head"><h2>Compartir mesa</h2>
+    <p class="muted">Escanéalo con otro móvil para seguir esta mesa. Para ponerlo al día más tarde, vuelve a escanearlo: solo se añaden los cambios nuevos.</p></header>
     <div class="share-qr">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true, title: "QR de la mesa" })}</div>
     <p class="share-id">${describe(table)}</p>
     <div class="dialog-actions">
@@ -614,6 +635,14 @@ async function copyLink() {
 const actions = {
   select: (element) => selector?.onSelect(element.dataset.id),
   // Mesa
+  // Phones: "⋯" drops down the Mesa tools in place.
+  "mesa-menu": (element) => {
+    const menu = app.querySelector(".tool-menu");
+    const open = menu.hidden;
+    menu.hidden = !open;
+    element.setAttribute("aria-expanded", String(open));
+    if (open) menu.querySelector(".tool-item:not(:disabled)")?.focus();
+  },
   setup: () => {
     openDialog(mesaViews.options(current()), "detail-drawer", "MESA");
     sortableNames(modal);
@@ -631,6 +660,12 @@ const actions = {
     form.querySelector(".setup-names").hidden = false;
     form.querySelector('[type="submit"]').disabled = false;
   },
+  // Settings: empty every name field; saving then leaves anonymous seats.
+  "clear-names": (element) => {
+    const inputs = element.closest("form").querySelectorAll(".name-input");
+    for (const input of inputs) input.value = "";
+    inputs[0]?.focus();
+  },
   "setup-mode": (element) => {
     const form = element.closest("form");
     form.elements.mode.value = element.dataset.mode;
@@ -638,11 +673,17 @@ const actions = {
       button.setAttribute("aria-pressed", String(button === element));
     form.querySelector(".mode-hint").textContent = element.dataset.hint;
   },
+  // Only before the first pair (see Table.setPlayers).
   players: (element) => {
     const players = Number(element.dataset.players);
-    const next = Table.setPlayers(table, players);
-    closeDialog();
-    commit(next, `Partida de ${players} jugadores`);
+    commit(Table.setPlayers(table, players));
+    // Stay in the sheet, updated in place: names being typed are kept.
+    const sheet = element.closest("dialog");
+    for (const button of sheet.querySelectorAll('[data-action="players"]'))
+      button.setAttribute("aria-pressed", String(button === element));
+    sheet
+      .querySelectorAll(".name-row")
+      .forEach((row, seat) => (row.hidden = seat >= players));
   },
   "clear-table": () => {
     closeDialog();
@@ -725,10 +766,10 @@ const actions = {
     );
   },
   conceal: (element) => commit(Table.conceal(table, element.dataset.id)),
-  // "Historial" (from "⋯"): every change, and undoing the last one in place.
+  // "Historial" (tab bar): every change, and undoing back to any of them.
   history: (element) => {
     // Redrawn after an undo (no element): stay where the list was.
-    const scroll = element ? 0 : modal.scrollTop;
+    const scroll = element ? 0 : dialogScroller().scrollTop;
     openDialog(
       mesaViews.historyView(
         current(),
@@ -738,7 +779,7 @@ const actions = {
       "detail-drawer",
       "MESA",
     );
-    modal.scrollTop = scroll;
+    dialogScroller().scrollTop = scroll;
   },
   // Undo a change and the ones after it; they can be brought back with
   // "Recuperar" until the next change.
@@ -850,7 +891,20 @@ window.addEventListener("hashchange", () => {
   restoreScroll();
 });
 
+/** Close the "⋯" tools menu, if open. */
+function closeToolMenu() {
+  const menu = app.querySelector(".tool-menu");
+  if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  app.querySelector(".mesa-menu")?.setAttribute("aria-expanded", "false");
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeToolMenu();
+});
 document.addEventListener("click", (event) => {
+  // Any click closes the tools menu, except the one on "⋯" (it toggles it);
+  // a click on one of its items still runs that item.
+  if (!event.target.closest(".mesa-menu")) closeToolMenu();
   const element = event.target.closest("[data-action]");
   if (!element || element.disabled) return;
   const handler = actions[element.dataset.action];
@@ -896,7 +950,10 @@ modal.addEventListener(
   "touchstart",
   (event) => {
     swipe =
-      sheetQuery.matches && modal.scrollTop <= 0 && event.touches.length === 1
+      sheetQuery.matches &&
+      // Only from the top of what scrolls (the content under a fixed head).
+      dialogScroller().scrollTop <= 0 &&
+      event.touches.length === 1
         ? { startY: event.touches[0].clientY, distance: 0 }
         : undefined;
   },
@@ -907,7 +964,7 @@ modal.addEventListener(
   (event) => {
     if (!swipe) return;
     swipe.distance = event.touches[0].clientY - swipe.startY;
-    if (swipe.distance < 0 || modal.scrollTop > 0) {
+    if (swipe.distance < 0 || dialogScroller().scrollTop > 0) {
       swipe = undefined;
       modal.style.transform = "";
       return;

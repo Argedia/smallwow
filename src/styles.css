@@ -2113,31 +2113,9 @@ form.setup-names {
 .history-item:first-child .history-text > span:first-child {
   color: #ece6cf;
 }
-/* Generated market: the pair the piles just added, to place in the column. */
+/* Generated market: the row the piles just refilled, to place in the column. */
 .mesa-row.fresh {
   border-color: var(--gold);
-}
-.row-chips {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.new-chip {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--gold);
-  color: #252c25;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.6;
-}
-.mesa-history {
-  display: grid;
-  place-items: center;
-}
-.mesa-history:disabled {
-  color: var(--muted);
-  opacity: 0.5;
 }
 .history-item {
   align-items: flex-start;
@@ -2200,24 +2178,24 @@ form.setup-names {
   border-top: 1px dashed #36453f;
   border-radius: 0;
 }
-.player-card .mesa-row.declined .pair-row {
+.player-card .mesa-row + .mesa-row.declined .pair-row {
   min-height: 0;
 }
-.player-card .mesa-row.declined .pair-thumbs .art-race {
+.player-card .mesa-row + .mesa-row.declined .pair-thumbs .art-race {
   width: 45px;
   height: 24px;
 }
-.player-card .mesa-row.declined .pair-thumbs .art-power {
+.player-card .mesa-row + .mesa-row.declined .pair-thumbs .art-power {
   width: 24px;
   height: 24px;
 }
-.player-card .mesa-row.declined .pair-names {
+.player-card .mesa-row + .mesa-row.declined .pair-names {
   flex-direction: row;
   align-items: baseline;
   gap: 6px;
   font-size: 14px;
 }
-.player-card .mesa-row.declined .pair-names > span {
+.player-card .mesa-row + .mesa-row.declined .pair-names > span {
   flex: 1;
   min-width: 0;
 }
@@ -2228,4 +2206,159 @@ form.setup-names {
 .player-card .empty-seat .pair-names > span {
   color: var(--muted);
   font-size: 14px;
+}
+
+/* Dialogs with a fixed head (consultations, pairs, history, Mesa sheets):
+   the top bar and the head stay put, only the content under them scrolls. A
+   line marks the cut once the content has moved. */
+dialog.has-head[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog.has-head > .dialog-top,
+dialog.has-head > .dialog-head {
+  flex: none;
+}
+.dialog-head {
+  margin: 0 calc(-1 * var(--dialog-pad));
+  padding: 0 var(--dialog-pad) 12px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+.dialog-head.scrolled {
+  border-bottom-color: var(--border);
+}
+.dialog-head > :last-child {
+  margin-bottom: 0;
+}
+.dialog-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 calc(-1 * var(--dialog-pad));
+  padding: 12px var(--dialog-pad) 0;
+}
+.dialog-scroll > :first-child {
+  margin-top: 0;
+}
+
+/* Mesa tools: three icons when they fit, "⋯" with a list on phones. */
+.mesa-tool {
+  display: none;
+}
+.mesa-tool:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+}
+@media (min-width: 640px) {
+  .mesa-tool {
+    display: grid;
+    place-items: center;
+  }
+  .mesa-menu {
+    display: none;
+  }
+}
+.tool-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 4px;
+  border-top: 1px solid var(--border);
+  color: var(--gold);
+  text-align: left;
+}
+.tool-menu .tool-item:first-child {
+  border-top: 0;
+}
+.tool-item svg {
+  flex: none;
+}
+.tool-item span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tool-item strong {
+  color: #ece6cf;
+  font-size: 17px;
+}
+.tool-item small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.tool-item:disabled {
+  opacity: 0.5;
+}
+/* "⋯" on phones: a small menu dropped down under the button, in place. */
+.mesa-tools {
+  position: relative;
+}
+.tool-menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 10px);
+  right: -4px;
+  width: min(290px, calc(100vw - 32px));
+  padding: 4px 12px;
+  border: 1px solid #60684e;
+  border-radius: 12px;
+  background: #19262b;
+  box-shadow: 0 12px 32px #000a;
+}
+.tool-menu[hidden] {
+  display: none;
+}
+.tool-menu .tool-item {
+  min-height: 56px;
+}
+/* Settings sheet: titled blocks; starting over set apart at the bottom. */
+.field-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.field-row .field-label {
+  margin-bottom: 4px;
+}
+.field-row .text-button {
+  min-height: 32px;
+  padding: 0;
+}
+.button.wide {
+  width: 100%;
+}
+.settings-end {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.button.danger-button {
+  border: 1px solid #a8665a;
+  color: #e39a8b;
+}
+.settings-end .field-hint {
+  text-align: center;
+}
+.player-choice:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.dialog-actions .field-hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+/* The "!" of a pair that still acts in Decline: at the far right of its row,
+   in the column of the player's name. */
+.pair-row > .decline-flag {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0 12px 0 0;
+  font-size: 13px;
 }

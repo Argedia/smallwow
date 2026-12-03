@@ -15,6 +15,25 @@ const FACTIONS = [
   { name: "Horda", banner: "assets/icons/horda.webp" },
   { name: "Neutral", banner: "" },
 ];
+// The Mesa tools: history, sharing and the game's settings.
+const ICONS = {
+  history: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg>`,
+  share: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 13.3 7.4 4.4M15.7 6.3l-7.4 4.4"/></svg>`,
+  setup: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+};
+const TOOLS = [
+  { action: "history", label: "Historial" },
+  {
+    action: "share",
+    label: "Compartir mesa",
+    hint: "QR y enlace para otro móvil",
+  },
+  {
+    action: "setup",
+    label: "Configuración",
+    hint: "Jugadores, nombres y nueva partida",
+  },
+];
 const MODE_CHOICES = {
   fisico: {
     label: "Con las losetas",
@@ -48,10 +67,10 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
     return `<span class="pair-names"><strong>${esc(byId(pair.raceId).name)}</strong><span>+ ${esc(byId(pair.powerId).name)}</span>${extra}</span>`;
   }
   const total = (pair) => byId(pair.raceId).value + byId(pair.powerId).value;
-  const playerChoices = (selected, action) =>
+  const playerChoices = (selected, action, locked = false) =>
     `<div class="player-choices">${PLAYERS.map(
       (count) =>
-        `<button type="button" class="player-choice" data-action="${action}" data-players="${count}" aria-pressed="${count === selected}" aria-label="${count} jugadores">${count}</button>`,
+        `<button type="button" class="player-choice" data-action="${action}" data-players="${count}" aria-pressed="${count === selected}" aria-label="${count} jugadores"${locked && count !== selected ? " disabled" : ""}>${count}</button>`,
     ).join("")}</div>`;
   // Names in turn order: a numbered list, reordered by dragging the handle.
   // Five rows always; those past the number of players stay hidden.
@@ -96,26 +115,38 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
   }
 
   // The "⋯" sheet: players, names, sharing and starting over.
+  // Settings: players, then their names (cleared or saved together), then
+  // starting over, set apart at the bottom.
   function options(state) {
     const { players, mode, names } = state.setup;
-    return `<h2>Partida</h2>
-      <p class="muted">${MODE_LABELS[mode]}.</p>
-      ${playerChoices(players, "players")}
+    return `<header class="dialog-head"><h2>Configuración</h2>
+      <p class="muted">${MODE_LABELS[mode]}.</p></header>
+      <p class="field-label">Jugadores</p>
+      ${playerChoices(players, "players", state.started)}
+      ${state.started ? '<p class="field-hint">Se fija al elegir la primera pareja, como los tableros del mapa.</p>' : ""}
       <form class="setup-names" data-form="names">
-        <p class="field-label">Nombres</p>
+        <div class="field-row">
+          <p class="field-label">Nombres</p>
+          <button type="button" class="text-button small" data-action="clear-names">Limpiar</button>
+        </div>
         <p class="field-hint">En orden de turno; arrastra para reordenar. Vacíos: puestos anónimos.</p>
         ${nameList(players, names ?? [])}
-        <button class="button small" type="submit">Guardar nombres</button>
+        <button class="button primary wide" type="submit">Guardar nombres</button>
       </form>
-      <div class="dialog-actions">
-        <button class="button primary" data-action="share"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg> Compartir mesa</button>
-        <button class="text-button danger" data-action="clear-table">Nueva partida</button>
-      </div>`;
+      <section class="settings-end">
+        <button class="button danger-button wide" data-action="clear-table">Nueva partida</button>
+        <p class="field-hint">Vuelves al formulario con estos jugadores. Podrás deshacerlo.</p>
+      </section>`;
   }
-
   function market(state) {
     const generated = state.setup.mode === "generado";
-    return `<p class="panel-note">${generated ? "La app reparte: pon estas parejas en la columna. Toca una para consultarla." : "Toca una pareja para consultarla."}</p>
+    // Like the other tabs' notes, only until it has done its job: before
+    // anyone takes a pair (then the refilled row is marked instead).
+    const started = playing(state).length > 0;
+    const note = started
+      ? ""
+      : `<p class="panel-note">${generated ? "La app reparte: pon estas parejas en la columna. Toca una para consultarla." : "Toca una pareja para consultarla."}</p>`;
+    return `${note}
       <ol class="mesa-list">${state.market
         .map((pair, index) =>
           pair
@@ -124,12 +155,7 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
           <button class="pair-row" data-action="pair" data-from="market" data-index="${index}" aria-label="Consultar ${pairName(pair)}${index === state.fresh ? ", nueva: ponla en la columna" : ""}">
             ${thumbs(pair)}${names(
               pair,
-              `<span class="row-chips"><span class="token-chip small" title="${total(pair)} fichas de raza"><img class="token-icon" src="assets/icons/ficha.webp" alt="" width="18" height="18"><strong>${total(pair)}</strong> fichas</span>${
-                // Generated market: the pair the piles just added, to place.
-                index === state.fresh
-                  ? `<span class="new-chip" title="Ponla en la columna">Nueva</span>`
-                  : ""
-              }</span>`,
+              `<span class="token-chip small" title="${total(pair)} fichas de raza"><img class="token-icon" src="assets/icons/ficha.webp" alt="" width="18" height="18"><strong>${total(pair)}</strong> fichas</span>`,
             )}
           </button>
           <button class="row-action take" data-action="take" data-index="${index}">Elegida</button>
@@ -177,7 +203,12 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
         .filter(Boolean)
         .join(", ");
       return `<li class="mesa-row${pair.declined ? " declined" : ""}">
-      <button class="pair-row" data-action="pair" data-from="play" data-seat="${pair.seat}" data-declined="${pair.declined}" aria-label="${label}">${thumbs(pair)}<span class="pair-names"><strong class="play-name"><span>${esc(race.name)}</span>${factionBanner(pair)}${effect ? '<span class="decline-flag" title="Tiene efecto en Declive">!</span>' : ""}</strong><span>+ ${esc(power.name)}</span></span>${index === 0 ? tag : ""}</button>
+      <button class="pair-row" data-action="pair" data-from="play" data-seat="${pair.seat}" data-declined="${pair.declined}" aria-label="${label}">${thumbs(pair)}<span class="pair-names"><strong class="play-name"><span>${esc(race.name)}</span>${factionBanner(pair)}</strong><span>+ ${esc(power.name)}</span></span>${
+        // Still does something in Decline: flagged at the far right.
+        effect
+          ? '<span class="decline-flag" title="Tiene efecto en Declive">!</span>'
+          : ""
+      }${index === 0 ? tag : ""}</button>
     </li>`;
     };
 
@@ -254,6 +285,22 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
         ? `${playing(state).length}/${capacity(state)}`
         : `${state.components.length}/${state.setup.players}`;
 
+  const historyHint = (state) =>
+    state.steps === 1 ? "1 cambio" : `${state.steps} cambios`;
+  // Wide screens show the three tools; phones, where they do not fit next to
+  // the tabs, show "⋯", which drops down a short list of them in place.
+  const tools = (state) =>
+    `${TOOLS.map(
+      ({ action, label }) =>
+        `<button class="board-tab mesa-icon mesa-tool" data-action="${action}" aria-label="${action === "history" ? `${label}: ${historyHint(state)}` : label}" title="${label}"${action === "history" && !state.steps ? " disabled" : ""}>${ICONS[action]}</button>`,
+    ).join(
+      "",
+    )}<button class="board-tab mesa-icon mesa-menu" data-action="mesa-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="tool-menu" aria-label="Más: historial, compartir y configuración" title="Más"><span aria-hidden="true">⋯</span></button>
+    <div class="tool-menu" id="tool-menu" role="menu" hidden>${TOOLS.map(
+      ({ action, label, hint }) =>
+        `<button class="tool-item" role="menuitem" data-action="${action}"${action === "history" && !state.steps ? " disabled" : ""}>${ICONS[action]}<span><strong>${label}</strong><small>${action === "history" ? historyHint(state) : hint}</small></span></button>`,
+    ).join("")}</div>`;
+
   function mesaView(state, selected, defaults) {
     const tab = MESA_TABS.find((item) => item.id === selected) ?? MESA_TABS[0];
     if (!state)
@@ -266,9 +313,7 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
         <div class="sticky-bar"><div class="board-tabs mesa-tabs" role="group" aria-label="Partes de la mesa">${MESA_TABS.map(
           (item) =>
             `<button class="board-tab" data-action="mesa-tab" data-tab="${item.id}" aria-pressed="${item.id === tab.id}"><span>${item.label}</span><span class="tab-count">${tabCount(item.id, state)}</span></button>`,
-        ).join(
-          "",
-        )}<div class="mesa-tools"><button class="board-tab mesa-icon mesa-history" data-action="history" aria-label="Historial: ${state.steps} cambios" title="Historial"${state.steps ? "" : " disabled"}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg></button><button class="board-tab mesa-icon mesa-more" data-action="setup" aria-label="Partida: jugadores, nombres, compartir y nueva partida" title="Partida"><span aria-hidden="true">⋯</span></button></div></div></div>
+        ).join("")}<div class="mesa-tools">${tools(state)}</div></div></div>
         <section class="board-panel mesa-panel" data-panel="${tab.id}" aria-label="${tab.label}">${tab.panel(state)}</section>
       </div>`;
   }
@@ -300,12 +345,13 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
         ? `<button class="button primary" data-action="take" data-index="${index}">Marcar como elegida</button>
            ${state.setup.mode === "fisico" ? `<button class="text-button" data-action="unmarket" data-index="${index}">Quitar del mercado</button>` : ""}`
         : !pair.declined
-          ? `<button class="button" data-action="decline" ${seat}>Entrar en Declive</button>
-             <button class="text-button" data-action="retire" ${seat} data-declined="false">Retirar de la mesa</button>`
-          : `<button class="text-button" data-action="retire" ${seat} data-declined="true">Retirar de la mesa</button>`;
+          ? `<button class="button" data-action="decline" ${seat}>Entrar en Declive</button>`
+          : // A race in Decline leaves the map when its last token is lost.
+            `<button class="button" data-action="retire" ${seat} data-declined="true">Se extinguió</button>
+             <p class="field-hint">Cuando pierde su última ficha en el mapa.</p>`;
     return `
-      <h2>${pairName(pair)}</h2>
-      <p class="pair-meta">${tokens}${views.meta(race, { tokens: false })}</p>
+      <header class="dialog-head"><h2>${pairName(pair)}</h2>
+      <p class="pair-meta">${tokens}${views.meta(race, { tokens: false })}</p></header>
       <div class="pair-halves">${half(race)}${half(power)}</div>
       <div class="dialog-actions">${actions}</div>`;
   }
@@ -326,17 +372,22 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
    * `recipients`). With names, pick the player; without, the race it
    * replaces, or whose race in Decline it joins.
    */
+  // Same rows as "En juego": the pair each player has now (in grey when it
+  // is in Decline), with the player's name on the right when there are names.
+  const seatRow = (state, action) => (seat) => {
+    const found = state.seats[seat];
+    const pair = found.active ?? found.declined;
+    const tag = state.setup.names
+      ? `<span class="seat-tag">${esc(seatName(state, seat))}</span>`
+      : "";
+    const body = pair
+      ? `${thumbs(pair)}${names(pair)}`
+      : '<span class="pair-names"><span>Sin raza</span></span>';
+    return `<li class="mesa-row${found.active ? "" : " declined"}"><button class="pair-row" data-action="${action}" data-seat="${seat}">${body}${tag}</button></li>`;
+  };
+
   function recipientChoice(state, chosen, who) {
-    // Same rows as "En juego": the pair each player has now (in grey when it
-    // is in Decline), with the player's name on the right when there are names.
-    const row = (seat) => {
-      const found = state.seats[seat];
-      const pair = found.active ?? found.declined;
-      const tag = state.setup.names
-        ? `<span class="seat-tag">${esc(seatName(state, seat))}</span>`
-        : "";
-      return `<li class="mesa-row${found.active ? "" : " declined"}"><button class="pair-row" data-action="take-seat" data-seat="${seat}">${thumbs(pair)}${names(pair)}${tag}</button></li>`;
-    };
+    const row = seatRow(state, "take-seat");
     const intro = who.replace
       ? `Quien elige ${pairName(chosen)} pone su raza activa en Declive; la que tenía en Declive sale del mapa.`
       : `Varios jugadores entraron en Declive en su turno anterior. ¿Cuál elige ${pairName(chosen)}?`;
@@ -344,7 +395,7 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
       who.replace && !state.setup.names
         ? "¿Qué raza reemplaza?"
         : "¿Quién la elige?";
-    return `<h2>${title}</h2><p class="muted">${intro}</p><ul class="mesa-list">${who.seats
+    return `<header class="dialog-head"><h2>${title}</h2><p class="muted">${intro}</p></header><ul class="mesa-list">${who.seats
       .map(row)
       .join("")}</ul>`;
   }
@@ -380,8 +431,9 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
           ];
         case "retire":
           return [
-            `${who(entry.seat)}${race(entry.pair)} sale del mapa`,
-            entry.declined ? "Estaba en Declive" : "Estaba activa",
+            entry.declined
+              ? `${who(entry.seat)}${race(entry.pair)} se extinguió`
+              : `${who(entry.seat)}${race(entry.pair)} sale del mapa`,
           ];
         case "unmarket":
           return [`Quitada del mercado: ${pairName(entry.pair)}`];
@@ -408,15 +460,12 @@ export function createMesaViews({ byId, esc, glyphs, views }) {
     const restore = restorable
       ? `<p class="history-restore"><span>Deshiciste ${restorable === 1 ? "1 cambio" : `${restorable} cambios`}.</span><button class="text-button small" data-action="restore">Recuperar</button></p>`
       : "";
-    return `<h2>Historial</h2>
+    // The head stays put while the list scrolls under it.
+    return `<header class="dialog-head"><h2>Historial</h2>
       <p class="muted">${entries.length ? "El cambio más reciente, arriba. Deshacer un cambio deshace también los posteriores." : "Todavía no hay cambios en esta partida."}</p>
       ${restore}
-      ${
-        entries.length
-          ? `<button class="button history-undo" data-action="undo-to" data-keep="${entries.length - 1}">Deshacer el último</button>
-             <ol class="history-list">${items}</ol>`
-          : ""
-      }`;
+      ${entries.length ? `<button class="button history-undo" data-action="undo-to" data-keep="${entries.length - 1}">Deshacer el último</button>` : ""}
+      </header>${entries.length ? `<ol class="history-list">${items}</ol>` : ""}`;
   }
 
   return {
