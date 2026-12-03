@@ -4,6 +4,7 @@ Requires PyMuPDF and Pillow. Runtime app has no Python dependency.
 import json, re
 from pathlib import Path
 import pymupdf as fitz
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 doc = fitz.open(ROOT / 'sb_rules_es.pdf')
@@ -267,7 +268,13 @@ cover=doc[0]
 (ROOT/'assets/branding').mkdir(exist_ok=True)
 cover.get_pixmap(matrix=fitz.Matrix(1.6,1.6),clip=fitz.Rect(0,420,595,735)).pil_save(ROOT/'assets/branding/hero.webp')
 cover.get_pixmap(matrix=fitz.Matrix(1,1),clip=fitz.Rect(25,38,557,252)).pil_save(ROOT/'assets/branding/logo.webp')
+# App icon (home screen, browser tab): the orc's head from the cover, square.
+ICON_CROP = fitz.Rect(222,492,322,592)
+icon = cover.get_pixmap(matrix=fitz.Matrix(6,6),clip=ICON_CROP).pil_image()
+for size in (512, 192, 180, 32):
+    icon.resize((size, size), Image.LANCZOS).save(ROOT/f'assets/branding/icon-{size}.png', optimize=True)
 asset_manifest.extend([dict(file='branding/hero.webp',source='sb_rules_es.pdf',pdfPage=1,crop=[0,420,595,735]),dict(file='branding/logo.webp',source='sb_rules_es.pdf',pdfPage=1,crop=[25,38,557,252])])
+asset_manifest.extend(dict(file=f'branding/icon-{size}.png',source='sb_rules_es.pdf',pdfPage=1,crop=[222,492,322,592]) for size in (512, 192, 180, 32))
 # Faction banners (rules p. 4) and a blank token disc (helper p. 1) for the UI chips.
 save_icon(doc,2460,'icons','alianza','sb_rules_es.pdf',4,64)
 save_icon(doc,2466,'icons','horda','sb_rules_es.pdf',4,64)

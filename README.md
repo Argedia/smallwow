@@ -25,6 +25,8 @@ La aplicación tiene tres secciones:
 
 Toca cualquier raza, poder, artefacto o lugar para consultar su ficha. La aplicación no inventa posiciones, puntuaciones, monedas ni fichas sobre el tablero: solo lleva lo que se consulta durante la partida.
 
+En el móvil puede instalarse desde el navegador (**Añadir a pantalla de inicio**): se abre a pantalla completa, con su icono, y funciona sin conexión. Mientras haya una partida en la mesa, la pantalla no se apaga sola.
+
 ## Guardado, historial y enlaces
 
 - La mesa es la configuración más la lista de cambios hechos (cada pareja elegida, cada Declive, cada artefacto revelado…). Todo lo que se ve se calcula repitiendo esa lista.
@@ -95,7 +97,7 @@ npm run build
 
 Las pruebas de navegador usan Chrome instalado en el equipo. Se ejecutan con viewport de escritorio y emulación móvil de Chromium; no equivalen a pruebas en un iPhone físico. La aplicación no necesita estas dependencias para funcionar.
 
-`npm run build` genera `dist/`, listo para un alojamiento estático; `BASE_PATH` fija la ruta base (por ejemplo `/smallwow/` en GitHub Pages, que el flujo `deploy.yml` publica en cada push a `master`). Las imágenes se guardan en caché con un service worker para usarlas sin conexión. No hay llamadas a servicios externos. Se requiere servir por HTTP; abrir `index.html` directamente con `file://` no carga los módulos y datos JSON correctamente.
+`npm run build` genera `dist/`, listo para un alojamiento estático; `BASE_PATH` fija la ruta base (por ejemplo `/smallwow/` en GitHub Pages, que el flujo `deploy.yml` publica en cada push a `master`). Un service worker (`sw.js`) guarda la aplicación y sus imágenes la primera vez que se abre, así funciona sin conexión; el build le añade la lista de archivos y un hash de su contenido, y cada despliegue se usa desde la carga siguiente. En `localhost` no se registra, para que la recarga en vivo muestre siempre los archivos editados. No hay llamadas a servicios externos. Se requiere servir por HTTP; abrir `index.html` directamente con `file://` no carga los módulos y datos JSON correctamente.
 
 ## Fuentes y extracción
 

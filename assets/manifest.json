@@ -446,5 +446,49 @@
     "source": "sb_helper_es.pdf",
     "pdfPage": 1,
     "xref": 1158
+  },
+  {
+    "file": "branding/icon-512.png",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 1,
+    "crop": [
+      222,
+      492,
+      322,
+      592
+    ]
+  },
+  {
+    "file": "branding/icon-192.png",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 1,
+    "crop": [
+      222,
+      492,
+      322,
+      592
+    ]
+  },
+  {
+    "file": "branding/icon-180.png",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 1,
+    "crop": [
+      222,
+      492,
+      322,
+      592
+    ]
+  },
+  {
+    "file": "branding/icon-32.png",
+    "source": "sb_rules_es.pdf",
+    "pdfPage": 1,
+    "crop": [
+      222,
+      492,
+      322,
+      592
+    ]
   }
 ]

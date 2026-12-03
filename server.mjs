@@ -9,6 +9,7 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
   ".png": "image/png",
   ".webp": "image/webp",
   ".jpg": "image/jpeg",
@@ -80,7 +81,7 @@ http
       const relative = pathname === "/" ? "index.html" : pathname.slice(1);
       if (relative.split(/[\\/]/).includes("..")) throw Error();
       if (
-        !/^(index\.html|sw\.js|src\/[^.][\w/.-]+|assets\/[\w/.-]+|sb_(rules|helper)_es\.pdf)$/.test(
+        !/^(index\.html|sw\.js|manifest\.webmanifest|src\/[^.][\w/.-]+|assets\/[\w/.-]+|sb_(rules|helper)_es\.pdf)$/.test(
           relative,
         )
       )

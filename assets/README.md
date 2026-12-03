@@ -8,7 +8,7 @@ Cada carpeta contiene únicamente recursos utilizados por la aplicación:
 | `powers/` | 20 marcadores con su valor | Reglamento, PDF p. 7 |
 | `artifacts/` | 5 artefactos | Reglamento, PDF p. 8 |
 | `places/` | 7 lugares legendarios | Reglamento, PDF p. 8 |
-| `branding/` | Logotipo y escena de portada | Reglamento, PDF p. 1 |
+| `branding/` | Logotipo, escena de portada e icono de la app (cabeza del orco de la portada; 512, 192, 180 y 32 px) | Reglamento, PDF p. 1 |
 | `icons/` | Estandartes de Alianza y Horda; ficha azul en blanco | Reglamento, PDF p. 4; hoja de ayuda, PDF p. 1 |
 | `tokens/` | Fichas especiales de razas y poderes: Objetivos militares, Muros de fuegos fatuos, Torres, Fuertes, Armonía, Campeón, Bestias, Bombas | Reglamento, PDF p. 2 |
 

@@ -15,6 +15,7 @@ await mkdir(output, { recursive: true });
 for (const file of [
   "index.html",
   "sw.js",
+  "manifest.webmanifest",
   "src",
   "assets",
   "sb_rules_es.pdf",
@@ -29,24 +30,59 @@ await writeFile(
 );
 console.log(`Aplicación estática generada en dist/ (base: ${basePath})`);
 
-// Version the service worker's image cache by the content of assets/, so a
-// deploy that changes any image replaces the cached copies.
-const hash = createHash("sha256");
-const entries = await readdir(path.join(root, "assets"), { recursive: true });
-for (const entry of entries.sort()) {
-  const file = path.join(root, "assets", entry);
-  try {
-    hash.update(entry.replaceAll("\\", "/"));
-    hash.update(await readFile(file));
-  } catch (error) {
-    if (error.code !== "EISDIR") throw error;
+// Content hash of some files of dist/, by their paths relative to it.
+async function contentHash(files) {
+  const hash = createHash("sha256");
+  for (const file of files) {
+    hash.update(file);
+    hash.update(await readFile(path.join(output, file)));
   }
+  return hash.digest("hex").slice(0, 12);
 }
-const version = hash.digest("hex").slice(0, 12);
-const swPath = path.join(output, "sw.js");
-const sw = await readFile(swPath, "utf-8");
-await writeFile(
-  swPath,
-  sw.replace('const VERSION = "dev";', `const VERSION = "${version}";`),
+const filesIn = async (folder) =>
+  (
+    await readdir(path.join(output, folder), {
+      recursive: true,
+      withFileTypes: true,
+    })
+  )
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      path
+        .relative(output, path.join(entry.parentPath, entry.name))
+        .replaceAll("\\", "/"),
+    )
+    .sort();
+
+// The service worker stores the app (page, code, styles, data) when it
+// installs, versioned by their content: a deploy that changes any of them
+// installs the new version. Images (the .webp the app shows) get their own
+// cache, versioned by assets/, so it survives deploys that change no image.
+const appFiles = [
+  "index.html",
+  "manifest.webmanifest",
+  ...(await filesIn("src")),
+];
+const appVersion = await contentHash(appFiles);
+const imageFiles = (await filesIn("assets")).filter((file) =>
+  file.endsWith(".webp"),
 );
-console.log(`Caché de imágenes: ${version}`);
+const version = await contentHash(await filesIn("assets"));
+const swPath = path.join(output, "sw.js");
+let sw = await readFile(swPath, "utf-8");
+for (const [placeholder, value] of [
+  ['const VERSION = "dev";', `const VERSION = "${version}";`],
+  ['const APP_VERSION = "dev";', `const APP_VERSION = "${appVersion}";`],
+  ["const APP_FILES = [];", `const APP_FILES = ${JSON.stringify(appFiles)};`],
+  [
+    "const IMAGE_FILES = [];",
+    `const IMAGE_FILES = ${JSON.stringify(imageFiles)};`,
+  ],
+]) {
+  if (!sw.includes(placeholder)) throw new Error(`sw.js: falta ${placeholder}`);
+  sw = sw.replace(placeholder, value);
+}
+await writeFile(swPath, sw);
+console.log(
+  `Service worker: ${appFiles.length} archivos de la app (${appVersion}), ${imageFiles.length} imágenes (${version})`,
+);
